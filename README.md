@@ -1,0 +1,3 @@
+# Let's Go Faraway — discovery design prototype
+
+Static, English-only concept for founder review. Ages 2–5, 12 illustrative themes, four activity formats, session-only journal. No backend, user data, paid generation or clinical/developmental assessment. Original asset blobs from 4eeb98a384b652ca2da9a2c89149ba433da5d1d2; not production artwork approval. Review artwork rights before public publication. GitHub Pages can serve this branch root; do not publish application branches or change repo visibility. If Pages already serves another site, use a dedicated preview repo instead. No deployment or settings change is performed here.
