@@ -1,0 +1,16 @@
+{
+  "timeBase": "mixed WAV PCM milliseconds",
+  "policy": "Adult can stop, skip or extend any pause.",
+  "chapters": [
+    {
+      "speaker": "Narrator",
+      "stockVoice": "Kore",
+      "speechStartMs": 1000,
+      "speechEndMs": 29891,
+      "authoredStartMs": 1000,
+      "pauseMs": 0,
+      "cue": "quiet",
+      "nativeStem": "media/w08/stems/atlas-01.wav"
+    }
+  ]
+}

@@ -1,0 +1,273 @@
+{
+  "version": 1,
+  "revision": "W07-train-animals-v31",
+  "locale": "en",
+  "sourcesCheckedOn": "2026-12-13",
+  "scenario": "Fictional four-year-old, five-hour daytime train journey, interested in animals",
+  "ageBand": "3–5 with an adult",
+  "selection": "Choose one at a time, in any order. Rest, ordinary conversation, or stopping are always options. These short activities do not fill a whole trip.",
+  "checklist": [
+    "Print the booklet, or bring plain paper as the no-print option.",
+    "Pack a chunky crayon. Keep spare supplies under adult control.",
+    "Unzip the offline pack and try audio controls before leaving home. Keep the transcripts as the silent alternative.",
+    "Choose a comfortable seat and check the operator’s guidance. Keep belongings clear of the aisle.",
+    "Keep play seated. Keep audio quiet or switch to a whisper or silent version. Adults handle any food."
+  ],
+  "reviewStatus": "Founder-private test pack. Editorial, practitioner, language and family release review pending.",
+  "sources": {
+    "SBB": {
+      "title": "SBB: Im Zug mit Kindern",
+      "url": "https://www.sbb.ch/de/reiseinformationen/individuelle-beduerfnisse/reisen-mit-kindern/zug-kinder.html",
+      "finding": "The operator suggests looking out the window, exploring guessing games, drawing and shared audio stories on trains.",
+      "limit": "Operator tips support the context. Faraway's seated rules and timings are editorial adaptations."
+    },
+    "AAP": {
+      "title": "American Academy of Pediatrics: Long-trip activities for toddlers and preschoolers",
+      "url": "https://www.healthychildren.org/English/tips-tools/ask-the-pediatrician/Pages/is-screen-time-ok-for-young-children-on-a-long-flight-to-help-keep-them-entertained.aspx",
+      "finding": "The guidance explicitly extends to train trips and suggests varied activities, colouring, pre-selecting offline content, intentional pauses and turning autoplay off.",
+      "limit": "Caregiver guidance informs preparation and choice. It does not evaluate Faraway or any proposed timing."
+    },
+    "ZH": {
+      "title": "Kanton Zürich: Frühe Sprachbildung",
+      "url": "https://www.zh.ch/de/familie/fruehe-kindheit-fachpersonen/fruehe-sprachbildung.html",
+      "finding": "Everyday situations and play provide occasions for conversation with caregivers.",
+      "limit": "The suggested prompts are editorial and do not prescribe particular words or assess language development."
+    },
+    "ASHA": {
+      "title": "American Speech-Language-Hearing Association: Learning more than one language",
+      "url": "https://helpingyoucommunicate.org/article/learning-more-than-one-language",
+      "finding": "The advice supports using familiar languages in regular interactions and accepting language mixing.",
+      "limit": "It does not validate a Tamil or Swiss German script or recording."
+    },
+    "FARAWAY": {
+      "title": "Faraway Sprint 01 experience scripts",
+      "url": "https://github.com/vimo33/playmaker/blob/design/lgf-experience-sprint-01/docs/faraway/experience-sprint-01/02-Experience-Scripts.md",
+      "finding": "Existing moon story and forest rhyme provide fictional listening and rhythmic rehearsal material.",
+      "limit": "Private script drafts and local timing rehearsal; final performer, native-language and family review pending."
+    }
+  },
+  "activities": [
+    {
+      "id": "window-spotting",
+      "title": "Something outside",
+      "minutes": [
+        2,
+        4
+      ],
+      "materials": [],
+      "instructions": "From your seat, look for a tree, a bridge, or an animal. Point from your seat or imagine what could be beyond the next hill.",
+      "adultRole": "Offer one thing to find, then take a quiet turn guessing. Offer an imaginary view in tunnels or away from the window.",
+      "safety": "Stay seated. Keep clear of train doors, aisles and the window edge.",
+      "adaptations": {
+        "3": "Choose between two spoken clues.",
+        "4": "Describe one shape or colour.",
+        "5": "Make up a clue for the adult."
+      },
+      "ending": "Stop after one shared discovery or whenever the view changes.",
+      "evidence": [
+        {
+          "sourceId": "SBB",
+          "claim": "Looking out the window and guessing are practical on-train entertainment."
+        }
+      ],
+      "reviewStatus": "Source-linked editorial candidate"
+    },
+    {
+      "id": "quiet-matching",
+      "title": "Animal window pairs",
+      "minutes": [
+        3,
+        6
+      ],
+      "materials": [
+        "Booklet page 3",
+        "One chunky crayon optional"
+      ],
+      "instructions": "Match an animal in the left column with the same animal on the right. Point to both, or draw a line if you like.",
+      "adultRole": "Model one pair. Offer the whole sheet or cover the other rows with your hand.",
+      "safety": "Keep the whole sheet flat. No cut-outs or loose tokens.",
+      "adaptations": {
+        "3": "Point to one pair together.",
+        "4": "Choose two pairs.",
+        "5": "Describe how you knew they matched."
+      },
+      "ending": "Stop after any pair. Leave the rest for another ride.",
+      "evidence": [
+        {
+          "sourceId": "SBB",
+          "claim": "The operator lists table memory games as one option; this single sheet adapts matching for a seat."
+        },
+        {
+          "sourceId": "AAP",
+          "claim": "Travel packs can include quiet paper activities."
+        }
+      ],
+      "reviewStatus": "Source-linked editorial candidate"
+    },
+    {
+      "id": "draw-carriage",
+      "title": "Draw an animal carriage",
+      "minutes": [
+        4,
+        8
+      ],
+      "materials": [
+        "Booklet page 4 or plain paper",
+        "One chunky crayon"
+      ],
+      "instructions": "Draw an animal in the empty carriage. What would make it cosy for its pretend passenger? Imagining a passenger works too.",
+      "adultRole": "Hold the sheet steady on a table or lap and draw alongside if invited.",
+      "safety": "An adult handles spare supplies. Keep crayons and paper at the seat.",
+      "adaptations": {
+        "3": "Make one mark or choose an animal aloud.",
+        "4": "Add something cosy.",
+        "5": "Make up the animal's destination."
+      },
+      "ending": "Give the imaginary passenger a small seated wave.",
+      "evidence": [
+        {
+          "sourceId": "SBB",
+          "claim": "Drawing is an on-train option."
+        },
+        {
+          "sourceId": "AAP",
+          "claim": "A colouring book or drawing activity is one portable activity to bring on a long trip."
+        }
+      ],
+      "reviewStatus": "Source-linked editorial candidate"
+    },
+    {
+      "id": "paper-moon",
+      "title": "Listen to the paper moon",
+      "minutes": [
+        3,
+        6
+      ],
+      "materials": [
+        "Moon story candidate or printed transcript"
+      ],
+      "instructions": "Listen to Finch and Mallow look for a paper moon. Imagine a round thing the mouse might see from the train.",
+      "adultRole": "Start, pause or stop playback manually. Read the transcript softly when shared audio would disturb others.",
+      "safety": "Stay seated together. Keep audio quiet. Respect quiet zones and pause for announcements.",
+      "adaptations": {
+        "3": "Listen to one chapter or point to a circle.",
+        "4": "Name something round to imagine.",
+        "5": "Invent another clue from the mouse."
+      },
+      "ending": "Stop at any pause, or close the story after the mouse helps.",
+      "audioVariant": "W02",
+      "evidence": [
+        {
+          "sourceId": "SBB",
+          "claim": "Shared audio stories are an on-train option."
+        },
+        {
+          "sourceId": "AAP",
+          "claim": "Choose and download listening material before travel, then use manual start and pause."
+        },
+        {
+          "sourceId": "FARAWAY",
+          "claim": "The moon story is an existing fictional script with adult-nearby prompts."
+        }
+      ],
+      "reviewStatus": "private Google candidate",
+      "audio": {
+        "sourceSlotId": "W02",
+        "sourceVariantId": "w02-moon-mp3-google-v1",
+        "title": "Mallow’s Missing Moon",
+        "locale": "en",
+        "durationMs": 345477,
+        "reviewStatus": "private Google candidate",
+        "audio": {
+          "relativePath": "media/w02/moon.mp3",
+          "sha256": "250f6ead68b573045b848291b2f46382c5a0e45607bc0888ee693f9e5d46589f",
+          "bytes": 4146668
+        },
+        "transcript": {
+          "relativePath": "media/w02/moon.transcript.md",
+          "sha256": "f2be7a855f300bc8405637aaa96e19742de4174a1a79fde01bbd40e09f75d136",
+          "bytes": 3181
+        }
+      }
+    },
+    {
+      "id": "quiet-colour-rhyme",
+      "title": "A quiet colour rhyme",
+      "minutes": [
+        1,
+        3
+      ],
+      "materials": [
+        "Colours song candidate or lyric sheet optional"
+      ],
+      "instructions": "Listen to the colours song or whisper one line. Silently point to something green, blue or yellow, or imagine a colour.",
+      "adultRole": "Offer a silent alternative or whisper together. Let the child pick a colour or listen only.",
+      "safety": "Keep feet still by the seat. Keep volume low, or use silent pointing in a quiet carriage.",
+      "adaptations": {
+        "3": "Choose one colour by pointing.",
+        "4": "Invent a funny coloured animal.",
+        "5": "Make one original rhyme line."
+      },
+      "ending": "Finish after one line, one colour or one quiet breath.",
+      "audioVariant": "W05",
+      "evidence": [
+        {
+          "sourceId": "FARAWAY",
+          "claim": "The draft colours script uses an original rhyme and optional participation."
+        },
+        {
+          "sourceId": "AAP",
+          "claim": "An offline track can be one optional activity with manual start and pause."
+        }
+      ],
+      "reviewStatus": "private Google candidate",
+      "audio": {
+        "sourceSlotId": "W05",
+        "sourceVariantId": "w05-colours-song-mp3-google-v1",
+        "title": "A world of colours · sung candidate",
+        "locale": "en",
+        "durationMs": 71863,
+        "reviewStatus": "private Google candidate",
+        "audio": {
+          "relativePath": "media/w05/colours-song.mp3",
+          "sha256": "a7a3b801f704aa55d7239e2e668cb39deb79656ffa83f5ae00e48e05f75e587a",
+          "bytes": 1732477
+        },
+        "transcript": {
+          "relativePath": "media/w05/colours-song.lyrics.md",
+          "sha256": "6438da0ae9c20aa79419fbc8c6142e7f94b32a0a2362898c74210277aaefedfc",
+          "bytes": 898
+        }
+      }
+    },
+    {
+      "id": "familiar-language",
+      "title": "An animal word from home",
+      "minutes": [
+        1,
+        3
+      ],
+      "materials": [],
+      "instructions": "Choose an animal. Your grown-up says its name in a language you share. You can listen, point to its picture, or offer a word you like.",
+      "adultRole": "Use a word you know well. Let listeners switch languages or pass. For Tamil or Swiss German, caregivers supply their own pronunciation.",
+      "safety": "Keep voices quiet. No recordings or microphone.",
+      "adaptations": {
+        "3": "Point while the adult says one word.",
+        "4": "Choose a second animal.",
+        "5": "Offer a two-word clue in any familiar language."
+      },
+      "ending": "Finish with a quiet goodbye in any language you use together.",
+      "evidence": [
+        {
+          "sourceId": "ZH",
+          "claim": "A familiar situation can provide a moment for adult–child conversation."
+        },
+        {
+          "sourceId": "ASHA",
+          "claim": "Caregivers can use their own languages and accept language mixing."
+        }
+      ],
+      "reviewStatus": "Caregiver-supplied speech only; native script and recording review pending"
+    }
+  ]
+}

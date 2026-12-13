@@ -1,0 +1,367 @@
+(()=>{'use strict';const D=window.FARAWAY,$=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),img=name=>`assets/${name}.webp`,asset=name=>window.LGF_ASSETS?.[name]||name,href=name=>asset(name),tracks=window.FARAWAY_MEDIA?.tracks||{},E=Object.assign(Object.create(null),Object.fromEntries(D.experiences.map(e=>{
+  const track=tracks[e.id];
+  return [e.id, {...e, duration:track?.duration??0, chapters:track?.chapters??[]}];
+}))),fmt=s=>`${Math.floor((s||0)/60)}:${String(Math.floor((s||0)%60)).padStart(2,'0')}`;const A=$('#audio');let playing=null,view='home',exp='colours',filter='all',mode='sample';const key='lgf-v3-preview';let data={saved:[],age:null,intention:'',rhythm:'Whenever it feels right'};let storeOK=true;const defaults=()=>({saved:[],age:null,intention:'',rhythm:'Whenever it feels right'});const intentions=['Share our home language','Discover a Sunday game','Make more things together','Listen to a bedtime story','Explore nature'],rhythms=['Whenever it feels right','Every other day','Once a week','At bedtime'];function validate(o){if(!o||typeof o!=='object'||!Array.isArray(o.saved))throw Error('invalid');return{saved:[...new Set(o.saved.filter(id=>E[id]))],age:[3,4,5].includes(o.age)?o.age:null,intention:intentions.includes(o.intention)?o.intention:'',rhythm:rhythms.includes(o.rhythm)?o.rhythm:rhythms[0]}}try{let raw=localStorage.getItem(key);if(raw)data=validate(JSON.parse(raw))}catch{storeOK=false}function save(){try{localStorage.setItem(key,JSON.stringify(data))}catch{storeOK=false}}const notice=()=>storeOK?'Saved on this browser.':'Kept for this session only; browser storage unavailable.';
+const samples=[{id:'colours',name:'Colour explorers',category:'Discovery',age:'3–5',time:'5 min',materials:'None',art:'leaf-grove',description:'Find, point to or imagine colours while Finch tells a story.',rules:'Stay with your grown-up in a safe spot. Point to something green, then blue. Make a small hand movement like a tree or a wave. Invent a colour for an imaginary animal. The audio guides each step.',adaptation:'Point, imagine, or let the grown-up choose. Seated play works.',sourceLabel:'Sprint 01 original draft; see Harvard activity guidance (ages 3–5), not validated outcome.',play:'colours'},{id:'moon',name:'A story with round things',category:'Storytelling',age:'3–5',time:'5 min',materials:'None',art:'studio-forest',description:'Listen to a moon mystery and imagine round shapes.',rules:'Sit comfortably with a grown-up nearby. Listen to Mallow and Finch. Imagine a round stone, a paper moon, or a funny moon with a hat. Talk or listen quietly.',adaptation:'There is no need to answer or look at a screen.',sourceLabel:'Sprint 01 original draft; see Harvard brain-building through play guidance.',play:'moon'},{id:'market',name:'The little fruit market',category:'Language',age:'3–5',time:'3 min',materials:'None, optional fruit pictures',art:'finch',description:'Name and count imaginary fruit in the language your family shares.',rules:'Adult chooses a fruit word and says it in the home language. Count one and two imaginary fruits. Repeat the name with a simple rhythm. Finish with a familiar goodbye.',adaptation:'No correct answer or eating required. Adult handles food and allergies.',sourceLabel:'Sprint 01 original parent-led draft; ASHA multilingual guidance; native review pending.',play:'market'},{id:'window',name:'Window discoveries',category:'Discovery',age:'3–5',time:'3–8 min',materials:'None',art:'faraway-cover',description:'Find a colour or shape outside from your train seat.',rules:'Stay seated with an adult. Pick a colour, shape or familiar thing. Point or describe what passes the window. If nothing matches, imagine it. Switch turns or stop whenever you like.',adaptation:'No race, no leaning, no walking through carriages. Use imagined objects if window view is limited.',sourceLabel:'Original situational sample; travel/child-development review pending.',pack:true},{id:'train-draw',name:'An animal carriage',category:'Making',age:'3–5',time:'5–10 min',materials:'Paper, chunky crayons',art:'faraway-kit-concept',description:'Draw an imaginary passenger or colour a simple train.',rules:'Adult sets paper and safe crayons on a stable surface. Invite the child to draw an animal passenger, or colour a carriage. Tell a tiny story about where it is going. No scissors or small loose objects.',adaptation:'Adult can draw while the child chooses a colour. Stop if space or movement makes drawing unsuitable.',sourceLabel:'Original travel printable sample; safety and developmental review pending.',pack:true}];const artMap={compass:'star',book:'finch',key:'star',star:'star',forest:'leaf-grove',portal:'faraway-cover','wave-crossing':'studio-ocean','key-nook':'key-nook','treasure-hunt':'faraway-cover'};function art(n){return img(artMap[n]||(['faraway-cover','leaf-grove','studio-forest','finch','mallow','studio-ocean','studio-cosmic','key-nook','star','faraway-kit-concept','quick-play-photo'].includes(n)?n:'star'))}
+
+function transcriptParagraphs(transcript) {
+  const paragraphs = Array.isArray(transcript) ? transcript : (transcript || '').split(/\n+/);
+  return paragraphs.filter(Boolean).map(paragraph => `<p>${esc(paragraph)}</p>`).join('');
+}
+
+function renderIntros() {
+  const titles = {
+    intro: 'What is Faraway?',
+    atlas: 'Listen to the Atlas introduction',
+    world: 'Listen to the world introduction',
+    create: 'Listen to how creating works',
+    my: 'Listen to the family space introduction',
+  };
+  const wave = Array.from({length: 24}, (_, i) => {
+    const height = 5 + Math.abs(Math.sin(i * 1.9) * Math.cos(i * .4)) * 22;
+    return `<i style="height:${height}px"></i>`;
+  }).join('');
+
+  for (const slot of $$('.audio-slot')) {
+    const id = slot.dataset.intro;
+    const track = tracks[id];
+    const title = titles[id];
+    const label = track
+      ? `${fmt(track.duration)} · ${id === 'intro' ? 'Optional audio introduction' : 'Optional narration'}`
+      : 'Audio unavailable in this copy';
+    const transcript = track?.transcript || D.intros[id];
+    const transcriptLabel = track ? 'Read the transcript' : 'Read the introduction';
+    slot.innerHTML = `
+      <div class="audiointro">
+        <button data-intro-play="${id}" aria-label="Play ${esc(title)}"${track ? '' : ' disabled'}>▶</button>
+        <div class="introcopy"><strong>${esc(title)}</strong><span class="small">${label}</span></div>
+        <div class="wave" aria-hidden="true">${wave}</div>
+      </div>
+      <details class="introdetails">
+        <summary>${transcriptLabel}</summary>
+        ${transcriptParagraphs(transcript)}
+      </details>`;
+  }
+}
+
+function renderSong() {
+  const slot = $('[data-song-slot]');
+  if (!slot) return;
+  const song = tracks.song;
+  if (!song) {
+    slot.innerHTML = '<p class="small">Song unavailable in this copy.</p>';
+    return;
+  }
+  slot.innerHTML = `
+    <p class="small">${esc(song.title)} · ${fmt(song.duration)}</p>
+    <div class="actions">
+      <button class="btn primary" data-intro-play="song" aria-label="Play ${esc(song.title)}">▶ Play song</button>
+      <a class="btn" download="Faraway-A-World-of-Colours.mp3" href="${esc(href(song.download || song.path))}">↓ Song</a>
+    </div>
+    <details class="transcript">
+      <summary>Read the lyrics</summary>
+      ${transcriptParagraphs(song.transcript)}
+    </details>`;
+}
+let lastHash=null;function route(force=false){if(lastHash===location.hash&&!force)return;lastHash=location.hash;let hash=location.hash.slice(1)||'home';if(hash==='main'){return}let [v,id]=hash.split('/');if(!['home','today','experience','create','train','atlas','world','characters','my'].includes(v)||v==='experience'&&!E[id])v='home';view=v;$$('.route').forEach(r=>r.hidden=r.id!==`route-${v}`);$$('.navlinks a').forEach(a=>a.getAttribute('href')===`#${v}`?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));$('#navlinks').classList.remove('open');$('#menu').setAttribute('aria-expanded','false');if(v==='experience'){exp=id;renderExperience();renderExperienceExtras()}if(v==='today')renderToday();if(v==='atlas')renderAtlas();if(v==='my')renderMy();window.scrollTo({top:0,behavior:'instant'});document.title=(v==='home'?"Let's Go Faraway":v==='experience'?E[exp].title:v==='my'?'My Faraway':v==='train'?'Travel adventure':v[0].toUpperCase()+v.slice(1))+" — Faraway V3"}
+function go(v){if(location.hash==='#'+v)route(true);else{location.hash=v;route()}}window.addEventListener('hashchange',()=>route());
+
+const audioDestination = {intro: 'home', song: 'characters', atlas: 'atlas', world: 'world', create: 'create', my: 'my'};
+let pendingSeek = null;
+let audioError = '';
+let requestVersion = 0;
+let visibleChapter = null;
+
+function clearAudioError() {
+  if (audioError && view === 'experience' && playing === exp) $('#experience-status').textContent = '';
+  audioError = '';
+}
+
+function showAudioError(message) {
+  audioError = message;
+  if (view === 'experience' && playing === exp) $('#experience-status').textContent = message;
+  updateAudio();
+}
+
+function applyPendingSeek() {
+  if (pendingSeek?.id !== playing || A.readyState < HTMLMediaElement.HAVE_METADATA) return;
+  const {time} = pendingSeek;
+  pendingSeek = null;
+  A.currentTime = time;
+}
+
+function start(id, autoplay = true, seekTo = null) {
+  const track = tracks[id];
+  if (!track?.path) return;
+  const version = ++requestVersion;
+  const retrying = playing === id && (A.error || audioError);
+  clearAudioError();
+  if (playing !== id || retrying) {
+    A.pause();
+    pendingSeek = null;
+    playing = id;
+    A.preload = seekTo !== null ? 'metadata' : 'none';
+    const file = href(track.path);
+    const url = new URL(file, document.baseURI);
+    if (retrying && ['http:', 'https:'].includes(url.protocol)) {
+      url.searchParams.set('audio-retry', String(version));
+      A.src = url.href;
+    } else {
+      A.src = file;
+    }
+    A.load();
+    $('#bar-title').textContent = track.title;
+  }
+  if (seekTo !== null || A.ended) {
+    pendingSeek = {id, time: seekTo ?? 0};
+    A.preload = 'metadata';
+    if (A.networkState === HTMLMediaElement.NETWORK_IDLE && A.readyState < HTMLMediaElement.HAVE_METADATA) {
+      A.load();
+    }
+    applyPendingSeek();
+  }
+  $('#playbar').hidden = false;
+  if (view === 'experience' && exp === id) mountAudio();
+  else unmountAudio();
+  if (autoplay) {
+    A.play().catch(error => {
+      if (error.name !== 'AbortError' && version === requestVersion) {
+        showAudioError(A.error ? 'Audio unavailable in this copy.' : 'Press play to try again.');
+      }
+    });
+  }
+  updateAudio();
+}
+
+function mountAudio() {
+  const mount = $('#audio-mount');
+  if (A.parentElement !== mount) mount.appendChild(A);
+  A.controls = true;
+  A.style.cssText = 'width:100%;display:block;position:static;opacity:1;pointer-events:auto';
+}
+
+function unmountAudio() {
+  if (A.parentElement !== document.body) document.body.appendChild(A);
+  A.controls = false;
+  A.style.cssText = 'position:absolute;width:1px;height:1px;opacity:0;pointer-events:none';
+}
+
+function updateAudio() {
+  const active = playing === exp && view === 'experience';
+  const duration = Number.isFinite(A.duration) ? A.duration : tracks[playing]?.duration ?? 0;
+  const toggled = !A.paused && !A.ended && !A.error && !audioError;
+  const action = A.ended ? 'Replay' : toggled ? 'Pause' : 'Play';
+  const icon = toggled ? 'Ⅱ' : '▶';
+  $('#bar-toggle').textContent = icon;
+  $('#bar-toggle').setAttribute('aria-label', `${action} audio`);
+  $('#bar-progress').value = duration ? A.currentTime / duration * 100 : 0;
+  $('#bar-time').textContent = audioError || (playing ? `${fmt(A.currentTime)} / ${fmt(duration)}${A.ended ? ' · Finished' : ''}` : '');
+
+  if (view === 'experience') {
+    $('#play-current').textContent = active ? `${icon} ${action} adventure` : '▶ Play adventure';
+    if (active) {
+      // Decoders can round the requested chapter start to the nearest sample.
+      const playhead = (pendingSeek?.id === playing ? pendingSeek.time : A.currentTime) + 0.002;
+      const index = E[exp].chapters.findLastIndex(chapter => playhead >= chapter.start);
+      renderLine(Math.max(0, index));
+    }
+  }
+  for (const button of $$('[data-intro-play]')) {
+    const id = button.dataset.introPlay;
+    const selected = playing === id;
+    const label = selected ? action : 'Play';
+    const symbol = selected ? icon : '▶';
+    button.textContent = id === 'song' ? `${symbol} ${label} song` : symbol;
+    if (tracks[id]) button.setAttribute('aria-label', `${label} ${tracks[id].title}`);
+  }
+}
+
+function renderLine(index) {
+  const chapter = E[exp].chapters[index];
+  if (!chapter || visibleChapter === index) return;
+  visibleChapter = index;
+  $('#current-line').innerHTML = `<span class="tag">Part ${index + 1} · ${esc(chapter.speaker)}</span>
+    <p>${esc(chapter.text)}</p>
+    <p class="small">Optional pause: ${chapter.pause}s · Follow at your own pace.</p>`;
+  $$('#chapter-select button').forEach((button, position) => {
+    if (position === index) button.setAttribute('aria-current', 'true');
+    else button.removeAttribute('aria-current');
+  });
+}
+
+function seekChapter(index) {
+  const chapter = E[exp].chapters[index];
+  if (chapter) start(exp, false, chapter.start);
+}
+
+function updateSaved() {
+  const saved = data.saved.includes(exp);
+  $('#save-current').textContent = saved ? '♥ Saved' : '♡ Save';
+  $('#save-current').setAttribute('aria-pressed', String(saved));
+}
+
+function renderExperience() {
+  const experience = E[exp];
+  const track = tracks[exp];
+  const download = $('#download-current');
+  $('#experience-title').textContent = experience.title;
+  $('#experience-blurb').textContent = experience.blurb;
+  $('#experience-art').src = href(track?.art || art(experience.art));
+  $('#experience-tags').innerHTML = `<span class="tag">${track ? fmt(experience.duration) + ' · ' : ''}Ages 3–5 (draft)</span>
+    <span class="tag">${esc(experience.adult)}</span>`;
+  $('#experience-materials').textContent = 'Materials: ' + experience.materials;
+  $('#play-current').disabled = !track;
+  $('#repeat-current').disabled = !track;
+  download.hidden = !track;
+  if (track) {
+    download.href = href(track.download || track.path);
+    download.download = `Faraway-${exp}.mp3`;
+  } else {
+    download.removeAttribute('href');
+  }
+  $('#why-play').textContent = 'Why this play matters (draft): ' + experience.why +
+    ' Source links and exact review requirements in Sprint 01. Adult nearby; no completion score.';
+  $('#transcript').innerHTML = experience.chapters.map(chapter =>
+    `<p><b>${fmt(chapter.start)} · ${esc(chapter.speaker)}</b><br>${esc(chapter.text)} <i>(${chapter.pause}s pause)</i></p>`
+  ).join('') || transcriptParagraphs(track?.transcript) || '<p>Transcript unavailable in this copy.</p>';
+  $('#chapter-select').innerHTML = experience.chapters.map((chapter, index) =>
+    `<button data-seek="${index}">${index + 1} · ${fmt(chapter.start)}</button>`
+  ).join('');
+  $('#extension').textContent = exp === 'market'
+    ? 'Repeat a favourite fruit word at snack time, or make it a little family language ritual.'
+    : exp === 'moon'
+      ? 'Draw a funny moon, or imagine another little story together.'
+      : 'Make a picture of your own colourful forest. No materials needed if you prefer to imagine it.';
+  $('#experience-status').textContent = track ? (playing === exp ? audioError : '') : 'Audio unavailable in this copy.';
+  $('#current-line').textContent = '';
+  updateSaved();
+  visibleChapter = null;
+  renderLine(0);
+  if (playing === exp) mountAudio();
+  else unmountAudio();
+  updateAudio();
+}
+
+for (const event of ['timeupdate', 'seeked', 'play', 'pause', 'ended']) {
+  A.addEventListener(event, updateAudio);
+}
+A.addEventListener('loadedmetadata', () => {
+  applyPendingSeek();
+  updateAudio();
+});
+A.addEventListener('error', () => {
+  if (playing && A.error) showAudioError('Audio unavailable in this copy.');
+});
+function toggleAudio(id) {
+  if (playing === id && !A.paused && !A.ended && !A.error && !audioError) {
+    ++requestVersion;
+    A.pause();
+  } else {
+    start(id);
+  }
+}
+$('#bar-toggle').onclick = () => {
+  if (playing) toggleAudio(playing);
+};
+$('#bar-stop').onclick = () => {
+  ++requestVersion;
+  pendingSeek = null;
+  clearAudioError();
+  playing = null;
+  A.pause();
+  A.removeAttribute('src');
+  A.load();
+  $('#playbar').hidden = true;
+  unmountAudio();
+  updateAudio();
+};
+$('#bar-open').onclick = () => {
+  if (playing) go(E[playing] ? 'experience/' + playing : audioDestination[playing]);
+};
+$('#play-current').onclick = () => toggleAudio(exp);
+$('#repeat-current').onclick = () => start(exp, true, 0);
+$('#save-current').onclick = () => {
+  data.saved = data.saved.includes(exp) ? data.saved.filter(id => id !== exp) : [...data.saved, exp];
+  save();
+  updateSaved();
+  $('#experience-status').textContent = notice();
+};
+function experienceCard(e){return `<article class="card"><img src="${href(tracks[e.id]?.art || art(e.art))}" alt=""><div class="body"><span class="tag">${fmt(e.duration)} · ${esc(e.kind)}</span><h3>${esc(e.title)}</h3><p>${esc(e.blurb)}</p><span class="small">${esc(e.adult)} · ${tracks[e.id] ? 'Prepared audio' : 'Audio unavailable'}</span><div class="actions"><button class="btn primary" data-play="${e.id}"${tracks[e.id] ? '' : ' disabled'}>▶ Play</button><a class="textlink" href="#experience/${e.id}">Details</a></div></div></article>`}const trainCard=()=>`<article class="card"><img src="${href(img('faraway-cover'))}" alt=""><div class="body"><span class="tag">Travel · Prepare once</span><h3>Little railway explorers</h3><p>Download an offline sample with three stories and activities for a long journey.</p><a class="btn primary" href="#train">Explore the pack</a></div></article>`;function renderToday(){const map={all:['colours','moon','market'],quiet:['moon'],together:['colours','market'],language:['market'],travel:[]};$('#today-list').innerHTML=map[filter].map(id=>experienceCard(E[id])).join('')+(['all','travel'].includes(filter)?trainCard():'');$$('.age').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.age===data.age)));$('#age-note').textContent=data.age?`Age ${data.age}: same draft library, with parent-led age adaptations.`:'Preschool concept · ages 3–5';$$('[data-context]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.context===filter)))}
+function atlasItems(){return mode==='sample'?samples:mode==='research'?D.atlas.activities:D.atlas.culturalReading}function atlasCard(a,source){let age=a.age||(a.ageMin?`${a.ageMin}–${a.ageMax}`:'');let time=a.time||(a.timeMin?`${a.timeMin}–${a.timeMax} min`:'');return `<article class="card"><img src="${href(art(a.art))}" alt=""><div class="body"><span class="tag">${esc(a.category)}${age?' · ages '+esc(age):''}${time?' · '+esc(time):''}</span><h3>${esc(a.name)}</h3><p>${esc(a.description)}</p><span class="small">${source==='sample'?'Original draft · review pending':source==='culture'?'Cultural reference · not a playable activity':'Research reference · activity review pending'}</span><div class="actions"><button class="btn" data-atlas-id="${esc(a.id)}" data-atlas-mode="${source}">Explore details →</button>${a.play?`<button class="textlink" data-play="${a.play}">▶ Hear rehearsal</button>`:''}</div></div></article>`}function renderAtlas(){let list=atlasItems(),sel=$('#atlas-category'),old=sel.value;sel.innerHTML='<option value="all">All categories</option>'+[...new Set(list.map(a=>a.category))].map(c=>`<option>${esc(c)}</option>`).join('');if([...sel.options].some(o=>o.value===old))sel.value=old;let q=$('#atlas-search').value.trim().toLowerCase(),cat=sel.value;let result=list.filter(a=>(cat==='all'||cat===a.category)&&[a.name,a.description,a.materials,a.category,a.region,a.de].filter(Boolean).join(' ').toLowerCase().includes(q));$('#atlas-grid').innerHTML=result.length?result.map(a=>atlasCard(a,mode)).join(''):'<div class="no-match">No matching examples. Try another search or category.</div>';$('#atlas-note').textContent=`${result.length} of ${list.length} ${mode==='sample'?'illustrative preschool examples':mode==='research'?'recovered research records':'recovered cultural reading records'}. No publication or gameplay approval inferred.`;$$('.atlas-mode').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===mode)));$('#atlas-detail').hidden=true}function showAtlas(id,m){mode=m;go('atlas');renderAtlas();let a=atlasItems().find(x=>x.id===id);if(!a)return;let d=$('#atlas-detail');d.innerHTML=`<h3>${esc(a.name)}</h3><p>${esc(a.description)}</p>${a.materials?`<p><b>Materials:</b> ${esc(a.materials)}</p>`:''}${a.rules?`<p><b>How to play (draft):</b> ${esc(a.rules)}</p>`:''}${a.adaptation?`<p><b>Adaptation / constraints:</b> ${esc(a.adaptation)}</p>`:''}${a.region||a.reportedPlaces?`<p><b>Reported context:</b> ${esc(a.region||a.reportedPlaces)}</p>`:''}<p><b>Source context:</b> ${esc(a.sourceLabel||a.source||'Research reference')}</p>${a.note?`<p>${esc(a.note)}</p>`:''}<p class="note">${m==='sample'?'Original sample; caregiver and safety review pending.':m==='culture'?'Cultural reading only. Do not turn into a game without source and rights review.':'Research reference; source, cultural and play eligibility gates remain open.'}</p><div class="actions">${a.play?`<button class="btn primary" data-play="${a.play}">▶ Listen to rehearsal</button>`:''}${a.pack?'<a class="btn" href="#train">See travel pack</a>':''}<button class="btn" data-close="atlas-detail">Close detail</button></div>`;d.hidden=false;d.focus();d.scrollIntoView({block:'start'})}
+function renderWorld(){let ch=D.world.chapters;$('#world-chapters').innerHTML=ch.map(c=>`<button class="chapter-button" data-world-id="${esc(c.id)}"><img src="${href(art(c.art))}" alt=""><span><span class="small">CHAPTER ${c.number}</span><b>${esc(c.title)}</b><span class="small">${c.activities.length} draft activities</span></span></button>`).join('')}function showWorld(id){let c=D.world.chapters.find(x=>x.id===id);if(!c)return;let d=$('#world-detail');d.innerHTML=`<div class="eyebrow">Chapter ${c.number} · adult rehearsal</div><h3>${esc(c.title)}</h3><p>${esc(c.story)}</p><p><i>${esc(c.opening)}</i></p>${c.activities.map(a=>`<details class="transcript"><summary>${esc(a.name)} · ${a.minutes} min</summary><p><b>Materials:</b> ${esc(a.materials.join(', '))}</p><p><b>Setup:</b> ${esc(a.setup)}</p><ol>${a.steps.map(s=>`<li>${esc(s)}</li>`).join('')}</ol><p><b>Adaptation:</b> ${esc(a.adaptation)}</p><p><b>Safety:</b> ${esc(a.safety)}</p><p class="small">${esc(a.age)} · ${esc(a.status)}</p></details>`).join('')}<p class="note">${esc(D.world.status)}. ${esc(D.world.rights)}</p><button class="btn" data-close="world-detail">Close chapter</button>`;d.hidden=false;d.focus();d.scrollIntoView({block:'start'})}
+const preparedFiles = window.FARAWAY_MEDIA?.files || {};
+
+function bindPreparedFiles(root = document) {
+  for (const link of root.querySelectorAll('[data-media-file]')) {
+    const path = preparedFiles[link.dataset.mediaFile];
+    if (path) {
+      link.href = href(path);
+    } else {
+      link.removeAttribute('href');
+      link.hidden = true;
+    }
+  }
+}
+
+function renderExperienceExtras() {
+  const extras = $('#experience-extras');
+  extras.innerHTML = '';
+  if (exp === 'market') {
+    const guide = window.FARAWAY_MEDIA?.marketGuide || [];
+    if (guide.length) extras.innerHTML = `
+      <details class="transcript" id="language-guide">
+        <summary>Home-language guide for grown-ups</summary>
+        <p>The recording is in English. Use words you already speak at home. The language drafts are awaiting native review.</p>
+        ${guide.map(({ title, text }) => `<h4>${esc(title)}</h4><p>${esc(text)}</p>`).join('')}
+      </details>`;
+  } else if (exp === 'colours' && preparedFiles.forestColouring) {
+    extras.innerHTML = '<div class="actions"><a class="btn" data-media-file="forestColouring" download>↓ Forest colouring page</a></div>';
+  } else if (exp === 'moon' && preparedFiles.moonArt) {
+    extras.innerHTML = '<div class="actions"><a class="btn" data-media-file="moonArt" rel="noopener" target="_blank">See Mallow’s paper moon ↗</a></div>';
+  }
+  bindPreparedFiles(extras);
+}
+
+function renderTrain() {
+  const rows = [E.moon, E.colours, E.market].filter(({ id }) => tracks[id]);
+  const song = tracks.song;
+  const fullDuration = rows.reduce((total, track) => total + track.duration, song?.duration || 0);
+  const scenes = rows.map(({ id, art: artwork, title, duration }) => `
+    <div class="session-item">
+      <img src="${href(art(artwork))}" alt="">
+      <div><h4>${esc(title)}</h4><span class="small">${fmt(duration)} · prepared audio</span></div>
+      <button class="btn" data-play="${id}">▶ Play</button>
+    </div>`);
+  if (song) scenes.push(`
+    <div class="session-item">
+      <img src="${href(img('leaf-grove'))}" alt="">
+      <div><h4>${esc(song.title)}</h4><span class="small">${fmt(song.duration)} · song</span></div>
+      <button class="btn" data-intro-play="song">▶ Play song</button>
+    </div>`);
+  const activities = ['Window discoveries · seated spotting', 'An animal carriage · draw or colour', 'Match and count · paper activity'];
+  $('#train-list').innerHTML = scenes.join('') + activities.map(title => `
+    <div class="session-item">
+      <img src="${href(img('star'))}" alt="">
+      <div><h4>${esc(title)}</h4><span class="small">3–10 min · grown-up nearby · paper or imagination</span></div>
+      <a class="btn" data-media-file="trainBooklet" target="_blank" rel="noopener">Open booklet</a>
+    </div>`).join('');
+  $('#train-summary').textContent = preparedFiles.trainPack
+    ? `${rows.length} prepared recordings${song ? ' and one song' : ''} · ${fmt(fullDuration)} of audio. A grown-up chooses when to play.`
+    : 'The offline ZIP is unavailable in this copy.';
+}
+function renderMy(){$('#saved-list').innerHTML=data.saved.length?data.saved.map(id=>`<div class="session-item"><img src="${href(art(E[id].art))}" alt=""><div><h4>${esc(E[id].title)}</h4><span class="small">${fmt(E[id].duration)} · prepared audio</span></div><button class="btn primary" data-play="${id}">▶ Play</button><button class="btn" data-remove="${id}">Remove</button></div>`).join(''):'<p class="muted">Save an adventure to find it here next time.</p><a class="btn" href="#today" style="margin-top:12px">Find an adventure</a>';$('#intention').value=data.intention;$('#rhythm').value=data.rhythm}$('#save-intention').onclick=()=>{data.intention=$('#intention').value;data.rhythm=$('#rhythm').value;save();$('#my-status').textContent=notice()};$('#clear-intention').onclick=()=>{data.intention='';data.rhythm=rhythms[0];save();renderMy();$('#my-status').textContent='Intention cleared.'};$('#reset-local').onclick=()=>{if(confirm('Reset saved adventures, age and intention on this browser?')){data=defaults();save();renderMy();$('#my-status').textContent='Preview data reset.'}};$('#export-local').onclick=()=>{const u=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));let a=document.createElement('a');a.href=u;a.download='faraway-preview-preferences.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)};$('#import-local').onchange=async ev=>{try{const f=ev.target.files[0];if(!f||f.size>20000)throw Error();data=validate(JSON.parse(await f.text()));save();renderMy();$('#my-status').textContent='Imported. '+notice()}catch{$('#my-status').textContent='Could not import. Choose a valid Faraway preview JSON.'}ev.target.value=''};
+$('#menu').onclick=()=>{let open=$('#navlinks').classList.toggle('open');$('#menu').setAttribute('aria-expanded',String(open))};$('#atlas-search').oninput=renderAtlas;$('#atlas-category').onchange=renderAtlas;$('#atlas-clear').onclick=()=>{$('#atlas-search').value='';$('#atlas-category').value='all';renderAtlas()};document.addEventListener('click',e=>{let b=e.target.closest('button');if(!b)return;let d=b.dataset;if(d.play){go('experience/'+d.play);start(d.play)}else if(d.introPlay)toggleAudio(d.introPlay);else if(d.seek!==undefined)seekChapter(+d.seek);else if(d.age){data.age=data.age===+d.age?null:+d.age;save();renderToday()}else if(d.context){filter=d.context;renderToday()}else if(d.mode){mode=d.mode;$('#atlas-category').value='all';renderAtlas()}else if(d.atlasId)showAtlas(d.atlasId,d.atlasMode);else if(d.worldId)showWorld(d.worldId);else if(d.close)document.getElementById(d.close).hidden=true;else if(d.remove){data.saved=data.saved.filter(id=>id!==d.remove);save();renderMy()}});
+renderIntros();renderSong();$('#home-atlas').innerHTML=[samples[0],samples[2],samples[3]].map(a=>atlasCard(a,'sample')).join('');renderWorld();renderTrain();
+bindPreparedFiles();
+if (window.FARAWAY_ASSISTANT && window.FARAWAY_MEDIA) {
+  window.mountFarawayAssistant({
+    play: id => { go('experience/' + id); start(id); },
+    pause: () => A.pause(),
+  });
+} else {
+  $$('#ask-form input, #ask-form button, [data-prompt], #assistant-scripted-voice').forEach(el => el.disabled = true);
+  $('#ask-result').textContent = 'The scripted assistant is unavailable in this copy.';
+}
+$$('img[src]').forEach(el => el.setAttribute('src', href(el.getAttribute('src'))));
+route();
+})();

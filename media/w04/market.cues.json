@@ -1,0 +1,56 @@
+{
+  "timeBase": "mixed WAV PCM milliseconds",
+  "policy": "Adult can stop, skip or extend any pause.",
+  "chapters": [
+    {
+      "speaker": "Finch",
+      "stockVoice": "Puck",
+      "speechStartMs": 2000,
+      "speechEndMs": 36491,
+      "authoredStartMs": 2000,
+      "pauseMs": 12000,
+      "cue": "quiet",
+      "nativeStem": "media/w04/stems/market-01.wav"
+    },
+    {
+      "speaker": "Mallow",
+      "stockVoice": "Aoede",
+      "speechStartMs": 48491,
+      "speechEndMs": 76782,
+      "authoredStartMs": 35000,
+      "pauseMs": 14000,
+      "cue": "quiet",
+      "nativeStem": "media/w04/stems/market-02.wav"
+    },
+    {
+      "speaker": "Finch",
+      "stockVoice": "Puck",
+      "speechStartMs": 90782,
+      "speechEndMs": 116273,
+      "authoredStartMs": 71000,
+      "pauseMs": 18000,
+      "cue": "chime",
+      "nativeStem": "media/w04/stems/market-03.wav"
+    },
+    {
+      "speaker": "Mallow",
+      "stockVoice": "Aoede",
+      "speechStartMs": 134273,
+      "speechEndMs": 161044,
+      "authoredStartMs": 105000,
+      "pauseMs": 14000,
+      "cue": "quiet",
+      "nativeStem": "media/w04/stems/market-04.wav"
+    },
+    {
+      "speaker": "Finch",
+      "stockVoice": "Puck",
+      "speechStartMs": 175044,
+      "speechEndMs": 197815,
+      "authoredStartMs": 140000,
+      "pauseMs": 5000,
+      "cue": "chime",
+      "nativeStem": "media/w04/stems/market-05.wav"
+    }
+  ]
+}

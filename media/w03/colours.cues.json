@@ -1,0 +1,76 @@
+{
+  "timeBase": "mixed WAV PCM milliseconds",
+  "policy": "Adult can stop, skip or extend any pause.",
+  "chapters": [
+    {
+      "speaker": "Finch",
+      "stockVoice": "Puck",
+      "speechStartMs": 2000,
+      "speechEndMs": 43091,
+      "authoredStartMs": 2000,
+      "pauseMs": 23000,
+      "cue": "chime",
+      "nativeStem": "media/w03/stems/colours-01.wav"
+    },
+    {
+      "speaker": "Mallow",
+      "stockVoice": "Aoede",
+      "speechStartMs": 66091,
+      "speechEndMs": 96822,
+      "authoredStartMs": 55000,
+      "pauseMs": 18000,
+      "cue": "breeze motif",
+      "nativeStem": "media/w03/stems/colours-02.wav"
+    },
+    {
+      "speaker": "Finch",
+      "stockVoice": "Puck",
+      "speechStartMs": 114822,
+      "speechEndMs": 139513,
+      "authoredStartMs": 95000,
+      "pauseMs": 25000,
+      "cue": "quiet",
+      "nativeStem": "media/w03/stems/colours-03.wav"
+    },
+    {
+      "speaker": "Mallow",
+      "stockVoice": "Aoede",
+      "speechStartMs": 164513,
+      "speechEndMs": 192204,
+      "authoredStartMs": 136000,
+      "pauseMs": 20000,
+      "cue": "chime",
+      "nativeStem": "media/w03/stems/colours-04.wav"
+    },
+    {
+      "speaker": "Finch",
+      "stockVoice": "Puck",
+      "speechStartMs": 212204,
+      "speechEndMs": 248815,
+      "authoredStartMs": 178000,
+      "pauseMs": 12000,
+      "cue": "chime",
+      "nativeStem": "media/w03/stems/colours-05.wav"
+    },
+    {
+      "speaker": "Mallow",
+      "stockVoice": "Aoede",
+      "speechStartMs": 260815,
+      "speechEndMs": 288186,
+      "authoredStartMs": 213000,
+      "pauseMs": 25000,
+      "cue": "quiet",
+      "nativeStem": "media/w03/stems/colours-06.wav"
+    },
+    {
+      "speaker": "Finch",
+      "stockVoice": "Puck",
+      "speechStartMs": 313186,
+      "speechEndMs": 333157,
+      "authoredStartMs": 260000,
+      "pauseMs": 5000,
+      "cue": "chime",
+      "nativeStem": "media/w03/stems/colours-07.wav"
+    }
+  ]
+}

@@ -1,3 +1,5 @@
-# Let's Go Faraway — discovery design prototype
+# Let’s Go Faraway V3.1
 
-Static, English-only concept for founder review. Ages 2–5, 12 illustrative themes, four activity formats, session-only journal. No backend, user data, paid generation or clinical/developmental assessment. Original asset blobs from 4eeb98a384b652ca2da9a2c89149ba433da5d1d2; not production artwork approval. Review artwork rights before public publication. GitHub Pages can serve this branch root; do not publish application branches or change repo visibility. If Pages already serves another site, use a dedicated preview repo instead. No deployment or settings change is performed here.
+The [Faraway website](https://vimo33.github.io/lgf-discovery-preview/) is a static demonstration for grown-ups. It includes the approved artwork, nine audio tracks, transcripts, an offline train pack, and a scripted assistant. The assistant sends no requests and uses no microphone. Preferences stay in browser storage.
+
+The public [asset manifest](asset-manifest.json) records the approved W01–W09 assets and their checksums. GitHub Pages serves the root of the main branch. The original publishing settings remain in place.

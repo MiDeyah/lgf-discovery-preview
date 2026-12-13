@@ -1,0 +1,81 @@
+{
+  "version": 3,
+  "locale": "en",
+  "pathBase": "bundle-root",
+  "autoplay": false,
+  "durationMs": 958312,
+  "tracks": [
+    {
+      "sourceSlotId": "W02",
+      "sourceVariantId": "w02-moon-mp3-google-v1",
+      "title": "Mallow’s Missing Moon",
+      "locale": "en",
+      "durationMs": 345477,
+      "reviewStatus": "private Google candidate",
+      "audio": {
+        "relativePath": "media/w02/moon.mp3",
+        "sha256": "250f6ead68b573045b848291b2f46382c5a0e45607bc0888ee693f9e5d46589f",
+        "bytes": 4146668
+      },
+      "transcript": {
+        "relativePath": "media/w02/moon.transcript.md",
+        "sha256": "f2be7a855f300bc8405637aaa96e19742de4174a1a79fde01bbd40e09f75d136",
+        "bytes": 3181
+      }
+    },
+    {
+      "sourceSlotId": "W03",
+      "sourceVariantId": "w03-colours-mp3-google-v1",
+      "title": "The Forest of Lost Colours",
+      "locale": "en",
+      "durationMs": 338157,
+      "reviewStatus": "private Google candidate",
+      "audio": {
+        "relativePath": "media/w03/colours.mp3",
+        "sha256": "9694b5597b60815c1a9a70f4a8387403435daf858554eb8febd589735416c018",
+        "bytes": 4058828
+      },
+      "transcript": {
+        "relativePath": "media/w03/colours.transcript.md",
+        "sha256": "8daea16b193aedbe9680e2df1d0d71dac3559217e57edb45613d21ed5ecd818b",
+        "bytes": 2416
+      }
+    },
+    {
+      "sourceSlotId": "W04",
+      "sourceVariantId": "w04-market-mp3-google-v1",
+      "title": "Finch at the Fruit Market",
+      "locale": "en",
+      "durationMs": 202815,
+      "reviewStatus": "private Google candidate",
+      "audio": {
+        "relativePath": "media/w04/market.mp3",
+        "sha256": "a9e5a560bfc1072125ed11be46bc4bf152f1c3a269eec6de1c1bc27e979ba801",
+        "bytes": 2434796
+      },
+      "transcript": {
+        "relativePath": "media/w04/market.transcript.md",
+        "sha256": "059b47aad7319b5cc7b0d37ce33916f3c8c2160442c1ca5237b3205728658310",
+        "bytes": 1617
+      }
+    },
+    {
+      "sourceSlotId": "W05",
+      "sourceVariantId": "w05-colours-song-mp3-google-v1",
+      "title": "A world of colours · sung candidate",
+      "locale": "en",
+      "durationMs": 71863,
+      "reviewStatus": "private Google candidate",
+      "audio": {
+        "relativePath": "media/w05/colours-song.mp3",
+        "sha256": "a7a3b801f704aa55d7239e2e668cb39deb79656ffa83f5ae00e48e05f75e587a",
+        "bytes": 1732477
+      },
+      "transcript": {
+        "relativePath": "media/w05/colours-song.lyrics.md",
+        "sha256": "6438da0ae9c20aa79419fbc8c6142e7f94b32a0a2362898c74210277aaefedfc",
+        "bytes": 898
+      }
+    }
+  ]
+}

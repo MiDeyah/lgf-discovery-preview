@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Finch and Mallow · Movement rehearsal</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0 auto; max-width: 54rem; padding: 2rem 1rem; background:#f7f2e8; color:#17293c; font: 1rem/1.45 system-ui; }
+  h1 { margin-bottom: .2rem; font: 600 clamp(2rem, 5vw, 3.4rem)/1.05 Georgia, serif; }
+  p { max-width: 44rem; }
+  .stage { aspect-ratio: 16 / 9; position: relative; overflow: hidden; background:#572; border-radius: .7rem; }
+  .forest { width:100%; height:100%; object-fit:cover; }
+  .cast { position:absolute; width:36%; height:78%; bottom: -6%; object-fit:contain; transform-origin: bottom center; }
+  .finch { left:20%; }
+  .mallow { right:20%; }
+  .stage.moving .finch { animation: finch 8s infinite ease-in-out; }
+  .stage.moving .mallow { animation: mallow 8s infinite ease-in-out; }
+  @keyframes finch {
+    0%, 100% { transform: rotate(0deg); }
+    15% { transform: translateY(-4%) rotate(-4deg); }
+    31% { transform: rotate(6deg); }
+    49%, 77% { transform: rotate(0deg); }
+    88% { transform: translateX(4%) rotate(3deg); }
+  }
+  @keyframes mallow {
+    0%, 38%, 100% { transform: rotate(0deg); }
+    53% { transform: translateY(-6%) rotate(-5deg); }
+    70% { transform: translateY(-2%) rotate(5deg); }
+    84% { transform: rotate(0deg); }
+  }
+  button { font: inherit; font-weight: 600; border: 0; border-radius: .4rem; background: #2444a8; color: #fff; min-height:44px; padding: .6rem 1rem; }
+  button:focus-visible { outline: 3px solid #17293c; outline-offset:3px; }
+  @media (prefers-reduced-motion: reduce) { .stage.moving .cast { animation: none; } }
+</style>
+<main>
+  <h1>Finch and Mallow</h1>
+  <p>Private motion rehearsal using the two existing paper-cut portraits. Finch hops and nods. Mallow lifts and tilts. The character art stays intact.</p>
+  <div class="stage" id="stage" role="img" aria-label="A cobalt paper bird and a lavender paper moth in a green forest clearing">
+    <img class="forest" src="forest-background.webp" alt="">
+    <img class="cast finch" src="finch-cutout.webp" alt="">
+    <img class="cast mallow" src="mallow-cutout.webp" alt="">
+  </div>
+  <p><button type="button" id="motion" aria-pressed="false">Start motion</button></p>
+  <p id="motion-status" role="status">Paused</p>
+</main>
+<script>
+  const stage = document.getElementById('stage');
+  const motion = document.getElementById('motion');
+  const status = document.getElementById('motion-status');
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  function setMotion(playing) {
+    stage.classList.toggle('moving', playing);
+    motion.setAttribute('aria-pressed', String(playing));
+    motion.textContent = playing ? 'Stop motion' : 'Start motion';
+    status.textContent = playing ? 'Playing an eight-second loop' : 'Paused';
+  }
+  function updatePreference() {
+    setMotion(false);
+    motion.disabled = reducedMotion.matches;
+    if (reducedMotion.matches) status.textContent = 'Still picture shown according to your reduced-motion preference.';
+  }
+  motion.addEventListener('click', () => setMotion(motion.getAttribute('aria-pressed') !== 'true'));
+  reducedMotion.addEventListener('change', updatePreference);
+  updatePreference();
+</script>
+</html>
