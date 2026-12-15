@@ -289,8 +289,6 @@
   50% { transform: rotate(10deg) translateY(-5px); }
 }
 
-/* Clear hand-over to the next section */
-#route-home > #ready { border-top: 1px solid var(--hairline); }
 html { scroll-padding-top: var(--header-h); }
 
 /* ---------- Narrated discovery: audio layer ---------- */
