@@ -273,3 +273,256 @@
 @media (prefers-reduced-motion: reduce) {
   .app-pill, .app-filter-toggle, .app-details, .moment.app-card { transition: none; }
 }
+
+/* ---------- Experience Detail (Refinement 13.1.1) ----------
+   assets/experience-detail.js. One component, two presentations: a modal layer over Today (the card
+   opens into it) and the inline page of a direct link (#experience/<id>). The card's language,
+   expanded: the same warm paper, doorway, type line, Fraunces title and action footer, with room
+   for what a grown-up needs before starting. Its own scroll area and a footer that is always there;
+   the page behind is inert and still (the menu's and the conversation's lock). */
+html.xd-locked { overflow: hidden; }
+.xd {
+  position: fixed;
+  inset: 0;
+  z-index: 50; /* above the header (40) and the audio layer (30), under the conversation (60) */
+  display: grid;
+  place-items: center;
+  padding: 32px;
+}
+.xd[hidden] { display: none; }
+.xd-backdrop { position: absolute; inset: 0; background: rgba(16, 40, 61, .44); }
+.xd-panel {
+  position: relative;
+  width: min(860px, 100%);
+  max-height: min(940px, calc(100dvh - 64px));
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  overflow: hidden;
+  border-radius: 28px;
+  background: var(--white);
+  color: var(--ink);
+  box-shadow: 0 2px 6px rgba(16, 40, 61, .12), 0 40px 70px -36px rgba(6, 22, 80, .65);
+  transform-origin: 50% 30%;
+}
+.xd-panel:focus { outline: none; }
+.xd-scroll { min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 14px 14px 0; }
+.xd-close {
+  position: absolute;
+  z-index: 2;
+  top: 24px;
+  right: 24px;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--white);
+  color: var(--ink);
+  cursor: pointer;
+  box-shadow: 0 6px 16px -6px rgba(16, 40, 61, .45);
+  transition: transform .15s ease, background-color .2s ease;
+}
+.xd-close svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; }
+.xd-close:hover { background: #fff; transform: scale(1.06); }
+.xd-close:active { transform: scale(.96); }
+.xd-close:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
+
+/* The doorway, wider than the card's, so the words below it stay on the first screen. */
+.xd-art.moment-window { aspect-ratio: 16 / 5.6; background: var(--sand); }
+.xd-art .moment-art { object-position: 50% 60%; }
+.xd-panel[data-kind=listen] .xd-art .moment-art { object-position: 50% 30%; }
+.xd-body { padding: 18px clamp(14px, 2.4vw, 26px) 32px; }
+.xd-body p, .xd-items, .xd-disclosure-body { max-width: 64ch; }
+.xd-body .app-type { margin-top: 0; }
+.xd-title { margin: 6px 0 0; }
+.xd-lede { margin: 8px 0 0; max-width: 52ch; }
+/* At a glance: one quiet line, the card's "6 min · Join in" with what it takes. */
+.xd-meta { list-style: none; display: flex; flex-wrap: wrap; margin: 14px 0 0; padding: 0; font-size: var(--step-small); line-height: 1.5; font-weight: var(--wght-ui); }
+/* The dot follows each item, so a wrapped line never starts with one. */
+.xd-meta li:not(:last-child)::after { content: '·'; margin: 0 9px; color: var(--muted); font-weight: var(--wght-text); }
+
+/* Section headings step below the title: the card's title size. */
+.xd-body :is(h2, h3).ts-h4 { margin: 0; font-size: 1.25rem; line-height: var(--lh-h4); }
+.xd-before { margin-top: 24px; padding: 18px 20px 20px; border-radius: 18px; background: var(--sand); }
+.xd-before p { margin: 6px 0 0; }
+.xd-related { margin-top: 28px; }
+.xd-related > p { margin: 6px 0 0; }
+.xd-items { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 8px; }
+.xd-item {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr);
+  align-items: center;
+  column-gap: 14px;
+  min-height: 60px;
+  padding: 8px 16px 8px 8px;
+  border: 1.5px solid rgba(16, 40, 61, .14);
+  border-radius: 18px;
+  color: var(--ink);
+  text-decoration: none;
+  transition: border-color .2s ease, background-color .2s ease;
+}
+.xd-item:hover { border-color: var(--ink); }
+.xd-item:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
+.xd-item-icon { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 50%; background: var(--blue); color: #fff; }
+.xd-item-icon svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linejoin: round; }
+.xd-item-icon .i-go { stroke-width: 2.2; }
+.xd-item-text { display: grid; gap: 1px; min-width: 0; }
+.xd-item-title { color: var(--blue); font-weight: var(--wght-ui); }
+.xd-item-sub { color: var(--muted); }
+
+/* Progressive disclosure: folded by default, one hairline between them. */
+.xd-more { margin-top: 28px; border-top: 1px solid var(--hairline); }
+.xd-related .xd-disclosure { margin-top: 14px; border-top: 1px solid var(--hairline); }
+.xd-disclosure { border-bottom: 1px solid var(--hairline); }
+.xd-disclosure summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 56px;
+  padding: 4px 4px 4px 0;
+  font-weight: var(--wght-ui);
+  list-style: none;
+  cursor: pointer;
+}
+.xd-disclosure summary::-webkit-details-marker { display: none; }
+.xd-disclosure summary:hover span { text-decoration: underline; text-decoration-color: var(--sun); text-decoration-thickness: 2px; text-underline-offset: 5px; }
+.xd-disclosure summary:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; border-radius: 8px; }
+.xd-chevron { width: 22px; height: 22px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: transform .25s var(--ease-out); }
+.xd-disclosure[open] .xd-chevron { transform: rotate(180deg); }
+.xd-disclosure-body { padding: 0 0 22px; }
+.xd-disclosure-body > p { margin: 0 0 10px; }
+.xd-part-title { margin: 14px 0 4px; font-size: var(--step-body); line-height: 1.4; }
+.xd-note { color: var(--muted); }
+
+/* The transcript: the recording's parts, each with its start; the part being heard is marked. */
+.xd-parts { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 18px; }
+.xd-part { display: grid; grid-template-columns: 64px minmax(0, 1fr); column-gap: 14px; align-items: start; }
+.xd-part p { margin: 0; }
+.xd-seek {
+  min-width: 56px;
+  min-height: 36px;
+  padding: 0 10px;
+  border: 1.5px solid rgba(16, 40, 61, .2);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--blue);
+  font-weight: var(--wght-ui);
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  transition: background-color .2s ease, border-color .2s ease;
+}
+/* 36px pill, 44px target. */
+.xd-seek { position: relative; }
+.xd-seek::after { content: ''; position: absolute; inset: -4px; }
+.xd-seek:hover { border-color: var(--blue); }
+.xd-seek:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+.xd-part[aria-current] .xd-seek { background: var(--sun); border-color: var(--sun); color: var(--ink); }
+.xd-speaker { color: var(--muted); }
+.xd-pause { margin-top: 4px !important; color: var(--muted); }
+
+/* ---------- The action footer: always in reach ---------- */
+.xd-foot {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px clamp(20px, 2.8vw, 32px) calc(14px + env(safe-area-inset-bottom, 0px));
+  border-top: 1px solid var(--hairline);
+  background: var(--white);
+}
+.xd-foot .xd-play.moment-foot {
+  --disc: 52px;
+  position: relative;
+  flex: 1;
+  width: auto;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  grid-template-columns: var(--disc) minmax(0, 1fr);
+}
+.xd-play.moment-foot::after { inset: -4px; border-radius: 999px; }
+.xd-play .moment-label { font-size: 17px; }
+.xd-play-meta { color: var(--muted); }
+.xd-play-meta .moment-time { padding: 0; border: 0; color: inherit; }
+.xd-play .moment-disc .i-go { width: 20px; height: 20px; }
+/* The card's states on the panel: pause on an ink disc, the progress line, the breathing picture. */
+.xd-panel[data-state=playing] .moment-disc .i-play,
+.xd-panel[data-state]:not([data-state=playing]) .moment-disc .i-pause { opacity: 0; transform: scale(.6); }
+.xd-panel[data-state=playing] .moment-disc { background: var(--ink); }
+.xd-panel[data-state]:not([data-state=idle]) .moment-progress { opacity: 1; }
+@media (hover: hover) {
+  .xd-play:hover .moment-disc { transform: scale(1.06); background: #12339a; }
+  .xd-panel[data-state=playing] .xd-play:hover .moment-disc { background: var(--ink); }
+  .xd-play:hover .moment-label { text-decoration-color: currentColor; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .xd-panel[data-state=playing] .xd-art .moment-art { animation: moment-breathe 4s ease-in-out infinite; }
+}
+.xd-unavailable { flex: 1; margin: 0; color: var(--muted); }
+
+.xd-tools { display: flex; align-items: center; gap: 8px; }
+.xd-tool {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 16px 0 13px;
+  border: 1.5px solid rgba(16, 40, 61, .22);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink);
+  font: var(--wght-ui) 15px/1.2 var(--font-text);
+  white-space: nowrap;
+  text-decoration: none;
+  cursor: pointer;
+  transition: border-color .2s ease, background-color .2s ease, transform .15s ease;
+}
+.xd-tool[hidden] { display: none; }
+.xd-tool svg { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.xd-tool:hover { border-color: var(--ink); }
+.xd-tool:active { transform: scale(.98); }
+.xd-tool:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
+.xd-save[aria-pressed=true] { border-color: var(--ink); }
+.xd-save[aria-pressed=true] .xd-heart { fill: var(--coral); stroke: var(--coral); }
+
+/* ---------- The direct link: the same detail on its own page ---------- */
+/* One reading column, centred, the width of the overlay. */
+.xd-page.wrap { width: min(100% - 96px, 860px); padding: clamp(24px, 3vw, 40px) 0 clamp(72px, 7vw, 112px); }
+@media (max-width: 720px) { .xd-page.wrap { width: calc(100% - 36px); } }
+.xd-page .back { display: inline-flex; min-height: 44px; align-items: center; }
+.xd-panel--page {
+  max-height: none;
+  margin-top: 12px;
+  overflow: visible;
+  box-shadow: 0 1px 2px rgba(16, 40, 61, .06), 0 20px 34px -26px rgba(16, 40, 61, .42);
+}
+.xd-panel--page .xd-scroll { overflow: visible; }
+.xd-panel--page .xd-foot { position: sticky; z-index: 2; bottom: var(--player-h, 0px); border-radius: 0 0 28px 28px; }
+body:not(.has-player) .xd-panel--page .xd-foot { bottom: 0; }
+
+@media (max-width: 720px) {
+  /* A sheet from the bottom, nearly the whole screen; close and actions clear the safe areas. */
+  .xd { place-items: end center; padding: calc(10px + env(safe-area-inset-top, 0px)) 0 0; }
+  .xd-panel { width: 100%; max-height: calc(100dvh - 10px - env(safe-area-inset-top, 0px)); border-radius: 24px 24px 0 0; transform-origin: 50% 100%; }
+  .xd-scroll { padding: 10px 10px 0; }
+  .xd-close { top: 18px; right: 18px; }
+  .xd-art.moment-window { aspect-ratio: 16 / 8.4; }
+  .xd-body { padding: 16px 10px 28px; }
+  .xd-before { padding: 16px 16px 18px; }
+  .xd-foot { gap: 8px; padding: 12px 14px calc(12px + env(safe-area-inset-bottom, 0px)); }
+  .xd-foot .xd-play.moment-foot { --disc: 48px; column-gap: 12px; }
+  .xd-play .moment-label { font-size: 16px; }
+  /* Icon-only tools; each keeps its name ("Save", "Download audio", "Start again"). */
+  .xd-tool { width: 44px; padding: 0; }
+  .xd-tool-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .xd-panel--page { border-radius: 24px; }
+  .xd-panel--page .xd-foot { border-radius: 0 0 24px 24px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .xd-close, .xd-item, .xd-seek, .xd-tool, .xd-chevron { transition: none; }
+}

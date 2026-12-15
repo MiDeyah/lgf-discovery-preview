@@ -21,6 +21,7 @@ for (const [id, greeting] of Object.entries(greetings)) {
 const TOUR = window.FARAWAY_TOUR;
 if (TOUR?.path) tracks.tour = {title: TOUR.title, path: TOUR.path, duration: TOUR.duration, chapters: TOUR.chapters.map(chapter => ({start: chapter.start, speaker: 'Faraway', text: chapter.text, pause: 0}))};
 let tour = null;
+let detail = null, detailBack = false; // Refinement 13.1.1: the Experience Detail (Today)
 
 function renderIntros() {
   const titles = {
@@ -66,14 +67,13 @@ function renderSong() {
       <a class="btn" download="Faraway-A-World-of-Colours.mp3" href="${esc(href(song.download || song.path))}">↓ Song</a>
     </div>`;
 }
-let lastHash=null,routed=false;function route(force=false){if(lastHash===location.hash&&!force)return;lastHash=location.hash;const firstRoute=!routed;routed=true;let hash=location.hash.slice(1)||'home';if(hash==='main'){return}let [v,id]=hash.split('/');const known=['home','today','experience','create','train','atlas','world','characters','my'].includes(v);const homeAnchor=!known?document.getElementById(hash)?.closest('#route-home')&&document.getElementById(hash):null;if(!known||v==='experience'&&!E[id])v='home';const prevView=view;/* Today's place, read before the routes swap (a shorter page would clamp it). */if(prevView==='today'&&v!=='today')todayScroll=window.scrollY;if(prevView==='world'&&v!=='world')worldScroll=window.scrollY;view=v;$$('.route').forEach(r=>r.hidden=r.id!==`route-${v}`);$$('#navlinks a').forEach(a=>a.getAttribute('href')===`#${homeAnchor?hash:v}`?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));/* Refinement 13.1: the landing page keeps its anchors; every product route shows the product. An experience or the travel pack belongs to Today. */$('.nav-landing').hidden=v!=='home';$('.nav-app').hidden=v==='home';$$('.nav-app a').forEach(a=>{const to=a.getAttribute('href').slice(1),cur=to===v?'page':to==='today'&&(v==='experience'||v==='train')?'true':null;cur?a.setAttribute('aria-current',cur):a.removeAttribute('aria-current')});if(v!=='today')setFilterPanel(false);closeMenu();if(v==='experience'){exp=id;renderExperience();renderExperienceExtras()}if(v==='today')renderToday();if(v==='atlas')renderAtlas();if(v==='my')renderMy();if(homeAnchor){/* Two frames later: the motion layer refreshes ScrollTrigger on hashchange, and a refresh restores the old scroll position, cancelling a scroll already under way. */lockAnchorSpy(hash);requestAnimationFrame(()=>requestAnimationFrame(()=>homeAnchor.scrollIntoView({behavior:reducedMotion()?'auto':'smooth',block:'start'})))}else if(!firstRoute&&v==='home'&&prevView==='home'&&window.scrollY>0){/* The logo on the landing page: back to its top, the same calm way as the anchors. */lockAnchorSpy(null);requestAnimationFrame(()=>requestAnimationFrame(()=>window.scrollTo({top:0,behavior:reducedMotion()?'instant':'smooth'})))}else if(v==='today'&&(prevView==='experience'||prevView==='train')){/* Back from an experience or the pack: the same place, the same card. */const y=todayScroll,back=todayReturn&&[...$$('#today-list a[href]')].find(a=>a.getAttribute('href')===todayReturn);/* Two frames, as for the anchors: the motion layer's refresh on hashchange would undo it. */requestAnimationFrame(()=>requestAnimationFrame(()=>{window.scrollTo({top:y,behavior:'instant'});back?.focus({preventScroll:true})}))}else if(v==='world'&&(prevView==='experience'||prevView==='train')){/* Refinement 13.3: back from the moon story or the travel pack, the same place in Our World. */const y=worldScroll;requestAnimationFrame(()=>requestAnimationFrame(()=>window.scrollTo({top:y,behavior:'instant'})))}else window.scrollTo({top:0,behavior:'instant'});updateAnchorSpy();document.title=(v==='home'?"Let's Go Faraway":v==='experience'?E[exp].title:v==='my'?'My Faraway':v==='train'?'Travel adventure':v==='world'?'Our World':v[0].toUpperCase()+v.slice(1))+" — Faraway V3"}
+let lastHash=null,routed=false;function route(force=false){if(lastHash===location.hash&&!force)return;lastHash=location.hash;const firstRoute=!routed;routed=true;let hash=location.hash.slice(1)||'home';if(hash==='main'){return}let [v,id]=hash.split('/');const known=['home','today','experience','create','train','atlas','world','characters','my'].includes(v);const homeAnchor=!known?document.getElementById(hash)?.closest('#route-home')&&document.getElementById(hash):null;if(!known||v==='experience'&&!E[id])v='home';const prevView=view;/* Refinement 13.1.1: #today/<id> is Today with an experience's detail open over it. */const todayStep=v==='today'&&prevView==='today';/* Today's place, read before the routes swap (a shorter page would clamp it). */if(prevView==='today'&&v!=='today')todayScroll=window.scrollY;if(prevView==='world'&&v!=='world')worldScroll=window.scrollY;view=v;$$('.route').forEach(r=>r.hidden=r.id!==`route-${v}`);$$('#navlinks a').forEach(a=>a.getAttribute('href')===`#${homeAnchor?hash:v}`?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));/* Refinement 13.1: the landing page keeps its anchors; every product route shows the product. An experience or the travel pack belongs to Today. */$('.nav-landing').hidden=v!=='home';$('.nav-app').hidden=v==='home';$$('.nav-app a').forEach(a=>{const to=a.getAttribute('href').slice(1),cur=to===v?'page':to==='today'&&(v==='experience'||v==='train')?'true':null;cur?a.setAttribute('aria-current',cur):a.removeAttribute('aria-current')});if(v!=='today')setFilterPanel(false);closeMenu();if(v==='experience'){exp=id;renderExperience()}if(v==='today'&&!todayStep)renderToday();if(v!=='today')detail?.close({restoreFocus:false,instant:true});if(v==='atlas')renderAtlas();if(v==='my')renderMy();if(homeAnchor){/* Two frames later: the motion layer refreshes ScrollTrigger on hashchange, and a refresh restores the old scroll position, cancelling a scroll already under way. */lockAnchorSpy(hash);requestAnimationFrame(()=>requestAnimationFrame(()=>homeAnchor.scrollIntoView({behavior:reducedMotion()?'auto':'smooth',block:'start'})))}else if(!firstRoute&&v==='home'&&prevView==='home'&&window.scrollY>0){/* The logo on the landing page: back to its top, the same calm way as the anchors. */lockAnchorSpy(null);requestAnimationFrame(()=>requestAnimationFrame(()=>window.scrollTo({top:0,behavior:reducedMotion()?'instant':'smooth'})))}else if(todayStep){/* Opening or closing a detail: the page stays where it is. */}else if(v==='today'&&(prevView==='experience'||prevView==='train')){/* Back from an experience or the pack: the same place, the same card. */const y=todayScroll,back=todayReturn&&[...$$('#today-list a[href]')].find(a=>a.getAttribute('href')===todayReturn);/* Two frames, as for the anchors: the motion layer's refresh on hashchange would undo it. */requestAnimationFrame(()=>requestAnimationFrame(()=>{window.scrollTo({top:y,behavior:'instant'});back?.focus({preventScroll:true})}))}else if(v==='world'&&(prevView==='experience'||prevView==='train')){/* Refinement 13.3: back from the moon story or the travel pack, the same place in Our World. */const y=worldScroll;requestAnimationFrame(()=>requestAnimationFrame(()=>window.scrollTo({top:y,behavior:'instant'})))}else window.scrollTo({top:0,behavior:'instant'});updateAnchorSpy();document.title=(v==='home'?"Let's Go Faraway":v==='experience'?E[exp].title:v==='my'?'My Faraway':v==='train'?'Travel adventure':v==='world'?'Our World':v[0].toUpperCase()+v.slice(1))+" — Faraway V3";if(v==='today')syncTodayDetail(id,todayStep)}
 function go(v){if(location.hash==='#'+v)route(true);else{location.hash=v;route()}}window.addEventListener('hashchange',()=>route());
 
 const audioDestination = {intro: 'home', tour: 'home', song: 'characters', atlas: 'atlas', world: 'world', create: 'create', my: 'my'};
 let pendingSeek = null;
 let audioError = '';
 let requestVersion = 0;
-let visibleChapter = null;
 let scrubbing = false;
 let scrubTime = 0;
 let syncMeet = () => {};
@@ -88,13 +88,11 @@ const clipTime = () => Math.max(0, (pendingSeek?.id === playing ? pendingSeek.ti
 const trackLength = () => clipSpan() ? clipSpan()[1] - clipSpan()[0] : Number.isFinite(A.duration) ? A.duration : tracks[playing]?.duration ?? 0;
 
 function clearAudioError() {
-  if (audioError && view === 'experience' && playing === exp) $('#experience-status').textContent = '';
   audioError = '';
 }
 
 function showAudioError(message) {
   audioError = message;
-  if (view === 'experience' && playing === exp) $('#experience-status').textContent = message;
   updateAudio();
 }
 
@@ -143,8 +141,7 @@ function start(id, autoplay = true, seekTo = null) {
     }
     applyPendingSeek();
   }
-  if (view === 'experience' && exp === id) mountAudio();
-  else unmountAudio();
+  unmountAudio();
   if (autoplay) {
     A.play().catch(error => {
       if (error.name !== 'AbortError' && version === requestVersion) {
@@ -155,13 +152,6 @@ function start(id, autoplay = true, seekTo = null) {
   updateAudio();
 }
 
-function mountAudio() {
-  const mount = $('#audio-mount');
-  if (A.parentElement !== mount) mount.appendChild(A);
-  A.controls = true;
-  A.style.cssText = 'width:100%;display:block;position:static;opacity:1;pointer-events:auto';
-}
-
 function unmountAudio() {
   if (A.parentElement !== document.body) document.body.appendChild(A);
   A.controls = false;
@@ -169,7 +159,6 @@ function unmountAudio() {
 }
 
 function updateAudio() {
-  const active = playing === exp && view === 'experience';
   const duration = trackLength();
   const toggled = !A.paused && !finished() && !A.error && !audioError;
   const action = finished() ? 'Replay' : toggled ? 'Pause' : 'Play';
@@ -198,15 +187,7 @@ function updateAudio() {
   syncMoments();
   tour?.sync();
 
-  if (view === 'experience') {
-    $('#play-current').textContent = active ? `${icon} ${action} adventure` : '▶ Play adventure';
-    if (active) {
-      // Decoders can round the requested chapter start to the nearest sample.
-      const playhead = (pendingSeek?.id === playing ? pendingSeek.time : A.currentTime) + 0.002;
-      const index = E[exp].chapters.findLastIndex(chapter => playhead >= chapter.start);
-      renderLine(Math.max(0, index));
-    }
-  }
+  detail?.sync();
   for (const button of $$('[data-intro-play]')) {
     const id = button.dataset.introPlay;
     const selected = playing === id;
@@ -217,67 +198,9 @@ function updateAudio() {
   }
 }
 
-function renderLine(index) {
-  const chapter = E[exp].chapters[index];
-  if (!chapter || visibleChapter === index) return;
-  visibleChapter = index;
-  $('#current-line').innerHTML = `<span class="tag">Part ${index + 1} · ${esc(chapter.speaker)}</span>
-    <p>${esc(chapter.text)}</p>
-    <p class="small">Optional pause: ${chapter.pause}s · Follow at your own pace.</p>`;
-  $$('#chapter-select button').forEach((button, position) => {
-    if (position === index) button.setAttribute('aria-current', 'true');
-    else button.removeAttribute('aria-current');
-  });
-}
-
-function seekChapter(index) {
-  const chapter = E[exp].chapters[index];
-  if (chapter) start(exp, false, chapter.start);
-}
-
-function updateSaved() {
-  const saved = data.saved.includes(exp);
-  $('#save-current').textContent = saved ? '♥ Saved' : '♡ Save';
-  $('#save-current').setAttribute('aria-pressed', String(saved));
-}
-
+// Refinement 13.1.1: the experience page is the shared Experience Detail, inline (direct links).
 function renderExperience() {
-  const experience = E[exp];
-  const track = tracks[exp];
-  const download = $('#download-current');
-  $('#experience-title').textContent = experience.title;
-  $('#experience-blurb').textContent = experience.blurb;
-  $('#experience-art').src = href(track?.art || art(experience.art));
-  $('#experience-tags').innerHTML = `<span class="tag">${track ? fmt(experience.duration) + ' · ' : ''}Ages 3–5 (draft)</span>
-    <span class="tag">${esc(experience.adult)}</span>`;
-  $('#experience-materials').textContent = 'Materials: ' + experience.materials;
-  $('#play-current').disabled = !track;
-  $('#repeat-current').disabled = !track;
-  download.hidden = !track;
-  if (track) {
-    download.href = href(track.download || track.path);
-    download.download = `Faraway-${exp}.mp3`;
-  } else {
-    download.removeAttribute('href');
-  }
-  $('#why-play').textContent = 'Why this play matters (draft): ' + experience.why +
-    ' Source links and exact review requirements in Sprint 01. Adult nearby; no completion score.';
-  $('#chapter-select').innerHTML = experience.chapters.map((chapter, index) =>
-    `<button data-seek="${index}">${index + 1} · ${fmt(chapter.start)}</button>`
-  ).join('');
-  $('#extension').textContent = exp === 'market'
-    ? 'Repeat a favourite fruit word at snack time, or make it a little family language ritual.'
-    : exp === 'moon'
-      ? 'Draw a funny moon, or imagine another little story together.'
-      : 'Make a picture of your own colourful forest. No materials needed if you prefer to imagine it.';
-  $('#experience-status').textContent = track ? (playing === exp ? audioError : '') : 'Audio unavailable in this copy.';
-  $('#current-line').textContent = '';
-  updateSaved();
-  visibleChapter = null;
-  renderLine(0);
-  if (playing === exp) mountAudio();
-  else unmountAudio();
-  updateAudio();
+  detail.render(experienceModel(exp), {mount: $('#experience-page')});
 }
 
 for (const event of ['timeupdate', 'seeked', 'play', 'pause', 'ended']) {
@@ -341,15 +264,10 @@ $('#bar-stop').onclick = () => {
   target?.focus({preventScroll: true});
 };
 $('#bar-open').onclick = $('#bar-open-title').onclick = () => {
-  if (playing) go(E[playing] ? 'experience/' + playing : audioDestination[playing]);
-};
-$('#play-current').onclick = () => toggleAudio(exp);
-$('#repeat-current').onclick = () => start(exp, true, 0);
-$('#save-current').onclick = () => {
-  data.saved = data.saved.includes(exp) ? data.saved.filter(id => id !== exp) : [...data.saved, exp];
-  save();
-  updateSaved();
-  $('#experience-status').textContent = notice();
+  if (!playing) return;
+  // On Today the adventure opens in place, as its card's Details does; elsewhere its page.
+  if (view === 'today' && todayCopy[playing]) location.hash = 'today/' + playing;
+  else go(E[playing] ? 'experience/' + playing : audioDestination[playing]);
 };
 /* ---------- Refinement 13.1: Today ----------
    The app variant of the Experience Card (.moment.convo-card.app-card): the experience's own
@@ -365,9 +283,9 @@ const todayIcons = {
   travel: '<path fill-rule="evenodd" d="M7.2 3.5h9.6A3.7 3.7 0 0 1 20.5 7.2v7.6a3.1 3.1 0 0 1-1.9 2.9l1.8 2.8h-2.5l-1.5-2.4H7.6l-1.5 2.4H3.6l1.8-2.8a3.1 3.1 0 0 1-1.9-2.9V7.2a3.7 3.7 0 0 1 3.7-3.7Zm-.9 3.9v4.4h11.4V7.4Zm1.8 7.1a1.3 1.3 0 1 0 0 2.6 1.3 1.3 0 0 0 0-2.6Zm7.8 0a1.3 1.3 0 1 0 0 2.6 1.3 1.3 0 0 0 0-2.6Z"/>',
 };
 const todayCopy = {
-  colours: {icon: 'together', type: 'Play together', copy: 'Find colours, copy movements and bring a forest back to life.', action: 'Play', involve: 'Join in', note: 'A grown-up joins in.'},
+  colours: {icon: 'together', type: 'Play together', copy: 'Find colours, copy movements and bring a forest back to life.', action: 'Play', involve: 'Join in', note: 'A grown-up joins in. Find a clear, safe space first: no running or climbing.'},
   moon: {icon: 'listen', type: 'Quiet listening', copy: 'A gentle little mystery and a journey through the forest.', action: 'Listen', involve: 'Stay nearby', note: 'A grown-up stays nearby.'},
-  market: {icon: 'language', type: 'Family language', copy: 'Name, count and imagine fruit in your family’s language.', action: 'Play', involve: 'Join in with your words', note: 'A grown-up joins in and says the words in your family’s language.'},
+  market: {icon: 'language', type: 'Family language', copy: 'Name, count and imagine fruit in your family’s language.', action: 'Play', involve: 'Join in with your words', note: 'A grown-up joins in and says the words in your family’s language. No eating is needed.'},
 };
 const todayCategories = {all: 'All experiences', quiet: 'Quiet moments', together: 'Play together', language: 'Family language', travel: 'On the go'};
 const todayMap = {all: ['colours', 'moon', 'market', 'train'], quiet: ['moon'], together: ['colours', 'market'], language: ['market'], travel: ['train']};
@@ -380,7 +298,7 @@ function experienceCard(e) {
 ${typeLine(c.icon, c.type)}
 <h3 class="moment-title">${esc(e.title)}</h3>
 <p class="moment-copy">${esc(c.copy)}</p>
-<div class="app-foot"><button class="moment-foot" data-label="${esc(c.action)}" data-moment="${esc(e.id)}" data-note="${esc(c.note)}" type="button"><span aria-hidden="true" class="moment-disc">${discIcons}</span><span class="moment-foot-text"><span class="moment-label">${esc(c.action)}</span><span class="app-foot-meta ts-small"><span class="moment-time">${length} min</span><span aria-hidden="true"> · </span>${esc(c.involve)}</span></span></button><a aria-label="Details: ${esc(e.title)}" class="app-details" href="#experience/${esc(e.id)}">Details</a></div>
+<div class="app-foot"><button class="moment-foot" data-label="${esc(c.action)}" data-moment="${esc(e.id)}" data-note="${esc(c.note)}" type="button"><span aria-hidden="true" class="moment-disc">${discIcons}</span><span class="moment-foot-text"><span class="moment-label">${esc(c.action)}</span><span class="app-foot-meta ts-small"><span class="moment-time">${length} min</span><span aria-hidden="true"> · </span>${esc(c.involve)}</span></span></button><a aria-label="Details: ${esc(e.title)}" class="app-details" href="#today/${esc(e.id)}">Details</a></div>
 </li>`;
 }
 const trainCard = () => `<li class="moment convo-card app-card" data-kind="travel">
@@ -430,6 +348,82 @@ $('#today-list').addEventListener('click', event => {
   const link = event.target.closest('a[href]');
   if (link) todayReturn = link.getAttribute('href');
 });
+/* ---------- Refinement 13.1.1: the Experience Detail on Today ----------
+   One content model per experience (assets/experience-detail.js documents its shape), built from
+   the real data: lengths from the media, involvement, materials and safety from the experience
+   data, the related printables and guides that exist, the timed parts of the recording. Copy is the
+   brief's editorial layer; nothing here is new content. */
+const todayDetailCopy = {
+  colours: {
+    prepare: 'A little room to move', primary: 'Play adventure',
+    before: ['Find a clear, safe space and stay with your child. Use things already within reach or simply imagine them. No running or climbing.'],
+    extend: 'Make a picture of your own colourful forest. No materials needed if you prefer to imagine it.',
+    items: () => preparedFiles.forestColouring ? [{title: 'Forest colouring page', text: 'An optional creative activity · PDF', href: href(preparedFiles.forestColouring), download: true}] : [],
+  },
+  moon: {
+    prepare: 'No preparation', primary: 'Listen to the story',
+    before: ['Stay nearby while your child listens, eyes open or closed. Nothing is needed; paper and chunky crayons are optional for afterwards.'],
+    extend: 'Draw a funny moon, or imagine another little story together.',
+    items: () => preparedFiles.moonArt ? [{title: 'Mallow’s paper moon', text: 'The picture from the story · Opens in a new tab', href: href(preparedFiles.moonArt), external: true, icon: 'go'}] : [],
+  },
+  market: {
+    prepare: 'No preparation', primary: 'Play adventure',
+    before: ['You say the words: choose a fruit you know and name it in your family’s language. The recording itself is in English.',
+      'Pictures or imagination are enough. No eating is needed; you handle any real food, cutting and allergies.'],
+    extend: 'Repeat a favourite fruit word at snack time, or make it a little family language ritual.',
+    items: () => [],
+    guide: () => {
+      const parts = window.FARAWAY_MEDIA?.marketGuide || [];
+      return parts.length ? {summary: 'Home-language guide for grown-ups', intro: 'Use words you already speak at home. The language drafts are awaiting native review.', parts} : null;
+    },
+  },
+};
+function experienceModel(id) {
+  const e = E[id], c = todayCopy[id] || {}, d = todayDetailCopy[id] || {}, track = tracks[id];
+  const minutes = Math.round((track?.duration || e.duration) / 60);
+  const why = String(e.why || '').replace(/\s*\(R[^)]*\)/g, '').trim();
+  const items = d.items?.() || [];
+  const guide = d.guide?.() || null;
+  return {
+    id, trackId: id, kind: c.icon, title: e.title,
+    description: c.copy || e.blurb,
+    art: {src: href(track?.art || art(e.art))},
+    type: c.icon ? {icon: todayIcons[c.icon], label: c.type} : null,
+    meta: [`${minutes} min`, c.involve, d.prepare, 'Ages 3–5 (draft)'].filter(Boolean),
+    before: d.before ? {heading: 'Before you begin', text: d.before} : null,
+    related: d.extend || items.length || guide ? {heading: 'Make a little more of it.', text: d.extend, items, guide} : null,
+    transcript: track && e.chapters.length ? {summary: 'Read the transcript', note: 'Pauses are optional. Follow at your own pace.', chapters: e.chapters} : null,
+    about: why ? {summary: 'About this experience', text: [`What it supports: ${why}`], note: 'Draft notes for grown-ups, not yet reviewed. Ages 3 to 5 is draft guidance. There is no score and nothing to finish.'} : null,
+    actions: {
+      primary: {kind: 'play', trackId: id, label: d.primary || c.action || 'Play', time: `${minutes} min`, meta: c.involve, note: c.note},
+      save: {saved: data.saved.includes(id)},
+      download: track ? {href: href(track.download || track.path), filename: `Faraway-${id}.mp3`} : null,
+      restart: true,
+    },
+    status: track ? '' : 'Audio unavailable in this copy.',
+  };
+}
+// Opening from Today (Details, the player's "Open adventure") adds a step to history, so Back closes
+// the detail and stays on Today; a detail reached any other way closes in place.
+function syncTodayDetail(id, fromToday) {
+  if (!detail) return;
+  if (id && E[id] && todayCopy[id]) {
+    const link = $(`#today-list a[href="#today/${id}"]`);
+    if (!detail.isOpen) detailBack = fromToday;
+    setFilterPanel(false);
+    detail.open(experienceModel(id), {opener: link || $('#today-title'), origin: link?.closest('.app-card')});
+    document.title = `${E[id].title} — Faraway V3`;
+  } else if (detail.isOpen) detail.close();
+}
+function closeTodayDetail() {
+  if (detailBack) history.back();
+  else {
+    history.replaceState(null, '', '#today');
+    route();
+  }
+  detailBack = false;
+}
+
 function atlasItems(){return mode==='sample'?samples:mode==='research'?D.atlas.activities:D.atlas.culturalReading}function atlasCard(a,source){let age=a.age||(a.ageMin?`${a.ageMin}–${a.ageMax}`:'');let time=a.time||(a.timeMin?`${a.timeMin}–${a.timeMax} min`:'');return `<article class="card"><img src="${href(art(a.art))}" alt=""><div class="body"><span class="tag">${esc(a.category)}${age?' · ages '+esc(age):''}${time?' · '+esc(time):''}</span><h3>${esc(a.name)}</h3><p>${esc(a.description)}</p><span class="small">${source==='sample'?'Original draft · review pending':source==='culture'?'Cultural reference · not a playable activity':'Research reference · activity review pending'}</span><div class="actions"><button class="btn" data-atlas-id="${esc(a.id)}" data-atlas-mode="${source}">Explore details →</button>${a.play?`<button class="textlink" data-play="${a.play}">▶ Hear rehearsal</button>`:''}</div></div></article>`}function renderAtlas(){let list=atlasItems(),sel=$('#atlas-category'),old=sel.value;sel.innerHTML='<option value="all">All categories</option>'+[...new Set(list.map(a=>a.category))].map(c=>`<option>${esc(c)}</option>`).join('');if([...sel.options].some(o=>o.value===old))sel.value=old;let q=$('#atlas-search').value.trim().toLowerCase(),cat=sel.value;let result=list.filter(a=>(cat==='all'||cat===a.category)&&[a.name,a.description,a.materials,a.category,a.region,a.de].filter(Boolean).join(' ').toLowerCase().includes(q));$('#atlas-grid').innerHTML=result.length?result.map(a=>atlasCard(a,mode)).join(''):'<div class="no-match">No matching examples. Try another search or category.</div>';$('#atlas-note').textContent=`${result.length} of ${list.length} ${mode==='sample'?'illustrative preschool examples':mode==='research'?'recovered research records':'recovered cultural reading records'}. No publication or gameplay approval inferred.`;$$('.atlas-mode').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===mode)));$('#atlas-detail').hidden=true}function showAtlas(id,m){mode=m;go('atlas');renderAtlas();let a=atlasItems().find(x=>x.id===id);if(!a)return;let d=$('#atlas-detail');d.innerHTML=`<h3>${esc(a.name)}</h3><p>${esc(a.description)}</p>${a.materials?`<p><b>Materials:</b> ${esc(a.materials)}</p>`:''}${a.rules?`<p><b>How to play (draft):</b> ${esc(a.rules)}</p>`:''}${a.adaptation?`<p><b>Adaptation / constraints:</b> ${esc(a.adaptation)}</p>`:''}${a.region||a.reportedPlaces?`<p><b>Reported context:</b> ${esc(a.region||a.reportedPlaces)}</p>`:''}<p><b>Source context:</b> ${esc(a.sourceLabel||a.source||'Research reference')}</p>${a.sources?`<ul class="small">${a.sources.map(r=>`<li><a class="textlink" href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.title)}</a>, ${esc(r.publisher)}</li>`).join('')}</ul>`:''}${a.note?`<p>${esc(a.note)}</p>`:''}<p class="note">${m==='sample'?'Original sample; caregiver and safety review pending.':m==='culture'?'Cultural reading only. Do not turn into a game without source and rights review.':'Research reference; source, cultural and play eligibility gates remain open.'}</p><div class="actions">${a.play?`<button class="btn primary" data-play="${a.play}">▶ Listen to rehearsal</button>`:''}${a.pack?'<a class="btn" href="#train">See travel pack</a>':''}<button class="btn" data-close="atlas-detail">Close detail</button></div>`;d.hidden=false;d.focus();d.scrollIntoView({block:'start'})}
 /* ---------- Refinement 13.3: Our World ----------
    The six chapters as a trail of doorways (Story Chapter): the chapter's own illustration in a tall
@@ -513,25 +507,6 @@ function bindPreparedFiles(root = document) {
   }
 }
 
-function renderExperienceExtras() {
-  const extras = $('#experience-extras');
-  extras.innerHTML = '';
-  if (exp === 'market') {
-    const guide = window.FARAWAY_MEDIA?.marketGuide || [];
-    if (guide.length) extras.innerHTML = `
-      <details class="transcript" id="language-guide">
-        <summary>Home-language guide for grown-ups</summary>
-        <p>The recording is in English. Use words you already speak at home. The language drafts are awaiting native review.</p>
-        ${guide.map(({ title, text }) => `<h4>${esc(title)}</h4><p>${esc(text)}</p>`).join('')}
-      </details>`;
-  } else if (exp === 'colours' && preparedFiles.forestColouring) {
-    extras.innerHTML = '<div class="actions"><a class="btn" data-media-file="forestColouring" download>↓ Forest colouring page</a></div>';
-  } else if (exp === 'moon' && preparedFiles.moonArt) {
-    extras.innerHTML = '<div class="actions"><a class="btn" data-media-file="moonArt" rel="noopener" target="_blank">See Mallow’s paper moon ↗</a></div>';
-  }
-  bindPreparedFiles(extras);
-}
-
 function renderTrain() {
   const rows = [E.moon, E.colours, E.market].filter(({ id }) => tracks[id]);
   const song = tracks.song;
@@ -560,7 +535,7 @@ function renderTrain() {
     : 'The offline ZIP is unavailable in this copy.';
 }
 function renderMy(){$('#saved-list').innerHTML=data.saved.length?data.saved.map(id=>`<div class="session-item"><img src="${href(art(E[id].art))}" alt=""><div><h4>${esc(E[id].title)}</h4><span class="small">${fmt(E[id].duration)} · prepared audio</span></div><button class="btn primary" data-play="${id}">▶ Play</button><button class="btn" data-remove="${id}">Remove</button></div>`).join(''):'<p class="muted">Save an adventure to find it here next time.</p><a class="btn" href="#today" style="margin-top:12px">Find an adventure</a>';$('#intention').value=data.intention;$('#rhythm').value=data.rhythm}$('#save-intention').onclick=()=>{data.intention=$('#intention').value;data.rhythm=$('#rhythm').value;save();$('#my-status').textContent=notice()};$('#clear-intention').onclick=()=>{data.intention='';data.rhythm=rhythms[0];save();renderMy();$('#my-status').textContent='Intention cleared.'};$('#reset-local').onclick=()=>{if(confirm('Reset saved adventures, age and intention on this browser?')){data=defaults();save();renderMy();$('#my-status').textContent='Preview data reset.'}};$('#export-local').onclick=()=>{const u=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));let a=document.createElement('a');a.href=u;a.download='faraway-preview-preferences.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)};$('#import-local').onchange=async ev=>{try{const f=ev.target.files[0];if(!f||f.size>20000)throw Error();data=validate(JSON.parse(await f.text()));save();renderMy();$('#my-status').textContent='Imported. '+notice()}catch{$('#my-status').textContent='Could not import. Choose a valid Faraway preview JSON.'}ev.target.value=''};
-$('#menu').onclick=()=>$('#navlinks').classList.contains('open')?closeMenu(true):openMenu();$('#atlas-search').oninput=renderAtlas;$('#atlas-category').onchange=renderAtlas;$('#atlas-clear').onclick=()=>{$('#atlas-search').value='';$('#atlas-category').value='all';renderAtlas()};document.addEventListener('click',e=>{let b=e.target.closest('button');if(!b)return;let d=b.dataset;if(d.play){go('experience/'+d.play);start(d.play)}else if(d.introPlay)toggleAudio(d.introPlay);else if(d.seek!==undefined)seekChapter(+d.seek);else if(d.age){data.age=data.age===+d.age?null:+d.age;save();renderAge()}else if(d.context){filter=d.context;renderToday()}else if(d.mode){mode=d.mode;$('#atlas-category').value='all';renderAtlas()}else if(d.atlasId)showAtlas(d.atlasId,d.atlasMode);else if(d.worldId)showWorld(d.worldId,b);else if(d.close){document.getElementById(d.close).hidden=true;/* Refinement 13.3: back to the chapter that opened it. */if(d.close==="world-detail"&&worldReturn?.isConnected)worldReturn.focus()}else if(d.remove){data.saved=data.saved.filter(id=>id!==d.remove);save();renderMy()}});
+$('#menu').onclick=()=>$('#navlinks').classList.contains('open')?closeMenu(true):openMenu();$('#atlas-search').oninput=renderAtlas;$('#atlas-category').onchange=renderAtlas;$('#atlas-clear').onclick=()=>{$('#atlas-search').value='';$('#atlas-category').value='all';renderAtlas()};document.addEventListener('click',e=>{let b=e.target.closest('button');if(!b)return;let d=b.dataset;if(d.play){go('experience/'+d.play);start(d.play)}else if(d.introPlay)toggleAudio(d.introPlay);else if(d.age){data.age=data.age===+d.age?null:+d.age;save();renderAge()}else if(d.context){filter=d.context;renderToday()}else if(d.mode){mode=d.mode;$('#atlas-category').value='all';renderAtlas()}else if(d.atlasId)showAtlas(d.atlasId,d.atlasMode);else if(d.worldId)showWorld(d.worldId,b);else if(d.close){document.getElementById(d.close).hidden=true;/* Refinement 13.3: back to the chapter that opened it. */if(d.close==="world-detail"&&worldReturn?.isConnected)worldReturn.focus()}else if(d.remove){data.saved=data.saved.filter(id=>id!==d.remove);save();renderMy()}});
 
 /* ---------- Refinement 01: header menu, hero cover, narrated discovery layer ---------- */
 function reducedMotion() {
@@ -988,6 +963,21 @@ syncMoments = () => {
 };
 registerMoments($$('#route-home [data-moment]'));
 
+if (window.createExperienceDetail) detail = window.createExperienceDetail({
+  layer: $('#experience-detail'),
+  hooks: {
+    onRender: container => registerMoments([...container.querySelectorAll('[data-moment]')]),
+    onClose: closeTodayDetail,
+    onSave: m => {
+      data.saved = data.saved.includes(m.id) ? data.saved.filter(id => id !== m.id) : [...data.saved, m.id];
+      save();
+      return data.saved.includes(m.id);
+    },
+    onRestart: m => start(m.trackId, true, 0),
+    onSeek: (m, seconds) => start(m.trackId, false, seconds),
+    playhead: m => ({active: playing === m.trackId && !finished(), position: clipTime(), error: playing === m.trackId ? audioError : ''}),
+  },
+});
 renderIntros();renderSong();renderWorld();renderTrain();
 bindPreparedFiles();
 let conversation = null;
