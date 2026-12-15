@@ -167,7 +167,8 @@
   const root = document.querySelector('[data-atlas-map]');
   const atlas = window.FARAWAY?.atlas;
   if (root && atlas?.map) {
-    mount(root, {
+    // The landing instance, so the narrated tour (assets/tour.js) can select a game through select().
+    window.FarawayAtlasMap.landing = mount(root, {
       games: atlas.map.games.map((id) => atlas.activities.find((a) => a.id === id)).filter(Boolean),
       selected: atlas.map.selected,
       art: {

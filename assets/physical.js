@@ -14,6 +14,7 @@
   let current = 0;
 
   function show(index) {
+    const before = current;
     current = (index + slides.length) % slides.length;
     slides.forEach((slide, i) => {
       const on = i === current;
@@ -22,6 +23,8 @@
       if (on) slide.removeAttribute('aria-hidden'); else slide.setAttribute('aria-hidden', 'true');
     });
     dots.forEach((dot, i) => (i === current ? dot.setAttribute('aria-current', 'true') : dot.removeAttribute('aria-current')));
+    // Refinement 10: the narrated tour tells its own turns from the visitor's (it sets a flag around goTo).
+    if (current !== before) root.dispatchEvent(new CustomEvent('beyond:change', { bubbles: true, detail: { index: current } }));
   }
 
   controls.hidden = false;
@@ -29,6 +32,8 @@
   root.querySelector('.beyond-prev').addEventListener('click', () => show(current - 1));
   root.querySelector('.beyond-next').addEventListener('click', () => show(current + 1));
   dots.forEach((dot, i) => dot.addEventListener('click', () => show(i)));
+  // A small API for the narrated tour (assets/tour.js): show one experience, read which is shown.
+  window.FarawayBeyond = { goTo: (index) => show(index), get current() { return current; } };
 
   root.addEventListener('keydown', (e) => {
     if (e.altKey || e.ctrlKey || e.metaKey) return;

@@ -18,6 +18,12 @@ for (const [id, greeting] of Object.entries(greetings)) {
   if (source?.path) tracks[id] = {...greeting, path: source.path, duration: greeting.clip[1] - greeting.clip[0], locale: source.locale};
 }
 
+/* Refinement 10: "Meet Faraway" is the narrated tour (assets/tour-manifest.js, media/w10/tour.mp3).
+   It plays through the same shared player as everything else; assets/tour.js follows its playhead. */
+const TOUR = window.FARAWAY_TOUR;
+if (TOUR?.path) tracks.tour = {title: TOUR.title, path: TOUR.path, duration: TOUR.duration, chapters: TOUR.chapters.map(chapter => ({start: chapter.start, speaker: 'Faraway', text: chapter.text, pause: 0}))};
+let tour = null;
+
 function transcriptParagraphs(transcript) {
   const paragraphs = Array.isArray(transcript) ? transcript : (transcript || '').split(/\n+/);
   return paragraphs.filter(Boolean).map(paragraph => `<p>${esc(paragraph)}</p>`).join('');
@@ -80,7 +86,7 @@ function renderSong() {
 let lastHash=null,routed=false;function route(force=false){if(lastHash===location.hash&&!force)return;lastHash=location.hash;const firstRoute=!routed;routed=true;let hash=location.hash.slice(1)||'home';if(hash==='main'){return}let [v,id]=hash.split('/');const known=['home','today','experience','create','train','atlas','world','characters','my'].includes(v);const homeAnchor=!known?document.getElementById(hash)?.closest('#route-home')&&document.getElementById(hash):null;if(!known||v==='experience'&&!E[id])v='home';const prevView=view;view=v;$$('.route').forEach(r=>r.hidden=r.id!==`route-${v}`);$$('#navlinks a').forEach(a=>a.getAttribute('href')===`#${homeAnchor?hash:v}`?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));closeMenu();if(v==='experience'){exp=id;renderExperience();renderExperienceExtras()}if(v==='today')renderToday();if(v==='atlas')renderAtlas();if(v==='my')renderMy();if(homeAnchor){/* Two frames later: the motion layer refreshes ScrollTrigger on hashchange, and a refresh restores the old scroll position, cancelling a scroll already under way. */lockAnchorSpy(hash);requestAnimationFrame(()=>requestAnimationFrame(()=>homeAnchor.scrollIntoView({behavior:reducedMotion()?'auto':'smooth',block:'start'})))}else if(!firstRoute&&v==='home'&&prevView==='home'&&window.scrollY>0){/* The logo on the landing page: back to its top, the same calm way as the anchors. */lockAnchorSpy(null);requestAnimationFrame(()=>requestAnimationFrame(()=>window.scrollTo({top:0,behavior:reducedMotion()?'instant':'smooth'})))}else window.scrollTo({top:0,behavior:'instant'});updateAnchorSpy();document.title=(v==='home'?"Let's Go Faraway":v==='experience'?E[exp].title:v==='my'?'My Faraway':v==='train'?'Travel adventure':v[0].toUpperCase()+v.slice(1))+" — Faraway V3"}
 function go(v){if(location.hash==='#'+v)route(true);else{location.hash=v;route()}}window.addEventListener('hashchange',()=>route());
 
-const audioDestination = {intro: 'home', song: 'characters', atlas: 'atlas', world: 'world', create: 'create', my: 'my'};
+const audioDestination = {intro: 'home', tour: 'home', song: 'characters', atlas: 'atlas', world: 'world', create: 'create', my: 'my'};
 let pendingSeek = null;
 let audioError = '';
 let requestVersion = 0;
@@ -137,7 +143,7 @@ function start(id, autoplay = true, seekTo = null) {
       A.src = file;
     }
     A.load();
-    $('#bar-title').textContent = id === 'intro' ? 'Meet Faraway' : track.title;
+    $('#bar-title').textContent = id === 'intro' || id === 'tour' ? 'Meet Faraway' : track.title;
     renderLayerTranscript(id);
   }
   // A clip starts at its own beginning, also as a replay; a seek inside it is given in clip time.
@@ -208,6 +214,7 @@ function updateAudio() {
   syncLayer();
   syncMeet();
   syncMoments();
+  tour?.sync();
 
   if (view === 'experience') {
     $('#play-current').textContent = active ? `${icon} ${action} adventure` : '▶ Play adventure';
@@ -326,7 +333,9 @@ function toggleAudio(id) {
   }
 }
 $('#bar-toggle').onclick = () => {
-  if (playing) toggleAudio(playing);
+  // Replaying the finished tour starts it again, following along, like Meet Faraway does.
+  if (playing === 'tour' && finished() && tour) tour.begin();
+  else if (playing) toggleAudio(playing);
 };
 function stopAudio() {
   ++requestVersion;
@@ -346,7 +355,7 @@ $('#bar-stop').onclick = () => {
   stopAudio();
   // The close button is gone with the layer; hand focus back to the player on the page that started it.
   const origin = view !== 'home' ? null
-    : was === 'intro' ? $('#meet-faraway')
+    : was === 'intro' || was === 'tour' ? $('#meet-faraway')
     : lastPlayer?.dataset.moment === was ? lastPlayer
     : document.querySelector(`#route-home [data-moment="${was}"]`);
   const target = origin || $('#main');
@@ -525,6 +534,12 @@ function syncLayer() {
 }
 
 function renderLayerTranscript(id) {
+  if (id === 'tour' && tour) {
+    // The tour's transcript is its chapter list: read along, or go to a chapter.
+    tour.renderTranscript($('#bar-transcript-body'));
+    $('#bar-transcript-toggle').hidden = false;
+    return;
+  }
   const track = tracks[id];
   const parts = track?.chapters?.length
     ? track.chapters.map(chapter => chapter.text)
@@ -559,20 +574,38 @@ document.addEventListener('keydown', event => {
   }
 });
 
+/* Refinement 10: the shared player's tour controller (assets/tour.js). It owns no audio: it reads
+   the playhead, moves the page while the visitor follows along and runs the manifest's cues. */
+if (tracks.tour && window.createFarawayTour) {
+  tour = window.createFarawayTour({
+    manifest: TOUR,
+    audio: A,
+    position: clipTime,
+    isActive: () => playing === 'tour',
+    isPaused: () => A.paused || Boolean(A.error) || Boolean(audioError),
+    isFinished: finished,
+    isHome: () => view === 'home',
+    hasSound: () => Boolean(playing),
+    errorText: () => audioError,
+    play: at => start('tour', true, at ?? null),
+    seek: at => start('tour', !A.paused && !finished(), at),
+    pause: () => { ++requestVersion; A.pause(); },
+  });
+}
+
 const meet = $('#meet-faraway');
 if (meet) {
-  const intro = tracks.intro;
-  if (intro?.path) {
-    const seconds = Math.round(intro.duration || 0);
-    $('#meet-duration').textContent = `${seconds} sec`;
-    meet.setAttribute('aria-label', `Meet Faraway, play the ${seconds}-second introduction`);
+  const intro = tracks.tour;
+  const spokenLength = seconds => seconds < 60 ? `${seconds} seconds` : `${Math.floor(seconds / 60)} minute${seconds >= 120 ? 's' : ''} ${seconds % 60} seconds`;
+  const seconds = Math.round(intro?.duration || 0);
+  if (intro?.path && tour) {
+    $('#meet-duration').textContent = fmt(seconds);
   } else {
     meet.disabled = true;
     $('#meet-duration').textContent = 'Unavailable';
   }
-  // Loudness of media/w01/intro-scored.mp3 in 64 equal slices (RMS, square-root compressed, 0.2–1).
-  // The first ~3 s are music; the narration follows.
-  const INTRO_ENVELOPE = [.45,.32,.26,.27,.84,.87,.75,.63,.91,.81,.86,1,.31,.85,.89,.82,.2,.59,.69,.57,.67,.58,.31,.81,.6,.76,.7,.54,.76,.72,.73,.58,.67,.28,.8,.54,.65,.62,.79,.57,.71,.51,.61,.76,.57,.34,.65,.54,.74,.68,.42,.75,.59,.77,.65,.62,.73,.58,.29,.83,.5,.68,.62,.21];
+  // Loudness of the tour recording in 64 equal slices (assets/tour-manifest.js).
+  const INTRO_ENVELOPE = TOUR?.envelope?.length ? TOUR.envelope : Array(64).fill(.6);
   const BARS = 22;
   const levels = Array.from({length: BARS}, (_, bar) => {
     const from = bar * INTRO_ENVELOPE.length / BARS;
@@ -587,13 +620,13 @@ if (meet) {
   const high = Math.max(...levels);
   const wave = $('#meet-wave');
   wave.innerHTML = levels
-    .map((level, i) => `<i style="--i:${i};--h:${(.2 + .8 * (level - low) / (high - low)).toFixed(2)}"></i>`)
+    .map((level, i) => `<i style="--i:${i};--h:${(.2 + .8 * (level - low) / Math.max(.001, high - low)).toFixed(2)}"></i>`)
     .join('');
   const bars = [...wave.children];
   const elapsed = $('#meet-elapsed');
-  const seconds = Math.round(intro?.duration || 0);
   const labels = {
-    idle: `Meet Faraway, play the ${seconds}-second introduction`,
+    idle: `Meet Faraway: an audio-guided tour of Faraway, ${spokenLength(seconds)}. The page follows the narration; you can turn that off in the player.`,
+    resume: 'Meet Faraway: resume the audio-guided tour where it stopped.',
     playing: 'Pause Meet Faraway',
     paused: 'Resume Meet Faraway',
     ended: 'Replay Meet Faraway',
@@ -605,15 +638,15 @@ if (meet) {
   let enterTimer = 0;
 
   const meetState = () => {
-    if (playing !== 'intro') return 'idle';
+    if (playing !== 'tour') return 'idle';
     if (A.ended) return 'ended';
     return !A.paused && !A.error && !audioError ? 'playing' : 'paused';
   };
-  const position = () => scrubbing ? scrubTime : pendingSeek?.id === 'intro' ? pendingSeek.time : A.currentTime;
+  const position = () => scrubbing ? scrubTime : pendingSeek?.id === 'tour' ? pendingSeek.time : A.currentTime;
   const hero = $('#hero');
 
   function paint() {
-    const duration = playing === 'intro' && Number.isFinite(A.duration) ? A.duration : intro?.duration ?? 0;
+    const duration = playing === 'tour' && Number.isFinite(A.duration) ? A.duration : intro?.duration ?? 0;
     const time = state === 'idle' ? 0 : position();
     const share = state === 'ended' ? 1 : duration ? Math.min(1, time / duration) : 0;
     // At the end every bar is played and no bar is under the playhead.
@@ -653,14 +686,26 @@ if (meet) {
       }
       state = next;
       meet.dataset.state = state;
-      if (intro?.path) meet.setAttribute('aria-label', labels[state]);
     }
+    if (intro?.path && tour) meet.setAttribute('aria-label', labels[state === 'idle' && tour.resumeAt !== null ? 'resume' : state]);
     paint();
     if (state === 'playing' && !frame) frame = requestAnimationFrame(loop);
   };
 
   // Focus stays on the pill: it is the player, so play, pause, resume and replay all happen here.
-  meet.addEventListener('click', () => toggleAudio('intro'));
+  // Starting (or replaying) the tour turns follow along on; pause and resume keep the visitor's choice.
+  meet.addEventListener('click', () => {
+    if (!tour) return;
+    if (playing === 'tour' && !finished()) toggleAudio('tour');
+    else tour.begin();
+  });
+  syncMeet();
+
+  // Read the tour without sound or movement: the same chapters and words as the recording.
+  const words = $('#meet-words-body');
+  if (words && TOUR?.chapters) {
+    words.innerHTML = TOUR.chapters.map(chapter => `<p><b>${esc(chapter.label)}.</b> ${esc(chapter.text)}</p>`).join('');
+  }
 }
 
 const seekInput = $('#bar-seek');
@@ -712,7 +757,12 @@ function askFaraway(prompt) {
   }
   if (input && !input.disabled) requestAnimationFrame(() => input.focus());
 }
-$('#bar-ask').addEventListener('click', () => askFaraway());
+// During the tour, Ask Faraway opens the one shared conversation over the page (the tour waits,
+// paused where it was); elsewhere it keeps its way into #create.
+$('#bar-ask').addEventListener('click', event => {
+  if (playing === 'tour' && conversation) talkToFaraway(event.currentTarget);
+  else askFaraway();
+});
 $$('[data-ask-faraway]').forEach(button => button.addEventListener('click', () => askFaraway(button.dataset.askPrompt)));
 $('#bar-transcript-toggle').addEventListener('click', () => setTranscriptOpen($('#bar-transcript').hidden));
 

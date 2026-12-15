@@ -1,0 +1,172 @@
+{
+  "timeBase": "seconds of media/w10/tour.mp3 (MP3, 44.1 kHz mono, 96 kbps; 0.6 s lead-in, 1.5 s tail)",
+  "source": "assets/tour-manifest.js (the page reads that file; this sheet is generated from it)",
+  "status": "Prototype narration for founder review",
+  "duration": 92.21,
+  "measurement": {
+    "chapterStart": "0.25 s after the previous chapter last word (ffmpeg silencedetect noise=-45dB d=0.45 on the final file)",
+    "speech": "first and last word of the chapter (same measurement)",
+    "cue": "ElevenLabs word alignment of the take + 0.6 s lead-in"
+  },
+  "voice": {
+    "provider": "ElevenLabs",
+    "name": "Anne Marie – Warm & Engaging Narrator",
+    "id": "auaFJTTQOO9J6Fpt05qJ",
+    "model": "eleven_v4"
+  },
+  "chapters": [
+    {
+      "n": 1,
+      "id": "welcome",
+      "label": "Welcome",
+      "section": "#hero",
+      "focus": null,
+      "start": 0,
+      "speechStart": 0.66,
+      "speechEnd": 13.53,
+      "cues": []
+    },
+    {
+      "n": 2,
+      "id": "moments",
+      "label": "Little moments",
+      "section": "#ready",
+      "focus": "#ready .moment-title",
+      "start": 13.78,
+      "speechStart": 15.02,
+      "speechEnd": 28.44,
+      "cues": [
+        {
+          "at": 15.76,
+          "kind": "accent",
+          "run": "moment",
+          "target": "quiet",
+          "hold": 1.8
+        },
+        {
+          "at": 18.28,
+          "kind": "accent",
+          "run": "moment",
+          "target": "together",
+          "hold": 1.8
+        },
+        {
+          "at": 20.36,
+          "kind": "accent",
+          "run": "moment",
+          "target": "going",
+          "hold": 1.8
+        }
+      ]
+    },
+    {
+      "n": 3,
+      "id": "ideas",
+      "label": "Your own ideas",
+      "section": "#how-it-works",
+      "focus": "#how-it-works .talk-slot",
+      "start": 28.69,
+      "speechStart": 30.04,
+      "speechEnd": 41.34,
+      "cues": [
+        {
+          "at": 30.04,
+          "kind": "accent",
+          "run": "orb",
+          "hold": 2.6
+        },
+        {
+          "at": 33.24,
+          "kind": "accent",
+          "run": "invite",
+          "hold": 2.6
+        }
+      ]
+    },
+    {
+      "n": 4,
+      "id": "beyond",
+      "label": "Beyond the screen",
+      "section": "#beyond",
+      "focus": "#beyond .beyond-slide.is-current .beyond-card",
+      "start": 41.59,
+      "speechStart": 42.87,
+      "speechEnd": 53.32,
+      "cues": [
+        {
+          "at": 41.59,
+          "kind": "state",
+          "run": "slide",
+          "target": 0
+        },
+        {
+          "at": 47.88,
+          "kind": "state",
+          "run": "slide",
+          "target": 1
+        }
+      ]
+    },
+    {
+      "n": 5,
+      "id": "atlas",
+      "label": "A world of play",
+      "section": "#atlas-of-play",
+      "focus": "[data-atlas-map] .atlas-stage",
+      "start": 53.57,
+      "speechStart": 54.81,
+      "speechEnd": 65.44,
+      "cues": [
+        {
+          "at": 53.57,
+          "kind": "state",
+          "run": "game",
+          "target": "ampe"
+        },
+        {
+          "at": 58.52,
+          "kind": "accent",
+          "run": "marker",
+          "hold": 2
+        }
+      ]
+    },
+    {
+      "n": 6,
+      "id": "friends",
+      "label": "Familiar friends",
+      "section": "#our-world",
+      "focus": ".world-hello[data-character=\"finch\"]",
+      "start": 65.69,
+      "speechStart": 66.92,
+      "speechEnd": 76.99,
+      "cues": [
+        {
+          "at": 67.8,
+          "kind": "accent",
+          "run": "friend",
+          "target": "finch",
+          "hold": 1.8
+        },
+        {
+          "at": 68.36,
+          "kind": "accent",
+          "run": "friend",
+          "target": "mallow",
+          "hold": 1.8
+        }
+      ]
+    },
+    {
+      "n": 7,
+      "id": "next",
+      "label": "Your next adventure",
+      "section": "#closing",
+      "focus": null,
+      "start": 77.24,
+      "speechStart": 78.49,
+      "speechEnd": 90.43,
+      "cues": []
+    }
+  ]
+}
