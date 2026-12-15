@@ -29,7 +29,8 @@
   pointer-events: none;
 }
 .nav-primary a:hover::after,
-.nav-primary a[aria-current=page]::after { clip-path: inset(0 0 0 0); }
+.nav-primary a[aria-current=page]::after,
+.nav-primary a[aria-current=location]::after { clip-path: inset(0 0 0 0); }
 
 /* ---------- Bar ---------- */
 
@@ -74,6 +75,13 @@
   backdrop-filter: none;
 }
 .nav-primary { transition: opacity .2s ease, visibility 0s; }
+/* Refinement 04.4: the four anchors need about 940px beside the logo, Ask Faraway and the menu
+   button. At 1101px and up 90px or more of paper stays between the logo and the first anchor;
+   narrower, the bar keeps only logo, Ask Faraway and menu (the menu stays the product map). */
+@media (max-width: 1100px) { .nav-primary { display: none; } }
+/* "Our World" carries almost no top padding (it follows on from the Atlas), so an anchor would set
+   its eyebrow 14px under the bar; it lands with the same breathing room as the other sections. */
+#our-world { scroll-margin-top: clamp(40px, 6vh, 72px); }
 .site-header.menu-open .nav-primary { opacity: 0; visibility: hidden; transition: opacity .15s ease, visibility 0s linear .15s; }
 .menu-toggle[aria-expanded=true] { background: rgba(16, 40, 61, .07); }
 

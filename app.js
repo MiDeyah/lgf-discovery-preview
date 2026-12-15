@@ -63,7 +63,7 @@ function renderSong() {
       ${transcriptParagraphs(song.transcript)}
     </details>`;
 }
-let lastHash=null;function route(force=false){if(lastHash===location.hash&&!force)return;lastHash=location.hash;let hash=location.hash.slice(1)||'home';if(hash==='main'){return}let [v,id]=hash.split('/');const known=['home','today','experience','create','train','atlas','world','characters','my'].includes(v);const homeAnchor=!known?document.getElementById(hash)?.closest('#route-home')&&document.getElementById(hash):null;if(!known||v==='experience'&&!E[id])v='home';view=v;$$('.route').forEach(r=>r.hidden=r.id!==`route-${v}`);$$('#navlinks a, .nav-primary a').forEach(a=>a.getAttribute('href')===`#${homeAnchor?hash:v}`?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));closeMenu();if(v==='experience'){exp=id;renderExperience();renderExperienceExtras()}if(v==='today')renderToday();if(v==='atlas')renderAtlas();if(v==='my')renderMy();if(homeAnchor){/* Two frames later: the motion layer refreshes ScrollTrigger on hashchange, and a refresh restores the old scroll position, cancelling a scroll already under way. */requestAnimationFrame(()=>requestAnimationFrame(()=>homeAnchor.scrollIntoView({behavior:reducedMotion()?'auto':'smooth',block:'start'})))}else window.scrollTo({top:0,behavior:'instant'});document.title=(v==='home'?"Let's Go Faraway":v==='experience'?E[exp].title:v==='my'?'My Faraway':v==='train'?'Travel adventure':v[0].toUpperCase()+v.slice(1))+" — Faraway V3"}
+let lastHash=null,routed=false;function route(force=false){if(lastHash===location.hash&&!force)return;lastHash=location.hash;const firstRoute=!routed;routed=true;let hash=location.hash.slice(1)||'home';if(hash==='main'){return}let [v,id]=hash.split('/');const known=['home','today','experience','create','train','atlas','world','characters','my'].includes(v);const homeAnchor=!known?document.getElementById(hash)?.closest('#route-home')&&document.getElementById(hash):null;if(!known||v==='experience'&&!E[id])v='home';const prevView=view;view=v;$$('.route').forEach(r=>r.hidden=r.id!==`route-${v}`);$$('#navlinks a').forEach(a=>a.getAttribute('href')===`#${homeAnchor?hash:v}`?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));closeMenu();if(v==='experience'){exp=id;renderExperience();renderExperienceExtras()}if(v==='today')renderToday();if(v==='atlas')renderAtlas();if(v==='my')renderMy();if(homeAnchor){/* Two frames later: the motion layer refreshes ScrollTrigger on hashchange, and a refresh restores the old scroll position, cancelling a scroll already under way. */lockAnchorSpy(hash);requestAnimationFrame(()=>requestAnimationFrame(()=>homeAnchor.scrollIntoView({behavior:reducedMotion()?'auto':'smooth',block:'start'})))}else if(!firstRoute&&v==='home'&&prevView==='home'&&window.scrollY>0){/* The logo on the landing page: back to its top, the same calm way as the anchors. */lockAnchorSpy(null);requestAnimationFrame(()=>requestAnimationFrame(()=>window.scrollTo({top:0,behavior:reducedMotion()?'instant':'smooth'})))}else window.scrollTo({top:0,behavior:'instant'});updateAnchorSpy();document.title=(v==='home'?"Let's Go Faraway":v==='experience'?E[exp].title:v==='my'?'My Faraway':v==='train'?'Travel adventure':v[0].toUpperCase()+v.slice(1))+" — Faraway V3"}
 function go(v){if(location.hash==='#'+v)route(true);else{location.hash=v;route()}}window.addEventListener('hashchange',()=>route());
 
 const audioDestination = {intro: 'home', song: 'characters', atlas: 'atlas', world: 'world', create: 'create', my: 'my'};
@@ -677,6 +677,46 @@ $('#bar-transcript-toggle').addEventListener('click', () => setTranscriptOpen($(
 new IntersectionObserver(([entry]) => {
   $('#site-header').classList.toggle('is-scrolled', !entry.isIntersecting);
 }).observe($('#scroll-sentinel'));
+
+/* Refinement 04.4: the header's anchors explain the landing page. The link whose section owns the
+   reading line (a third of the way down the space under the header) carries
+   aria-current="location"; "page" stays with the product routes in the menu. Nothing is current
+   over the hero and the ready moments, between the four sections, or on a product route. While an
+   anchor's own scroll is under way, its link holds, so the links it passes do not flicker. */
+var anchorSpy, anchorLock = null, anchorLockTimer = 0, anchorFrame = 0;
+function lockAnchorSpy(hash) {
+  anchorLock = hash ? '#' + hash : '';
+  clearTimeout(anchorLockTimer);
+  const release = () => { anchorLock = null; clearTimeout(anchorLockTimer); window.removeEventListener('scrollend', release); updateAnchorSpy(); };
+  window.addEventListener('scrollend', release, {once: true});
+  anchorLockTimer = setTimeout(release, 1600);
+  updateAnchorSpy();
+}
+function updateAnchorSpy() {
+  anchorFrame = 0;
+  anchorSpy = anchorSpy || $$('.nav-primary a[href^="#"]').map(link => [link, document.getElementById(link.getAttribute('href').slice(1))]).filter(([, section]) => section);
+  let current = '';
+  if (view === 'home') {
+    if (anchorLock !== null) current = anchorLock;
+    else {
+      const top = $('#site-header').getBoundingClientRect().bottom;
+      const line = top + (window.innerHeight - top) / 3;
+      /* Where two sections overlap (Beyond starts over the end of the blue talk field), the later one is being read. */
+      const hit = anchorSpy.filter(([, section]) => { const r = section.getBoundingClientRect(); return r.top <= line && r.bottom > line; }).pop();
+      if (hit) current = hit[0].getAttribute('href');
+    }
+  }
+  anchorSpy.forEach(([link]) => link.getAttribute('href') === current ? link.setAttribute('aria-current', 'location') : link.removeAttribute('aria-current'));
+}
+const queueAnchorSpy = () => { if (!anchorFrame) anchorFrame = requestAnimationFrame(updateAnchorSpy); };
+window.addEventListener('scroll', queueAnchorSpy, {passive: true});
+window.addEventListener('resize', queueAnchorSpy);
+/* A second click on the anchor (or the logo) already in the address bar scrolls there again. */
+$$('.nav-primary a[href^="#"], .site-nav .brand').forEach(link => link.addEventListener('click', event => {
+  if (link.getAttribute('href') !== (location.hash || '#home')) return;
+  event.preventDefault();
+  route(true);
+}));
 
 const heroSection = $('#hero');
 if (heroSection) {
