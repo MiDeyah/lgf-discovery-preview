@@ -8,9 +8,6 @@
 .hero.hero-cover .lede { margin-bottom: 14px; }
 .hero-benefit {
   margin: 0 0 clamp(30px, 4.2vh, 42px);
-  font-size: clamp(17px, 1.3vw, 19px);
-  font-weight: 600;
-  line-height: 1.4;
   color: var(--ink);
 }
 
@@ -21,10 +18,6 @@
 /* Calm, sentence-case label instead of the tracked, numbered eyebrow. */
 .ready-moments .ready-eyebrow {
   margin-bottom: 14px;
-  font-size: 15px;
-  font-weight: 600;
-  letter-spacing: 0;
-  text-transform: none;
   color: var(--muted);
 }
 
@@ -112,14 +105,10 @@
 
 .moment-title {
   margin-top: clamp(16px, 1.6vw, 22px);
-  font-size: clamp(23px, 1.9vw, 28px);
-  line-height: 1.08;
   text-wrap: balance;
 }
 .moment-copy {
   margin-top: 6px;
-  font-size: 16px;
-  line-height: 1.45;
   color: var(--ink);
 }
 /* What it takes: plays now, or needs preparing. Shape and words, not colour alone. */
@@ -128,8 +117,6 @@
   align-items: flex-start;
   gap: 7px;
   margin-top: 8px;
-  font-size: 14px;
-  line-height: 1.4;
   color: var(--muted);
 }
 .ready-mark { width: 14px; height: 14px; flex: none; margin-top: 2px; fill: var(--blue); color: var(--blue); }
@@ -149,8 +136,7 @@
   border-radius: 999px;
   background: transparent;
   color: var(--blue);
-  font: 650 16px/1.2 var(--sans);
-  letter-spacing: -.005em;
+  font: 600 16px/1.2 var(--sans);
   text-decoration: none;
   cursor: pointer;
   transition: background-color .2s ease;
@@ -198,8 +184,6 @@
   padding-left: 11px;
   border-left: 1px solid var(--hairline);
   color: var(--muted);
-  font-size: 14px;
-  font-weight: 500;
   font-variant-numeric: tabular-nums;
 }
 .moment-time:empty { display: none; }
@@ -231,8 +215,6 @@
 .ready-ask {
   margin-top: clamp(32px, 3.4vw, 48px);
   max-width: none;
-  font-size: 17px;
-  line-height: 1.5;
   color: var(--ink);
 }
 .ready-ask-link {
@@ -241,7 +223,7 @@
   border: 0;
   background: none;
   color: var(--blue);
-  font: 650 17px/1.5 var(--sans);
+  font: 600 1em/1.5 var(--sans);
   text-decoration: underline;
   text-decoration-color: var(--sun);
   text-decoration-thickness: 3px;
@@ -251,7 +233,7 @@
 }
 .ready-ask-link:hover { text-decoration-color: currentColor; }
 .ready-ask-link:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; border-radius: 4px; }
-.ready-ask-note { margin-left: 6px; font-size: 14px; color: var(--muted); }
+.ready-ask-note { margin-left: 6px; color: var(--muted); }
 
 /* ---------- Breakpoints ---------- */
 
@@ -272,7 +254,7 @@
     align-items: start;
   }
   .moment-window { grid-area: win; aspect-ratio: 1 / 1.12; }
-  .moment-title { grid-area: title; margin-top: 6px; font-size: clamp(22px, 2.6vw, 25px); }
+  .moment-title { grid-area: title; margin-top: 6px; }
   .moment-copy { grid-area: copy; }
   .moment-ready { grid-area: ready; margin-bottom: 0; }
   .moment-action { grid-area: action; margin-top: 10px; }
@@ -288,22 +270,19 @@
 @media (max-width: 720px) {
   .moment-list { grid-template-columns: 1fr; gap: 24px; }
   .moment { grid-template-columns: clamp(96px, 29vw, 124px) minmax(0, 1fr); column-gap: 16px; }
-  .moment-title { font-size: 22px; margin-top: 4px; }
-  .moment-copy { font-size: 15px; margin-top: 4px; }
-  .moment-ready { font-size: 13px; margin-top: 6px; }
+  .moment-title { margin-top: 4px; }
+  .moment-copy { margin-top: 4px; }
+  .moment-ready { margin-top: 6px; }
   .moment-action { --disc: 36px; font-size: 15px; min-height: 44px; gap: 9px; padding-right: 10px; }
-  .moment-time { padding-left: 9px; font-size: 13px; }
-  .ready-ask, .ready-ask-link { font-size: 16px; }
+  .moment-time { padding-left: 9px; }
   .ready-ask-note { display: block; margin: 2px 0 0; }
   /* Hero: keep Meet Faraway inside the first screen with the extra benefit line. */
   .hero.hero-cover .lede { margin-bottom: 8px; }
-  .hero-benefit { margin-bottom: 20px; font-size: 16px; }
+  .hero-benefit { margin-bottom: 20px; }
 }
 
 @media (max-width: 360px) {
-  .hero-benefit { font-size: 15px; letter-spacing: -.01em; }
   .moment { grid-template-columns: 88px minmax(0, 1fr); column-gap: 14px; }
-  .moment-title { font-size: 20px; }
   .moment-action { gap: 8px; padding-right: 6px; }
   .moment-time { padding-left: 8px; }
 }
@@ -327,7 +306,7 @@
     border: 0;
     background: none;
     color: var(--ink);
-    font: 650 16px/1.25 var(--sans);
+    font: 600 16px/1.25 var(--sans);
     text-align: left;
     cursor: pointer;
   }

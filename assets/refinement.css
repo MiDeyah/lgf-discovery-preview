@@ -120,9 +120,7 @@
   align-items: center;
   min-height: 52px;
   font-family: var(--serif);
-  font-size: clamp(28px, 2.6vw, 38px);
   font-weight: 700;
-  letter-spacing: -.035em;
   text-decoration: none;
   color: var(--ink);
   background-image: linear-gradient(var(--sun), var(--sun));
@@ -134,7 +132,7 @@
 .menu-list a:hover,
 .menu-list a[aria-current=page] { background-size: 100% .28em; }
 .menu-list-compact { display: none; }
-.menu-note { font-size: 14px; line-height: 1.5; color: var(--muted); max-width: 34ch; }
+.menu-note { color: var(--muted); max-width: 34ch; }
 
 .menu-scrim {
   position: fixed;
@@ -158,18 +156,10 @@
   padding: clamp(24px, 4vh, 48px) 0 clamp(40px, 7vh, 80px);
 }
 .hero.hero-cover .hero-copy { position: relative; z-index: 2; padding: 0; }
-.hero.hero-cover h1 {
-  font-size: clamp(52px, 6.1vw, 94px);
-  line-height: .96;
-  letter-spacing: -.05em;
-  text-wrap: balance;
-}
 .hero.hero-cover h1 em { color: var(--ink); background: none; }
 .hero.hero-cover .lede {
   max-width: 25em;
   margin: clamp(24px, 3.2vh, 34px) 0 clamp(32px, 4.4vh, 44px);
-  font-size: clamp(18px, 1.45vw, 21px);
-  line-height: 1.5;
   color: #2b3f52;
   text-wrap: pretty;
 }
@@ -186,8 +176,7 @@
   border-radius: 999px;
   background: var(--blue);
   color: #fff;
-  font: 650 17px/1.2 var(--sans);
-  letter-spacing: -.005em;
+  font: 600 17px/1.2 var(--sans);
   cursor: pointer;
   box-shadow: 0 10px 22px -14px rgba(16, 40, 61, .55);
   transition: background-color .2s ease, box-shadow .25s ease, transform .15s ease;
@@ -362,12 +351,12 @@ body.has-player { padding-bottom: var(--player-h); }
 .layer-play[data-state=paused] .i-pause { display: none; }
 
 .layer-meta strong {
-  font: 650 16px/1.25 var(--sans);
+  font: 600 16px/1.25 var(--sans);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.layer-time { font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.layer-time { color: var(--muted); font-variant-numeric: tabular-nums; }
 
 /* Seekable progress */
 .layer-seek input {
@@ -439,7 +428,7 @@ body.has-player { padding-bottom: var(--player-h); }
   border-radius: 999px;
   background: var(--ink);
   color: #fff;
-  font: 650 15px/1 var(--sans);
+  font: 600 15px/1 var(--sans);
   cursor: pointer;
   transition: background-color .2s ease, transform .15s ease;
 }
@@ -468,8 +457,6 @@ body.has-player { padding-bottom: var(--player-h); }
   overflow: auto;
   padding: 20px 0;
   max-width: 68ch;
-  font-size: 16px;
-  line-height: 1.6;
   overscroll-behavior: contain;
 }
 .layer-transcript-body p + p { margin-top: .8em; }
@@ -492,7 +479,6 @@ body.has-player { padding-bottom: var(--player-h); }
     min-height: 0;
     padding: 32px 0 56px;
   }
-  .hero.hero-cover h1 { font-size: clamp(44px, 6.6vw, 60px); }
   .menu-inner { grid-template-columns: 1fr; align-items: start; }
   .menu-note { justify-self: start; }
   /* Tablet layer: two rows */
@@ -513,7 +499,7 @@ body.has-player { padding-bottom: var(--player-h); }
   .menu-inner { width: calc(100% - 32px); padding: 20px 0 28px; gap: 20px; }
   .menu-list-compact { display: flex; }
   .menu-list { flex-direction: column; gap: 0; }
-  .menu-list a { font-size: 30px; min-height: 50px; }
+  .menu-list a { min-height: 50px; }
   .menu-list-compact { padding-bottom: 12px; border-bottom: 1px solid var(--hairline); }
   .menu-panel { max-height: calc(100svh - var(--header-h)); overflow: auto; }
 
@@ -523,8 +509,7 @@ body.has-player { padding-bottom: var(--player-h); }
     padding: 8px 0 44px;
   }
   .hero.hero-cover .hero-art.heritage-art { order: -1; width: 100%; margin: 0; }
-  .hero.hero-cover h1 { font-size: clamp(38px, 11.4vw, 60px); }
-  .hero.hero-cover .lede { font-size: 17px; margin: 14px 0 22px; max-width: 32em; }
+  .hero.hero-cover .lede { margin: 14px 0 22px; max-width: 32em; }
   .meet { min-height: 56px; font-size: 16px; --disc: 36px; }
 
   /* Mobile sheet */
@@ -546,7 +531,6 @@ body.has-player { padding-bottom: var(--player-h); }
 }
 
 @media (max-width: 360px) {
-  .hero.hero-cover h1 { font-size: 36px; }
   .meet { padding-right: 20px; gap: 12px; }
   .meet-time { padding-left: 12px; }
 }
