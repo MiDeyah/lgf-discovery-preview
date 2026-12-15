@@ -141,6 +141,7 @@ html.convo-locked { overflow: hidden; }
   z-index: 60; /* above the header (40) and the audio layer (30) */
   display: grid;
   grid-template-rows: auto 1fr auto;
+  overflow-x: hidden;
   overflow-y: auto;
   overscroll-behavior: contain;
   background: radial-gradient(60% 46% at 50% 34%, rgba(255, 255, 255, .07), transparent 72%), var(--blue);
@@ -165,6 +166,12 @@ html.convo-locked { overflow: hidden; }
 
 /* Top bar: what this is, and the two ways out. */
 .convo-bar {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: var(--blue);
+  box-shadow: 0 0 0 100vmax var(--blue);
+  clip-path: inset(0 -100vmax);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -244,7 +251,8 @@ html.convo-locked { overflow: hidden; }
 
 /* Earlier turns, out of the way until asked for. */
 .convo-history { width: min(100%, 36rem); margin-top: clamp(16px, 2.6vh, 26px); }
-.convo-history summary {
+.convo-history summary,
+.convo-before summary {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
@@ -256,9 +264,12 @@ html.convo-locked { overflow: hidden; }
   list-style: none;
   cursor: pointer;
 }
-.convo-history summary::-webkit-details-marker { display: none; }
-.convo-history summary:hover { color: #fff; text-decoration-color: currentColor; }
-.convo-history[open] summary { text-decoration-color: var(--sun); }
+.convo-history summary::-webkit-details-marker,
+.convo-before summary::-webkit-details-marker { display: none; }
+.convo-history summary:hover,
+.convo-before summary:hover { color: #fff; text-decoration-color: currentColor; }
+.convo-history[open] summary,
+.convo-before[open] summary { text-decoration-color: var(--sun); }
 .convo-log { margin: 4px 0 0; padding: 0; list-style: none; text-align: left; }
 .convo-log li { padding: 12px 0; border-top: 1px solid rgba(255, 255, 255, .18); color: rgba(255, 255, 255, .86); }
 .convo-log p { max-width: none; }
@@ -266,7 +277,29 @@ html.convo-locked { overflow: hidden; }
 .convo-log strong { color: #fff; font-weight: var(--wght-ui); }
 
 /* The way to say something: one compact field. */
-.convo-foot { display: grid; justify-items: center; gap: 10px; padding: 8px 0 clamp(18px, 3.4vh, 32px); }
+.convo-foot {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  padding: 12px 0 clamp(18px, 3.4vh, 32px);
+  background: var(--blue);
+  box-shadow: 0 0 0 100vmax var(--blue);
+  clip-path: inset(-28px -100vmax 0);
+}
+/* A soft edge where the conversation scrolls under the field. */
+.convo-foot::before {
+  content: "";
+  position: absolute;
+  left: calc(50% - 50vw);
+  width: 100vw;
+  bottom: 100%;
+  height: 28px;
+  background: linear-gradient(to top, var(--blue), rgba(23, 63, 182, 0));
+  pointer-events: none;
+}
 .convo-form { position: relative; width: min(100%, 30rem); }
 .convo-input {
   width: 100%;
@@ -318,6 +351,80 @@ html.convo-locked { overflow: hidden; }
 }
 @media (max-height: 560px) {
   .convo-orb { width: 96px; margin-bottom: 12px; }
+}
+
+/* ================= Refinement 03.3: a result inside the conversation =================
+   data-layout="result": the orb steps back and up with the reply, and the session's experience
+   cards take the freed space. Same room, same blue; the field stays at the bottom. */
+
+.convo-orb, .convo-now { transform-origin: 50% 50%; }
+.convo[data-layout=result] .convo-stage { justify-content: flex-start; padding-top: clamp(0px, 1vh, 12px); }
+.convo[data-layout=result] .convo-orb { width: clamp(64px, 9vh, 88px); margin-bottom: clamp(8px, 1.4vh, 14px); }
+.convo[data-layout=result] .convo-now { gap: 8px; }
+.convo[data-layout=result] .convo-options { margin-top: clamp(16px, 2.4vh, 24px); }
+.convo[data-layout=result] .convo-sub { max-width: 44ch; }
+
+.convo-session { width: min(100%, 70rem); margin-top: clamp(22px, 3.4vh, 34px); }
+.convo-cards {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(16px, 1.8vw, 24px);
+  text-align: left;
+}
+
+/* The experience card: the #ready moment (doorway, title, one line, one action footer), set on a
+   piece of paper so it reads on cobalt. No border, badge or extra metadata. */
+.convo-card {
+  padding: 14px 14px 16px;
+  border-radius: 24px;
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: 0 22px 34px -26px rgba(6, 22, 80, .8);
+}
+.convo-card .moment-window { background: var(--sand); aspect-ratio: 1 / .46; }
+.convo-card[data-kind=listen] .moment-window { background: #f4ead6; }
+.convo-card[data-kind=make] .moment-art { object-position: 50% 62%; }
+.convo-card[data-kind=play] .moment-art { object-position: 50% 28%; }
+.convo-card .moment-title { min-height: 0; margin-top: 14px; }
+.convo-card .moment-copy { color: var(--ink); }
+.convo-card .moment-foot { padding-top: 12px; }
+.convo-card .moment-foot::after { border-radius: 24px; }
+/* On paper the ring is blue again, as on the page. */
+.convo .convo-card .moment-foot:focus-visible { outline-color: var(--blue); }
+
+/* Before you go: preparation and supervision, at hand but folded away. */
+.convo-before { width: min(100%, 36rem); margin-top: 10px; }
+.convo-before-body { display: grid; gap: 10px; padding: 4px 8px 8px; color: rgba(255, 255, 255, .9); }
+.convo-before-text { max-width: 52ch; margin: 0 auto; }
+.convo-before-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 20px; }
+.convo-textlink {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: #fff;
+  font-weight: var(--wght-ui);
+  text-decoration: underline;
+  text-decoration-color: var(--sun);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 5px;
+}
+.convo-textlink:hover { text-decoration-color: #fff; }
+
+/* Below the desktop row the cards become the #ready rows: doorway beside the words. */
+@media (max-width: 1080px) {
+  .convo-cards { grid-template-columns: 1fr; width: min(100%, 40rem); margin: 0 auto; }
+  .convo-card .moment-window { aspect-ratio: 1 / 1.12; }
+  .convo-card .moment-title { margin-top: 4px; }
+}
+@media (max-width: 720px) {
+  .convo-card { padding: 12px 12px 14px; border-radius: 20px; }
+  .convo-card .moment-foot::after { border-radius: 20px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .convo-card .moment-art { transition: none; }
 }
 
 /* ---------- Orb states ----------

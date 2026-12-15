@@ -6,7 +6,13 @@
 
    The orb has four states, defined here and in assets/conversation.css: ready, listening, thinking
    and speaking. Only "ready" matches what this preview really does, so it is the only one used.
-   Replies are scripted and instant, so there is no thinking to show, and there is no voice. */
+   Replies are scripted and instant, so there is no thinking to show, and there is no voice.
+
+   Refinement 03.3: when a reply carries a `session` (see assistant-demo.js), the room changes
+   shape without leaving it. The orb shrinks and rises with the reply, and the session's
+   experience cards appear in the space it frees. data-layout on the dialog is "talk" or "result";
+   follow-ups that share the session's context keep it on screen, anything else puts it away.
+   The cards reuse the #ready moment anatomy (doorway, title, line, one action footer) on paper. */
 (() => {
   'use strict';
 
@@ -65,6 +71,14 @@
           <p class="convo-sub ts-lede" hidden></p>
         </div>
         <div aria-label="Replies" class="convo-options" role="group" hidden></div>
+        <section aria-labelledby="${id}-session" class="convo-session" hidden>
+          <h3 class="convo-vh" id="${id}-session"></h3>
+          <ul class="convo-cards"></ul>
+        </section>
+        <details class="convo-before" hidden>
+          <summary class="ts-small"></summary>
+          <div class="convo-before-body ts-small"><p class="convo-before-text"></p><p class="convo-before-links"></p></div>
+        </details>
         <details class="convo-history" hidden>
           <summary class="ts-small">Show earlier</summary>
           <ol class="convo-log"></ol>
@@ -91,6 +105,12 @@
     const log = $('.convo-log');
     const input = $('.convo-input');
     const status = $('.convo-status');
+    const now = $('.convo-now');
+    const sessionBox = $('.convo-session');
+    const cards = $('.convo-cards');
+    const before = $('.convo-before');
+    let shown = null;     // the session on screen, kept across follow-ups in its context
+    root.dataset.layout = 'talk';
     if (orb) orbBox.append(orb.cloneNode(true));
 
     const setOrbState = name => {
@@ -131,8 +151,8 @@
       $('.convo-you-text').textContent = reply ? `“${reply.question}”` : '';
       line.className = `convo-line ${!reply ? 'ts-h2' : reply.answer.length > 110 ? 'ts-h4' : 'ts-h3'}`;
       line.textContent = reply ? reply.answer : GREETING.line;
-      sub.hidden = Boolean(reply);
-      sub.textContent = reply ? '' : GREETING.sub;
+      sub.textContent = reply ? reply.sub || '' : GREETING.sub;
+      sub.hidden = !sub.textContent;
 
       options.replaceChildren();
       for (const action of reply?.actions || []) {
@@ -160,17 +180,120 @@
       }));
     }
 
+    /* ---------- A revealed session: experience cards ---------- */
+
+    const PLAY = 'M8.5 6.2v11.6a.8.8 0 0 0 1.2.7l9.3-5.8a.8.8 0 0 0 0-1.4L9.7 5.5a.8.8 0 0 0-1.2.7Z';
+    const PAGE = 'M7.5 3.5h6.8l4.2 4.2v12.1a.7.7 0 0 1-.7.7H7.5a.7.7 0 0 1-.7-.7V4.2a.7.7 0 0 1 .7-.7Zm6.3.9v3.7h3.7';
+
+    function card(item) {
+      const { action } = item;
+      const element = document.createElement('li');
+      element.className = 'moment convo-card';
+      element.dataset.kind = item.kind;
+      element.innerHTML = `
+        <div aria-hidden="true" class="moment-window"><img alt="" class="moment-art" decoding="async"/></div>
+        <h4 class="moment-title ts-h4"></h4>
+        <p class="moment-copy"></p>`;
+      element.querySelector('img').src = item.art;
+      element.querySelector('.moment-title').textContent = item.title;
+      element.querySelector('.moment-copy').textContent = item.purpose;
+      const foot = document.createElement(action.href ? 'a' : 'button');
+      foot.className = 'moment-foot';
+      foot.innerHTML = `<span aria-hidden="true" class="moment-disc"><svg ${action.play ? 'class="i-play" ' : ''}viewBox="0 0 24 24"><path d="${action.play ? PLAY : PAGE}"/></svg></span>
+        <span class="moment-foot-text"><span class="moment-label"></span><span class="moment-meta ts-small"></span></span>
+        <span aria-hidden="true" class="moment-time ts-small"></span>`;
+      foot.querySelector('.moment-label').textContent = action.label;
+      foot.querySelector('.moment-meta').textContent = item.meta;
+      foot.querySelector('.moment-time').textContent = item.time;
+      const where = action.play ? ' Plays here while the conversation waits.' : action.newTab ? ' Opens in a new tab.' : '';
+      foot.setAttribute('aria-label', `${action.label}: ${item.title}, ${item.time.replace('min', 'minutes')}. ${item.meta}.${where}`);
+      if (action.href) {
+        foot.href = action.href;
+        if (action.download) foot.download = '';
+        if (action.newTab) Object.assign(foot, { target: '_blank', rel: 'noopener' });
+        if (action.href.startsWith('#')) foot.addEventListener('click', event => {
+          event.preventDefault();
+          minimise().then(() => onNavigate(action.href));
+        });
+      } else {
+        foot.type = 'button';
+        foot.addEventListener('click', () => perform(action));
+      }
+      element.append(foot);
+      return element;
+    }
+
+    // Put a session on screen (or take it away). Returns the new cards, for their entrance.
+    function present(session) {
+      shown = session;
+      sessionBox.hidden = !session;
+      before.hidden = !session?.before;
+      if (!session) {
+        cards.replaceChildren();
+        return [];
+      }
+      $(`#${id}-session`).textContent = session.label || 'Ideas for you';
+      cards.dataset.kind = session.kind || 'collection';
+      cards.replaceChildren(...session.items.map(card));
+      if (session.before) {
+        before.open = false;
+        before.querySelector('summary').textContent = session.before.summary;
+        before.querySelector('.convo-before-text').textContent = session.before.text;
+        const links = before.querySelector('.convo-before-links');
+        links.replaceChildren(...session.before.links.map(link => {
+          const anchor = document.createElement('a');
+          anchor.className = 'convo-textlink';
+          anchor.href = link.href;
+          anchor.textContent = plain(link.label);
+          if (link.download) anchor.download = '';
+          if (link.newTab) Object.assign(anchor, { target: '_blank', rel: 'noopener' });
+          return anchor;
+        }));
+      }
+      return [...cards.children];
+    }
+
+    // The room changes shape: the orb and the reply glide from where they were (FLIP).
+    function relayout(layout, from) {
+      const was = root.dataset.layout;
+      root.dataset.layout = layout;
+      if (was === layout || root.hidden || reducedMotion() || !from) return;
+      [orbBox, now].forEach((element, index) => {
+        const a = from[index];
+        const b = element.getBoundingClientRect();
+        if (!a.width || !b.width) return;
+        const dx = a.left + a.width / 2 - (b.left + b.width / 2);
+        const dy = a.top + a.height / 2 - (b.top + b.height / 2);
+        const scale = index === 0 ? a.width / b.width : 1;
+        element.animate([{ transform: `translate(${dx}px, ${dy}px) scale(${scale})` }, { transform: 'none' }],
+          { duration: 720, easing: EASE_OUT });
+      });
+    }
+
+    function reveal(items) {
+      if (reducedMotion() || root.hidden) return;
+      items.forEach((item, index) => item.animate(
+        [{ opacity: 0, transform: 'translateY(18px)' }, { opacity: 1, transform: 'none' }],
+        { duration: 560, delay: 300 + index * 90, easing: EASE_OUT, fill: 'backwards' }));
+    }
+
     function settle(reply, viaOption) {
       if (current) earlier.push(current);
       current = reply;
+      const next = reply.session || (shown && reply.context && reply.context === shown.context ? shown : null);
+      root.scrollTop = 0;
+      const from = [orbBox.getBoundingClientRect(), now.getBoundingClientRect()];
       paint();
+      const fresh = next !== shown ? present(next) : [];
+      relayout(next ? 'result' : 'talk', from);
+      reveal(fresh);
       if (viaOption) {
         // The choice just pressed is gone; the reply is where focus belongs, and focus reads it.
         line.focus({ preventScroll: true });
-        root.scrollTop = 0;
       } else {
+        const said = [reply.answer, reply.sub, fresh.length ? `${fresh.length} ideas below.` : ''].filter(Boolean).join(' ');
         status.textContent = '';
-        requestAnimationFrame(() => { status.textContent = `Faraway: ${reply.answer}`; });
+        requestAnimationFrame(() => { status.textContent = `Faraway: ${said}`; });
       }
     }
 
@@ -240,7 +363,7 @@
 
     const centre = rect => ({ x: rect.left + rect.width / 2, y: rect.top + rect.height / 2, r: Math.max(rect.width, rect.height) / 2 });
     const visible = rect => rect && rect.width > 0 && rect.bottom > 0 && rect.top < innerHeight && rect.right > 0 && rect.left < innerWidth;
-    const content = () => root.querySelectorAll('.convo-bar, .convo-now, .convo-options, .convo-history, .convo-foot');
+    const content = () => root.querySelectorAll('.convo-bar, .convo-now, .convo-options, .convo-session, .convo-before, .convo-history, .convo-foot');
 
     function stopMotion() {
       for (const animation of root.getAnimations({ subtree: true })) animation.cancel();
@@ -307,6 +430,8 @@
         earlier = [];
         history.open = false;
         input.value = '';
+        present(null);
+        root.dataset.layout = 'talk';
         paint();
       }
       if (!resuming || !opener?.isConnected) opener = from;
@@ -337,6 +462,7 @@
       assistant.interrupt();
       current = null;
       earlier = [];
+      shown = null;
       if (wasOpen) unlock();
       onChange(state, { opener });
       return wasOpen ? shrink(null) : Promise.resolve();

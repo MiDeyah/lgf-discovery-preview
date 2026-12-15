@@ -17,11 +17,16 @@
       run('find_experience', { ageBand: '3-5', context, minutes: 10, language });
 
     /* ---------- The scripted logic: one reply per turn, independent of any screen ----------
-       A reply is { question, answer, actions, next?, fallback? }. An action is one of
+       A reply is { question, answer, sub?, actions, next?, fallback?, context?, session? }. An action is one of
        { label, primary?, play: experienceId }, { label, primary?, href, download? } or
        { label, primary?, run: () => reply }. `next` lists follow-up prompts the script knows;
        `fallback` marks a turn the script did not recognise. #create and the conversation layer
-       (assets/conversation.js) both render these same replies. */
+       (assets/conversation.js) both render these same replies.
+       `session` (Refinement 03.3) is a result to reveal: { context, kind, label, items, before }.
+       kind says what it holds: "collection" (prepared pieces of one pack, the only kind used today),
+       later "single", "suggestions" or "creation". Each item is one experience with ONE action,
+       built only from content that exists. Follow-up replies that share its `context` keep it on
+       screen; any other reply puts it away. */
 
     const reply = (question, answer, actions = [], extra = {}) => ({ question, answer, actions, ...extra });
     const listen = (id, label) => ({ label, primary: true, play: id });
@@ -31,6 +36,37 @@
       const result = run('download_pack', { packId: 'train-ready' });
       if (result.ok && trainPack) actions.push({ label: '↓ Download the travel pack', href: trainPack, download: true });
       return actions;
+    }
+
+    // The railway explorers travel pack, as three real pieces: something to listen to, something
+    // to play and something to make. Pages and timings come from media/w07/train-activities.json.
+    function travelSession() {
+      const { files, tracks } = window.FARAWAY_MEDIA;
+      const booklet = files.trainBooklet;
+      const minutes = Math.round((tracks.moon?.duration || 0) / 60);
+      const items = [];
+      if (tracks.moon?.path) items.push({ kind: 'listen', title: 'Mallow’s Missing Moon', purpose: 'A quiet story, eyes open or closed.',
+        art: 'assets/studio-forest.webp', time: `${minutes} min`, meta: 'Seated, grown-up nearby', action: { label: 'Play the story', play: 'moon' } });
+      if (booklet) {
+        items.push({ kind: 'play', title: 'Animal window pairs', purpose: 'A matching game to play in your seat.',
+          art: 'assets/moments/moment-journey.webp', time: '3–6 min', meta: 'Booklet, crayon optional', action: { label: 'Open page 3', href: `${booklet}#page=3`, newTab: true } });
+        items.push({ kind: 'make', title: 'Draw an animal carriage', purpose: 'Draw a passenger for the carriage.',
+          art: files.trainCover || 'assets/moments/moment-journey.webp', time: '4–8 min', meta: 'Booklet or plain paper', action: { label: 'Open page 4', href: `${booklet}#page=4`, newTab: true } });
+      }
+      const links = [];
+      if (run('download_pack', { packId: 'train-ready' }).ok && trainPack) links.push({ label: '↓ Download the travel pack', href: trainPack, download: true });
+      if (booklet) links.push({ label: 'Print the booklet ↗', href: booklet, newTab: true });
+      return {
+        context: 'travel',
+        kind: 'collection',
+        label: 'Your little adventure',
+        items,
+        before: {
+          summary: 'Before you go',
+          text: 'Seated play or pointing only. Grown-up nearby. Avoid loud playback, loose small pieces and blocking aisles. Stop whenever your child wants.',
+          links,
+        },
+      };
     }
 
     function jobReply(question, result) {
@@ -47,12 +83,12 @@
         actions.push({ label: 'Never mind', run: () => jobReply('Never mind', run('cancel_job', { jobId })) });
       }
       if (trainPack) actions.push({ label: 'Open the travel pack', href: '#train' });
-      return reply(question, message, actions);
+      return reply(question, message, actions, { context: 'travel' });
     }
 
     function packReply(question) {
       const result = run('preview_adaptation', { experienceId: 'train', theme: 'animals', language: 'en' });
-      if (!result.ok) return reply(question, result.message);
+      if (!result.ok) return reply(question, result.message, [], { context: 'travel' });
       const { id: draftId, revision, maximumCostUsdMicros } = result.data.draft;
       return reply(question, 'An animal pack made just for your journey comes later. I can show you how it would go: you’d see the most it could cost first, here up to US$0.50, and nothing is made or charged in this preview.', [
         { label: 'Show me how it would go', primary: true, run: () => {
@@ -62,7 +98,7 @@
           return jobReply('Show me how it would go', status);
         } },
         { label: 'Use the travel pack', href: '#train' },
-      ]);
+      ], { context: 'travel' });
     }
 
     function respond(question) {
@@ -73,8 +109,13 @@
         return packReply(question);
       }
       if (/train|trip|travel|journey/.test(text) && find('travel').ok) {
-        return reply(question, 'There’s a travel pack ready for you: a quiet story, a little game, a song and paper activities to do in your seat.',
-          trainActions(), { next: [{ label: 'Make it about animals', prompt: 'Prepare a custom pack with animals' }] });
+        return reply(question, 'I’ve got a little adventure for you.',
+          [{ label: 'Explore our travel pack →', primary: true, href: '#train' }], {
+            sub: 'Stories, discoveries and things to make along the way.',
+            context: 'travel',
+            session: travelSession(),
+            next: [{ label: 'Make it about animals', prompt: 'Prepare a custom pack with animals' }],
+          });
       }
       if (/tamil|language|german|fruit|count/.test(text)) {
         const language = /tamil/.test(text) ? 'ta' : /german/.test(text) ? 'de' : 'en';
@@ -139,20 +180,22 @@
       panel.append(control);
     }
 
-    function link(label, href, primary = false, download = false) {
+    function link(label, href, primary = false, download = false, newTab = false) {
       const control = document.createElement('a');
       control.className = primary ? 'btn primary' : 'btn';
       control.href = href;
       control.textContent = label;
       if (download) control.download = '';
+      if (newTab) Object.assign(control, { target: '_blank', rel: 'noopener' });
       panel.append(control);
     }
 
     function render(turn) {
-      say(turn.question, turn.answer);
+      say(turn.question, turn.sub ? `${turn.answer} ${turn.sub}` : turn.answer);
       panel.replaceChildren();
-      for (const action of turn.actions) {
-        if (action.href) link(action.label, action.href, action.primary, action.download);
+      // #create shows a revealed session as its downloads only; the cards live in the conversation.
+      for (const action of [...turn.actions, ...(turn.session?.before?.links || [])]) {
+        if (action.href) link(action.label, action.href, action.primary, action.download, action.newTab);
         else button(action.label, () => {
           const outcome = act(action);
           if (outcome?.play) play(outcome.play);
