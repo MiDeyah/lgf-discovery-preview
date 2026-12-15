@@ -22,6 +22,89 @@
   .nav-app:not([hidden]) { display: flex; }
 }
 
+/* ---------- Header: landing and product, told apart (Header refinement) ----------
+   The landing page introduces Faraway; the product is Faraway itself. Same bar, logo, type, stroke,
+   Ask Faraway and menu, two clear states:
+   - Landing: the page's anchors, and one deliberate way in, "Open Faraway" (the doorway mark): an
+     outline pill, quieter than Ask Faraway. 1280px and up beside the anchors (90px of paper kept after the logo); 721–1100px, where the
+     anchors have folded into the menu, beside Ask Faraway; never on phones (the menu has Today).
+     1101–1279px it waits in the menu: the anchors take all the room there.
+   - Product (html.app-mode, every route but #home): a lighter, more compact bar with its hairline
+     always drawn; product links in muted ink, the current one in ink with the yellow stroke; the
+     logo becomes a way back: chevron, logo, "About Faraway" (one link, to the landing page). */
+.nav-enter {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 44px;
+  margin-left: 8px;
+  padding: 0 18px 0 14px;
+  border: 1.5px solid rgba(16, 40, 61, .22);
+  border-radius: 999px;
+  color: var(--ink);
+  font: var(--wght-ui) 15px/1 var(--font-text);
+  text-decoration: none;
+  white-space: nowrap;
+  transition: border-color .2s ease, transform .15s ease;
+}
+.nav-enter-door { width: 14px; height: 16px; flex: none; transition: transform .3s var(--ease-out); }
+.nav-enter:hover { border-color: var(--ink); }
+.nav-enter:hover .nav-enter-door { transform: translateY(-1px) scale(1.1); }
+.nav-enter:active { transform: scale(.98); }
+.nav-enter:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
+html.app-mode .nav-enter,
+.site-header.menu-open .nav-enter { display: none; }
+@media (min-width: 1101px) and (max-width: 1279px) { .nav-enter { display: none; } }
+@media (max-width: 720px) { .nav-enter { display: none; } }
+
+html.app-mode { --header-h: 68px; }
+@media (max-width: 900px) { html.app-mode { --header-h: 64px; } }
+@media (max-width: 720px) { html.app-mode { --header-h: 60px; } }
+html.app-mode .header.site-header { background: rgba(255, 252, 245, .96); border-bottom-color: var(--hairline); }
+html.app-mode .nav.site-nav { padding-block: 8px; }
+html.app-mode .brand.brand-mark img.brand-logo { height: 44px; }
+.brand-back-icon,
+.brand-back-text { display: none; }
+html.app-mode .site-nav .brand.brand-mark { display: inline-flex; align-items: center; }
+html.app-mode .brand-back-icon {
+  display: block;
+  width: 20px;
+  height: 20px;
+  flex: none;
+  margin: 0 2px 0 -6px;
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform .25s var(--ease-out), stroke .2s ease;
+}
+html.app-mode .brand-back-text {
+  display: inline-block;
+  margin-left: 16px;
+  padding: 5px 0 5px 16px;
+  border-left: 1px solid var(--hairline);
+  color: var(--muted);
+  font: var(--wght-ui) 15px/1.2 var(--font-text);
+  white-space: nowrap;
+  transition: color .2s ease;
+}
+html.app-mode .brand.brand-mark:hover .brand-back-icon { transform: translateX(-3px); stroke: var(--ink); }
+html.app-mode .brand.brand-mark:hover .brand-back-text { color: var(--ink); }
+html.app-mode .nav-app a { color: var(--muted); }
+html.app-mode .nav-app a:hover,
+html.app-mode .nav-app a[aria-current] { color: var(--ink); }
+/* 961–1100px the four product links need the room; phones keep logo, Ask Faraway and the menu. */
+@media (min-width: 961px) and (max-width: 1100px) { html.app-mode .brand-back-text { display: none; } }
+@media (max-width: 720px) {
+  html.app-mode .brand-back-text { display: none; }
+  html.app-mode .brand.brand-mark img.brand-logo { height: 38px; }
+  html.app-mode .nav.site-nav { padding-block: 6px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nav-enter, .nav-enter-door, html.app-mode .brand-back-icon, html.app-mode .brand-back-text { transition: none; }
+}
+
 /* ---------- Compact page introduction ---------- */
 .app-route {
   /* The landing eyebrow's doorway: blue arch, sun behind it, on paper. */
