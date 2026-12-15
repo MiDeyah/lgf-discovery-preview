@@ -101,10 +101,160 @@
       ], { context: 'travel' });
     }
 
+    /* ---------- Refinement 03.4: from a birthday session into making something together ----------
+       The birthday example now reveals a Personal Session built from the woodland party pack that
+       exists (media/w06, the colours story). Asking to make it a pirate adventure gets "Let's make
+       it yours." and ONE explicit way in; only then does the conversation open the creation canvas
+       (a session of kind "creation"). The draft lives here, in memory, for as long as this page
+       does: nothing is written, drawn, recorded, saved or charged. The canvas never offers a
+       planned part as something to play. */
+
+    const PIRATE = 'Could we make this a pirate adventure?';
+    const draft = { entered: false, title: 'Our little pirate adventure', captain: '', clues: '', song: '' };
+    let lastContext = null;
+
+    function partySession() {
+      const { files, tracks } = window.FARAWAY_MEDIA;
+      const items = [];
+      if (tracks.colours?.path) items.push({ kind: 'listen', title: 'The Forest of Lost Colours', purpose: 'A woodland story to start the party.',
+        art: files.forestArt || 'assets/studio-forest.webp', time: `${Math.round(tracks.colours.duration / 60)} min`, meta: 'A grown-up joins in', action: { label: 'Play the story', play: 'colours' } });
+      if (files.woodlandClue) items.push({ kind: 'play', title: 'The quiet leaf clue', purpose: 'A treasure clue to read together.',
+        art: files.woodlandScene || 'assets/moments/moment-birthday.webp', time: '1 page', meta: 'Print, then hide it', action: { label: 'Open the clue', href: files.woodlandClue, newTab: true } });
+      if (files.woodlandInvitation) items.push({ kind: 'make', title: 'A woodland invitation', purpose: 'An invitation to fill in by hand.',
+        art: 'assets/moments/moment-birthday.webp', time: '1 page', meta: 'Print and fill in', action: { label: 'Open the invitation', href: files.woodlandInvitation, newTab: true } });
+      const links = [];
+      if (files.woodlandColouring) links.push({ label: '↓ Colouring page', href: files.woodlandColouring, download: true });
+      if (files.woodlandPoster) links.push({ label: '↓ Poster', href: files.woodlandPoster, download: true });
+      return {
+        context: 'party',
+        kind: 'collection',
+        label: 'A woodland treasure hunt',
+        items,
+        before: {
+          summary: 'Before the party',
+          text: 'Choose a safe spot for the clue and stay close while the children search. The invitation and clue are layout proofs with pretend details.',
+          links,
+        },
+      };
+    }
+
+    function partyReply(question) {
+      return reply(question, 'Let’s plan a little woodland treasure hunt.', [{ label: 'See the party pack →', primary: true, href: '#characters' }], {
+        sub: 'A story to start, a clue to find and an invitation to make.',
+        context: 'party',
+        session: partySession(),
+        next: draft.entered ? [] : [{ label: PIRATE, prompt: PIRATE }],
+      });
+    }
+
+    function creationSession() {
+      const { files } = window.FARAWAY_MEDIA;
+      const captain = draft.captain;
+      const parts = [
+        { kind: 'story', title: 'Our pirate story', state: 'planned', status: 'Not written yet',
+          purpose: captain ? `Captain ${captain} sails to a quiet island where the treasure is hidden.` : 'A short story to start the adventure, with Finch and Mallow at sea.',
+          shape: { label: 'Shape the story', prompt: 'Who should be the captain?' } },
+        { kind: 'hunt', title: 'The treasure hunt', state: 'based', status: 'Starts from the quiet leaf clue',
+          purpose: draft.clues ? `${draft.clues} clues around your home lead to the treasure chest.` : 'A trail of clues around your home, ending at the treasure.',
+          link: files.woodlandClue ? { label: 'See the clue', href: files.woodlandClue } : null,
+          shape: { label: 'Shape the hunt', prompt: 'How many clues should there be?' } },
+        { kind: 'song', title: 'A pirate song', state: 'planned', status: 'Not made yet',
+          purpose: draft.song === 'marching' ? 'A marching song for the search, with a stamp on every “ahoy”.'
+            : draft.song === 'quiet' ? 'A soft humming song for tiptoeing from clue to clue.' : 'A little song to sing while you search.',
+          shape: { label: 'Shape the song', prompt: 'What kind of song should it be?' } },
+      ];
+      return {
+        context: 'pirate',
+        kind: 'creation',
+        label: draft.title,
+        from: 'A draft that starts from your woodland treasure hunt.',
+        art: { src: files.woodlandScene || 'assets/moments/moment-birthday.webp', note: 'The woodland picture, for now. A pirate picture would be drawn later.' },
+        parts,
+        disclosure: 'A prototype of making something together. Nothing here is written, drawn, recorded or saved, and the plan is gone when you end the conversation.',
+        rename: title => { draft.title = title; },
+        back: { label: 'Back to ideas', run: () => partyReturn() },
+      };
+    }
+
+    function creationReply(question, answer, sub, next = []) {
+      return reply(question, answer, [], { sub, context: 'pirate', session: creationSession(), next });
+    }
+
+    function enterCreation() {
+      draft.entered = true;
+      return creationReply('Start our pirate adventure', 'Here’s our little pirate adventure.',
+        'It starts from the woodland treasure hunt. Pick a part to shape it with me, or just tell me.', [
+          { label: 'Who’s the captain?', prompt: 'Who should be the captain?' },
+          { label: 'How many clues?', prompt: 'How many clues should there be?' },
+        ]);
+    }
+
+    function partyReturn() {
+      return reply('Back to ideas', 'Here are the birthday ideas again.', [{ label: 'Back to our pirate adventure', primary: true, run: enterCreation }], {
+        sub: 'Our pirate adventure waits here while we talk. It isn’t saved anywhere else.',
+        context: 'party',
+        session: partySession(),
+      });
+    }
+
+    function pirateReply(question) {
+      return reply(question, 'Let’s make it yours.', [
+        { label: 'Start our pirate adventure', primary: true, run: enterCreation },
+        { label: 'Keep the woodland hunt', run: () => partyReply('Keep the woodland hunt') },
+      ], {
+        sub: 'We can turn the woodland treasure hunt into a pirate adventure together, step by step.',
+        context: 'party',
+      });
+    }
+
+    // Only once the canvas is open: the three parts it can shape, and an honest limit for the rest.
+    function shapeReply(question, text) {
+      if (/captain/.test(text) && !/finch|mallow/.test(text)) {
+        return creationReply(question, 'Who should be the captain?', 'Finch loves trying new things. Mallow notices the little details.',
+          [{ label: 'Make Finch the captain', prompt: 'Make Finch the captain' }, { label: 'Make Mallow the captain', prompt: 'Make Mallow the captain' }]);
+      }
+      if (/finch|mallow/.test(text) && /captain/.test(text)) {
+        draft.captain = /mallow/.test(text) ? 'Mallow' : 'Finch';
+        return creationReply(question, `Captain ${draft.captain} it is.`, 'I’ve put that in our story. The story itself would be written later.',
+          [{ label: 'How many clues?', prompt: 'How many clues should there be?' }]);
+      }
+      if (/\b(three|five|3|5)\b.*clue/.test(text)) {
+        draft.clues = /five|5/.test(text) ? 'Five' : 'Three';
+        return creationReply(question, `${draft.clues} clues it is.`, 'The quiet leaf clue stays the first one. The others would be drawn later.',
+          [{ label: 'What kind of song?', prompt: 'What kind of song should it be?' }]);
+      }
+      if (/clue/.test(text)) {
+        return creationReply(question, 'How many clues should there be?', 'Three is a gentle hunt. Five takes a little longer.',
+          [{ label: 'Three clues', prompt: 'Three clues, please' }, { label: 'Five clues', prompt: 'Five clues, please' }]);
+      }
+      if (/march|quiet song|humming|tiptoe/.test(text)) {
+        draft.song = /march/.test(text) ? 'marching' : 'quiet';
+        return creationReply(question, draft.song === 'marching' ? 'A marching song it is.' : 'A quiet song it is.',
+          'I’ve noted it for our song. The music would be made later.');
+      }
+      if (/song/.test(text)) {
+        return creationReply(question, 'What kind of song should it be?', 'Something to march to, or something soft for searching?',
+          [{ label: 'A marching song', prompt: 'A marching song' }, { label: 'A quiet song', prompt: 'A quiet song for searching' }]);
+      }
+      return null;
+    }
+
     function respond(question) {
+      const turn = respondTo(question);
+      lastContext = turn.context || null;
+      return turn;
+    }
+
+    function respondTo(question) {
       pendingTurn++;
       assistant.interrupt();
       const text = question.toLowerCase();
+      if (draft.entered && lastContext === 'pirate') {
+        const shaped = shapeReply(question, text);
+        if (shaped) return shaped;
+      }
+      if (/pirate/.test(text)) return pirateReply(question);
+      if (/birthday|treasure/.test(text)) return partyReply(question);
       if (/prepare|adapt|custom pack/.test(text) && /train|pack|animal/.test(text)) {
         return packReply(question);
       }
@@ -144,6 +294,13 @@
         return reply(question, 'A party made just for your family comes later. For now, there’s a song, the characters and paper activities ready to enjoy.',
           [{ label: 'Meet the characters', primary: true, href: '#characters' }]);
       }
+      if (draft.entered && lastContext === 'pirate') {
+        return creationReply(question, 'I can’t change that part yet.', 'In this preview I can shape the story, the treasure hunt and the song with you.', [
+          { label: 'Who’s the captain?', prompt: 'Who should be the captain?' },
+          { label: 'How many clues?', prompt: 'How many clues should there be?' },
+          { label: 'What kind of song?', prompt: 'What kind of song should it be?' },
+        ]);
+      }
       return reply(question, 'I can’t help with that one yet. This preview only knows a few examples, so try one of these, or pick something that’s ready to play.',
         [{ label: 'Find something ready to play', primary: true, href: '#today' }], { fallback: true });
     }
@@ -155,7 +312,11 @@
         const result = run('play_existing', { experienceId: action.play });
         return result.ok ? { play: result.data.experienceId } : null;
       }
-      if (action.run) return { reply: action.run() };
+      if (action.run) {
+        const next = action.run();
+        lastContext = next?.context || null;
+        return { reply: next };
+      }
       return null;
     }
 
@@ -242,6 +403,11 @@
       interrupt() {
         pendingTurn++;
         assistant.interrupt();
+      },
+      // Ending a conversation forgets what was being made in it (Refinement 03.4).
+      forget() {
+        Object.assign(draft, { entered: false, title: 'Our little pirate adventure', captain: '', clues: '', song: '' });
+        lastContext = null;
       },
     });
   };

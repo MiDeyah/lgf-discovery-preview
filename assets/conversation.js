@@ -12,7 +12,15 @@
    shape without leaving it. The orb shrinks and rises with the reply, and the session's
    experience cards appear in the space it frees. data-layout on the dialog is "talk" or "result";
    follow-ups that share the session's context keep it on screen, anything else puts it away.
-   The cards reuse the #ready moment anatomy (doorway, title, line, one action footer) on paper. */
+   The cards reuse the #ready moment anatomy (doorway, title, line, one action footer) on paper.
+
+   Refinement 03.4: a session of kind "creation" opens the creation canvas. The same room makes
+   space: the conversation (orb, Faraway's line, replies, field) moves into the left third and a
+   paper canvas unfolds from it into the other two thirds (data-layout="create"). The canvas only
+   shows what the assistant's session describes: a working title the grown-up may rename, an
+   existing illustration labelled as a stand-in, the planned parts and one disclosure. Shaping a
+   part asks Faraway in this same conversation. "Back to ideas" returns to the Personal Session.
+   On narrow screens a two-way switch moves between the conversation and the canvas. */
 (() => {
   'use strict';
 
@@ -33,7 +41,7 @@
   let uid = 0;
 
   window.createFarawayConversation = ({
-    assistant,            // { respond(text), act(action), examples, interrupt() }
+    assistant,            // { respond(text), act(action), examples, interrupt(), forget()? }
     orb,                  // an <svg> to show as the orb (cloned), optional
     dockTarget = () => null, // the element a minimised conversation shrinks into
     onPlay = () => {},    // hand an experience id to the page's shared player
@@ -58,9 +66,14 @@
       <div class="wrap convo-bar">
         <p class="convo-flag ts-small"><span>Scripted preview<span class="convo-flag-more">, no live voice</span></span></p>
         <div class="convo-controls">
+          <button class="convo-control" data-convo="back" type="button" hidden>${icon('M19 12H5.5M11 6.5 5.5 12l5.5 5.5')}<span></span></button>
           <button class="convo-control" data-convo="minimise" type="button" aria-label="Minimise conversation">${icon('M6.5 9.5 12 15l5.5-5.5')}<span>Minimise</span></button>
           <button class="convo-control" data-convo="end" type="button" aria-label="End conversation">${icon('M6.5 6.5l11 11M17.5 6.5l-11 11')}<span>End</span></button>
         </div>
+      </div>
+      <div aria-label="Show" class="wrap convo-switch" role="group" hidden>
+        <button aria-pressed="true" class="convo-switch-option" data-view="talk" type="button">Conversation</button>
+        <button aria-pressed="false" class="convo-switch-option" data-view="canvas" type="button">Our adventure</button>
       </div>
       <div class="wrap convo-stage">
         <h2 class="convo-vh" id="${id}-title">Conversation with Faraway</h2>
@@ -92,6 +105,30 @@
         </form>
         <p class="convo-hint ts-small">Prepared examples only. Nothing you type leaves this page.</p>
       </div>
+      <section aria-labelledby="${id}-canvas-title" class="convo-canvas" hidden>
+        <div class="canvas-sheet">
+          <header class="canvas-head">
+            <div class="canvas-title-row">
+              <h3 class="canvas-title ts-h2" id="${id}-canvas-title" tabindex="-1"></h3>
+              <form class="canvas-rename-form" hidden>
+                <label class="convo-vh" for="${id}-canvas-name">Name of the adventure</label>
+                <input autocomplete="off" class="canvas-rename-input ts-h3" id="${id}-canvas-name" maxlength="60" type="text"/>
+                <button class="canvas-textbutton" type="submit">Done</button>
+              </form>
+              <button class="canvas-textbutton canvas-rename" type="button">${icon('M4.5 19.5h4l10-10a2.1 2.1 0 0 0-3-3l-10 10v3Zm9-11.5 3 3')}<span>Rename</span></button>
+            </div>
+            <p class="canvas-from"></p>
+          </header>
+          <div class="canvas-body">
+            <figure class="canvas-figure">
+              <img alt="" class="canvas-art" decoding="async"/>
+              <figcaption class="canvas-note ts-small"></figcaption>
+            </figure>
+            <ul class="canvas-parts"></ul>
+          </div>
+          <p class="canvas-disclosure ts-small"></p>
+        </div>
+      </section>
       <p aria-live="polite" class="convo-vh convo-status"></p>`;
     document.body.append(root);
 
@@ -109,6 +146,15 @@
     const sessionBox = $('.convo-session');
     const cards = $('.convo-cards');
     const before = $('.convo-before');
+    const stage = $('.convo-stage');
+    const canvas = $('.convo-canvas');
+    const canvasTitle = $('.canvas-title');
+    const renameForm = $('.canvas-rename-form');
+    const renameInput = $('.canvas-rename-input');
+    const renameButton = $('.canvas-rename');
+    const parts = $('.canvas-parts');
+    const switcher = $('.convo-switch');
+    const backButton = root.querySelector('[data-convo="back"]');
     let shown = null;     // the session on screen, kept across follow-ups in its context
     root.dataset.layout = 'talk';
     if (orb) orbBox.append(orb.cloneNode(true));
@@ -225,9 +271,18 @@
 
     // Put a session on screen (or take it away). Returns the new cards, for their entrance.
     function present(session) {
+      const creating = session?.kind === 'creation';
+      const patch = creating && shown?.kind === 'creation' && shown.context === session.context;
       shown = session;
-      sessionBox.hidden = !session;
-      before.hidden = !session?.before;
+      sessionBox.hidden = !session || creating;
+      before.hidden = !session?.before || creating;
+      canvas.hidden = !creating;
+      switcher.hidden = !creating;
+      backButton.hidden = !(creating && session.back);
+      if (creating) {
+        paintCanvas(session, patch);
+        return [];
+      }
       if (!session) {
         cards.replaceChildren();
         return [];
@@ -252,6 +307,157 @@
       }
       return [...cards.children];
     }
+
+    /* ---------- Refinement 03.4: the creation canvas ---------- */
+
+    const PART_ICONS = {
+      story: 'M12 6.5C10 5.1 7.4 4.7 4.5 5v12.5c2.9-.3 5.5.1 7.5 1.5 2-1.4 4.6-1.8 7.5-1.5V5c-2.9-.3-5.5.1-7.5 1.5Zm0 0V19',
+      hunt: 'M4.5 6.5 9.5 4.5l5 2 5-2v13l-5 2-5-2-5 2v-13Zm5-2v13m5-11v13',
+      song: 'M9.5 17.5a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0Zm0 0V6l10-2.5v11.5m0 0a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0Z',
+    };
+
+    function canvasPart(part) {
+      const element = document.createElement('li');
+      element.className = 'canvas-part';
+      element.dataset.kind = part.kind;
+      element.dataset.state = part.state;
+      element.innerHTML = `
+        <span aria-hidden="true" class="canvas-part-mark">${icon(PART_ICONS[part.kind] || PART_ICONS.story)}</span>
+        <div class="canvas-part-text">
+          <h4 class="canvas-part-title ts-h4"></h4>
+          <p class="canvas-part-copy"></p>
+          <p class="canvas-part-status ts-small"><span></span></p>
+        </div>`;
+      element.querySelector('.canvas-part-title').textContent = part.title;
+      element.querySelector('.canvas-part-copy').textContent = part.purpose;
+      element.querySelector('.canvas-part-status span').textContent = part.status;
+      const text = element.querySelector('.canvas-part-text');
+      if (part.link) {
+        const link = document.createElement('a');
+        link.className = 'canvas-part-link';
+        link.href = part.link.href;
+        Object.assign(link, { target: '_blank', rel: 'noopener' });
+        link.textContent = `${part.link.label} ↗`;
+        link.setAttribute('aria-label', `${part.link.label}, opens in a new tab`);
+        element.querySelector('.canvas-part-status').append(' ', link);
+      }
+      if (part.shape) {
+        const shape = document.createElement('button');
+        shape.className = 'canvas-textbutton canvas-shape';
+        shape.type = 'button';
+        shape.textContent = part.shape.label;
+        shape.addEventListener('click', () => {
+          setView('talk');
+          ask(part.shape.prompt, true);
+        });
+        text.append(shape);
+      }
+      return element;
+    }
+
+    // Paint the canvas from the session. A follow-up in the same context patches it in place and
+    // marks the parts whose words changed, so the grown-up can see what the conversation did.
+    function paintCanvas(session, patch) {
+      closeRename(false);
+      canvasTitle.textContent = session.label;
+      $('.canvas-from').textContent = session.from || '';
+      const art = $('.canvas-art');
+      if (art.getAttribute('src') !== session.art.src) art.src = session.art.src;
+      $('.canvas-note').textContent = session.art.note;
+      $('.canvas-disclosure').textContent = session.disclosure || '';
+      const was = patch ? new Map([...parts.children].map(item => [item.dataset.kind, item.querySelector('.canvas-part-copy').textContent])) : null;
+      parts.replaceChildren(...session.parts.map(canvasPart));
+      if (was) {
+        for (const item of parts.children) {
+          if (was.has(item.dataset.kind) && was.get(item.dataset.kind) !== item.querySelector('.canvas-part-copy').textContent) item.classList.add('is-fresh');
+        }
+        glow();
+      }
+      const back = session.back;
+      if (back) {
+        backButton.querySelector('span').textContent = back.label;
+        backButton.setAttribute('aria-label', back.label);
+      }
+    }
+
+    // A changed part warms for a moment, once it can be seen.
+    function glow() {
+      if (!canvas.getClientRects().length) return;
+      for (const item of parts.querySelectorAll('.is-fresh')) {
+        item.classList.remove('is-fresh');
+        if (reducedMotion() || root.hidden) continue;
+        item.animate([{ backgroundColor: 'rgba(247, 196, 59, .42)' }, { backgroundColor: 'rgba(247, 196, 59, 0)' }],
+          { duration: 1800, delay: 200, easing: 'cubic-bezier(.33, 1, .68, 1)', fill: 'backwards' });
+      }
+    }
+
+    // The canvas unfolds out of the conversation, like a sheet of paper opened beside it.
+    function unfold() {
+      if (reducedMotion() || root.hidden || !canvas.getClientRects().length) return;
+      const radius = getComputedStyle($('.canvas-sheet')).borderTopLeftRadius;
+      $('.canvas-sheet').animate([
+        { clipPath: `inset(0 100% 0 0 round ${radius})`, opacity: .7 },
+        { clipPath: `inset(0 0 0 0 round ${radius})`, opacity: 1 },
+      ], { duration: 820, delay: 140, easing: EASE_OUT, fill: 'backwards' });
+      canvas.querySelectorAll('.canvas-head, .canvas-figure, .canvas-part, .canvas-disclosure').forEach((element, index) => element.animate(
+        [{ opacity: 0, transform: 'translateY(12px)' }, { opacity: 1, transform: 'none' }],
+        { duration: 520, delay: 440 + index * 80, easing: EASE_OUT, fill: 'backwards' }));
+    }
+
+    // Narrow screens show one side at a time; the switch moves between them. Wide screens show both.
+    function setView(view) {
+      root.dataset.view = view;
+      for (const option of switcher.querySelectorAll('[data-view]')) option.setAttribute('aria-pressed', String(option.dataset.view === view));
+      if (view === 'canvas') glow();
+    }
+    setView('talk');
+    switcher.addEventListener('click', event => {
+      const option = event.target.closest('[data-view]');
+      if (!option || option.dataset.view === root.dataset.view) return;
+      setView(option.dataset.view);
+      if (option.dataset.view === 'canvas' && !reducedMotion()) {
+        $('.canvas-sheet').animate([{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none' }], { duration: 360, easing: EASE_OUT });
+      }
+    });
+
+    // Renaming is the one direct edit: it changes the working title here and nowhere else.
+    function openRename() {
+      renameInput.value = canvasTitle.textContent;
+      canvasTitle.hidden = true;
+      renameButton.hidden = true;
+      renameForm.hidden = false;
+      renameInput.focus();
+      renameInput.select();
+    }
+    function closeRename(keep, refocus = false) {
+      if (renameForm.hidden) return;
+      const title = renameInput.value.replace(/\s+/g, ' ').trim();
+      if (keep && title && title !== canvasTitle.textContent) {
+        canvasTitle.textContent = title;
+        shown?.rename?.(title);
+        if (shown) shown.label = title;
+        status.textContent = '';
+        requestAnimationFrame(() => { status.textContent = `Renamed to ${title}.`; });
+      }
+      renameForm.hidden = true;
+      canvasTitle.hidden = false;
+      renameButton.hidden = false;
+      if (refocus) renameButton.focus();
+    }
+    renameButton.addEventListener('click', openRename);
+    renameForm.addEventListener('submit', event => {
+      event.preventDefault();
+      closeRename(true, true);
+    });
+    renameInput.addEventListener('keydown', event => {
+      if (event.key !== 'Escape') return;
+      event.preventDefault();
+      event.stopPropagation();
+      closeRename(false, true);
+    });
+    renameInput.addEventListener('blur', () => setTimeout(() => {
+      if (!renameForm.contains(document.activeElement)) closeRename(true);
+    }));
 
     // The room changes shape: the orb and the reply glide from where they were (FLIP).
     function relayout(layout, from) {
@@ -281,17 +487,33 @@
       if (current) earlier.push(current);
       current = reply;
       const next = reply.session || (shown && reply.context && reply.context === shown.context ? shown : null);
+      const layout = next ? (next.kind === 'creation' ? 'create' : 'result') : 'talk';
+      const entering = layout === 'create' && root.dataset.layout !== 'create';
       root.scrollTop = 0;
+      stage.scrollTop = 0;
       const from = [orbBox.getBoundingClientRect(), now.getBoundingClientRect()];
       paint();
       const fresh = next !== shown ? present(next) : [];
-      relayout(next ? 'result' : 'talk', from);
+      // Entering, the canvas is what changed, so a narrow screen shows it first; every later
+      // reply is read in the conversation.
+      setView(entering ? 'canvas' : 'talk');
+      relayout(layout, from);
       reveal(fresh);
+      if (entering) {
+        canvas.scrollTop = 0;
+        unfold();
+      }
+      const opened = entering ? ` ${canvasTitle.textContent} is open ${matchMedia('(min-width: 900px)').matches ? 'beside the conversation' : 'on the canvas'}.` : '';
       if (viaOption) {
         // The choice just pressed is gone; the reply is where focus belongs, and focus reads it.
-        line.focus({ preventScroll: true });
+        // On a narrow screen showing the canvas, focus starts at its title instead.
+        (line.getClientRects().length ? line : canvasTitle).focus({ preventScroll: true });
+        if (opened) {
+          status.textContent = '';
+          requestAnimationFrame(() => { status.textContent = opened.trim(); });
+        }
       } else {
-        const said = [reply.answer, reply.sub, fresh.length ? `${fresh.length} ideas below.` : ''].filter(Boolean).join(' ');
+        const said = [reply.answer, reply.sub, fresh.length ? `${fresh.length} ideas below.` : '', opened].filter(Boolean).join(' ');
         status.textContent = '';
         requestAnimationFrame(() => { status.textContent = `Faraway: ${said}`; });
       }
@@ -316,6 +538,9 @@
     });
     root.querySelector('[data-convo="minimise"]').addEventListener('click', () => minimise());
     root.querySelector('[data-convo="end"]').addEventListener('click', () => end());
+    backButton.addEventListener('click', () => {
+      if (shown?.back) perform(shown.back);
+    });
 
     /* ---------- Modal behaviour ---------- */
 
@@ -363,7 +588,7 @@
 
     const centre = rect => ({ x: rect.left + rect.width / 2, y: rect.top + rect.height / 2, r: Math.max(rect.width, rect.height) / 2 });
     const visible = rect => rect && rect.width > 0 && rect.bottom > 0 && rect.top < innerHeight && rect.right > 0 && rect.left < innerWidth;
-    const content = () => root.querySelectorAll('.convo-bar, .convo-now, .convo-options, .convo-session, .convo-before, .convo-history, .convo-foot');
+    const content = () => root.querySelectorAll('.convo-bar, .convo-switch, .convo-now, .convo-options, .convo-session, .convo-before, .convo-history, .convo-foot, .convo-canvas');
 
     function stopMotion() {
       for (const animation of root.getAnimations({ subtree: true })) animation.cancel();
@@ -396,6 +621,8 @@
       stopMotion();
       root.style.pointerEvents = 'none';
       const done = () => {
+        // Resumed before the fold finished: the cancelled fold must not hide the open room.
+        if (state === 'open') return;
         root.hidden = true;
         root.style.pointerEvents = '';
         stopMotion();
@@ -432,6 +659,7 @@
         input.value = '';
         present(null);
         root.dataset.layout = 'talk';
+        setView('talk');
         paint();
       }
       if (!resuming || !opener?.isConnected) opener = from;
@@ -460,6 +688,7 @@
       const wasOpen = state === 'open';
       state = 'closed';
       assistant.interrupt();
+      assistant.forget?.();
       current = null;
       earlier = [];
       shown = null;

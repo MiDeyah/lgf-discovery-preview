@@ -489,3 +489,222 @@ html.convo-locked { overflow: hidden; }
 @media (max-width: 359px) {
   .layer-convo-resume .layer-convo-more { display: none; }
 }
+
+/* ================= Refinement 03.4: making something together =================
+   data-layout="create": the same cobalt room makes space for a creation canvas. The conversation
+   (orb, Faraway's line, replies, the field) keeps the left third; a sheet of paper holds the
+   adventure taking shape in the other two. No toolbar, inspector or panel: a title the grown-up
+   can rename, a picture marked as a stand-in, the planned parts, and one honest line.
+   Below 900px one side shows at a time, chosen with a two-way switch under the bar. */
+
+.convo-switch { display: none; }
+
+/* The conversation side reads from the left while there is a canvas beside it. */
+.convo[data-layout=create] .convo-stage { align-items: flex-start; justify-content: flex-start; text-align: left; padding-top: clamp(4px, 1.4vh, 16px); }
+.convo[data-layout=create] .convo-orb { width: clamp(64px, 8.4vh, 80px); margin-bottom: clamp(12px, 2vh, 18px); }
+.convo[data-layout=create] .convo-now { justify-items: start; gap: 8px; }
+.convo[data-layout=create] .convo-line,
+.convo[data-layout=create] .convo-line.ts-h2,
+.convo[data-layout=create] .convo-line.ts-h4,
+.convo[data-layout=create] .convo-sub { max-width: 30ch; }
+.convo[data-layout=create] .convo-options { justify-content: flex-start; margin-top: clamp(18px, 2.8vh, 26px); }
+.convo[data-layout=create] .convo-history { width: 100%; }
+.convo[data-layout=create] .convo-history summary { padding-left: 0; }
+.convo[data-layout=create] .convo-foot { justify-items: start; }
+.convo[data-layout=create] .convo-hint { text-align: left; }
+
+/* ---------- The canvas: a sheet of paper on the cobalt ---------- */
+
+.convo-canvas { color: var(--ink); }
+.convo .convo-canvas :focus-visible { outline-color: var(--blue); }
+.convo-canvas ::selection { background: var(--sun); color: var(--ink); }
+
+.canvas-sheet {
+  display: grid;
+  align-content: start;
+  gap: clamp(18px, 2.6vh, 30px);
+  min-height: 100%;
+  padding: clamp(24px, 2.6vw, 40px);
+  border-radius: 28px;
+  background: var(--paper);
+  box-shadow: 0 34px 60px -36px rgba(6, 22, 80, .9);
+}
+
+.canvas-title-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 18px; }
+.canvas-title { color: var(--ink); max-width: 20ch; }
+.canvas-title:focus { outline: none; }
+.canvas-from { margin-top: 10px; color: var(--muted); }
+
+/* Quiet actions on paper: blue words with the sun underline the conversation's links use. */
+.canvas-textbutton {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--blue);
+  font-weight: var(--wght-ui);
+  text-decoration: underline;
+  text-decoration-color: var(--sun);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 5px;
+  cursor: pointer;
+  transition: text-decoration-color .2s ease;
+}
+.canvas-textbutton:hover { text-decoration-color: currentColor; }
+.canvas-textbutton svg { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.canvas-rename span { text-decoration: inherit; }
+
+.canvas-rename-form { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; width: 100%; }
+.canvas-rename-form[hidden] { display: none; }
+.canvas-rename-input {
+  flex: 1 1 18rem;
+  min-width: 0;
+  min-height: 56px;
+  padding: 4px 16px;
+  border: 1.5px solid var(--line);
+  border-radius: 14px;
+  background: var(--white);
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-weight: var(--wght-display);
+  caret-color: var(--blue);
+}
+.convo .canvas-rename-input:focus-visible { border-color: var(--blue); outline: 3px solid var(--sun); outline-offset: 2px; }
+
+.canvas-body { display: grid; gap: clamp(22px, 2.6vw, 40px); align-items: start; }
+
+/* The picture: an existing woodland illustration, named as the stand-in it is. */
+.canvas-figure { position: relative; margin: 0; border-radius: 20px; overflow: hidden; background: var(--sand); aspect-ratio: 16 / 10; }
+.canvas-art { width: 100%; height: 100%; object-fit: cover; object-position: 40% 80%; }
+.canvas-note {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 12px;
+  width: fit-content;
+  max-width: calc(100% - 24px);
+  padding: 8px 14px;
+  border-radius: 12px;
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: 0 8px 18px -12px rgba(16, 40, 61, .6);
+}
+
+/* The planned parts: a short list, one line of purpose each, said plainly as not made yet. */
+.canvas-parts { list-style: none; margin: 0; padding: 0; display: grid; }
+.canvas-part {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr);
+  gap: 16px;
+  margin: 0 -14px;
+  padding: 14px;
+  border-radius: 18px;
+}
+.canvas-part + .canvas-part { border-top: 1px solid var(--line); border-top-left-radius: 0; border-top-right-radius: 0; }
+.canvas-part-mark {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border: 1.5px dashed var(--blue);
+  border-radius: 50%;
+  color: var(--blue);
+}
+.canvas-part[data-state=based] .canvas-part-mark { border-style: solid; background: var(--blue); color: #fff; }
+.canvas-part-mark svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.canvas-part-text { display: grid; justify-items: start; gap: 2px; min-width: 0; }
+.canvas-part-title { color: var(--ink); }
+.canvas-part-copy { font-size: var(--step-body); line-height: var(--lh-body); text-wrap: pretty; }
+.canvas-part-status { color: var(--muted); }
+.canvas-part-link { color: var(--blue); font-weight: var(--wght-ui); text-underline-offset: 4px; }
+.canvas-part-link:hover { text-decoration-thickness: 2px; }
+.canvas-shape { margin-top: -4px; margin-bottom: -8px; }
+
+.canvas-disclosure { display: flex; gap: 10px; max-width: none; padding-top: 16px; border-top: 1px solid var(--line); color: var(--muted); }
+.canvas-disclosure::before { content: ""; width: 8px; height: 8px; flex: none; margin-top: .45em; border-radius: 50%; background: var(--sun); }
+
+/* ---------- Wide screens: one third conversation, two thirds canvas ---------- */
+
+@media (min-width: 900px) {
+  .convo[data-layout=create] {
+    --edge: 48px;
+    --gap: clamp(28px, 3.2vw, 56px);
+    --content: min(100vw - 2 * var(--edge), 1376px);
+    grid-template-columns: 1fr calc((var(--content) - var(--gap)) / 3) var(--gap) calc((var(--content) - var(--gap)) * 2 / 3) 1fr;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    overflow: hidden;
+  }
+  .convo[data-layout=create] > .wrap { width: auto; margin: 0; }
+  .convo[data-layout=create] .convo-bar { grid-column: 2 / 5; grid-row: 1; }
+  .convo[data-layout=create] .convo-stage { grid-column: 2; grid-row: 2; min-height: 0; overflow-y: auto; overscroll-behavior: contain; margin-inline: -6px; padding-inline: 6px; padding-bottom: 28px; }
+  /* The field sits under the conversation it belongs to; the canvas keeps its own column. */
+  .convo[data-layout=create] .convo-foot { grid-column: 2; grid-row: 3; position: relative; box-shadow: none; clip-path: none; }
+  .convo[data-layout=create] .convo-foot::before { left: 0; width: 100%; }
+  .convo[data-layout=create] .convo-canvas { grid-column: 4; grid-row: 2 / 4; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding-bottom: clamp(18px, 3.4vh, 32px); }
+  .convo[data-layout=create] .convo-canvas[hidden] { display: none; }
+}
+@media (min-width: 900px) and (max-width: 1200px) {
+  .convo[data-layout=create] { --edge: 32px; }
+}
+/* Room for the picture beside the parts. */
+@media (min-width: 1180px) {
+  .convo[data-layout=create] .canvas-body { grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); }
+  .convo[data-layout=create] .canvas-figure { aspect-ratio: 1 / 1.08; }
+}
+
+/* ---------- Narrow screens: the conversation or the canvas, never lost ---------- */
+
+@media (max-width: 899px) {
+  .convo[data-layout=create] { grid-template-rows: auto auto 1fr auto; }
+  .convo[data-layout=create] .convo-bar { grid-row: 1; }
+  .convo[data-layout=create] .convo-switch:not([hidden]) {
+    grid-row: 2;
+    position: sticky;
+    top: var(--header-h);
+    z-index: 2;
+    display: flex;
+    padding: 2px 0 14px;
+    background: var(--blue);
+    box-shadow: 0 0 0 100vmax var(--blue);
+    clip-path: inset(0 -100vmax);
+  }
+  .convo[data-layout=create] .convo-stage { grid-row: 3; }
+  .convo[data-layout=create] .convo-foot { grid-row: 4; }
+  .convo[data-layout=create] .convo-canvas { grid-row: 3 / 5; width: calc(100% - 64px); margin-inline: auto; padding-bottom: 18px; }
+  .convo[data-layout=create][data-view=canvas] .convo-stage,
+  .convo[data-layout=create][data-view=canvas] .convo-foot,
+  .convo[data-layout=create][data-view=talk] .convo-canvas { display: none; }
+  .canvas-sheet { min-height: 0; padding: 22px 18px 20px; border-radius: 22px; }
+  .canvas-title { max-width: none; }
+  .canvas-title.ts-h2 { font-size: var(--step-h3); line-height: var(--lh-h3); letter-spacing: var(--track-h3); }
+}
+@media (max-width: 720px) {
+  .convo[data-layout=create] .convo-canvas { width: calc(100% - 36px); }
+}
+.convo-switch-option {
+  flex: 1 1 0;
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 1.5px solid rgba(255, 255, 255, .45);
+  background: transparent;
+  color: #fff;
+  font-weight: var(--wght-ui);
+  transition: background-color .2s ease, border-color .2s ease;
+}
+.convo-switch-option:first-child { border-radius: 999px 0 0 999px; border-right-width: 0; }
+.convo-switch-option:last-child { border-radius: 0 999px 999px 0; }
+.convo-switch-option:hover { background: rgba(255, 255, 255, .1); }
+.convo-switch-option[aria-pressed=true] { background: var(--sun); border-color: var(--sun); color: var(--ink); }
+
+/* Three controls in the bar on a phone: each shows its icon and keeps its name for assistive tech. */
+@media (max-width: 599px) {
+  .convo[data-layout=create] .convo-control { width: 44px; padding: 0; justify-content: center; }
+  .convo[data-layout=create] .convo-control span { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .canvas-textbutton, .convo-switch-option { transition: none; }
+}
+.convo-control[hidden], .canvas-textbutton[hidden] { display: none; }
