@@ -1,13 +1,12 @@
 /* Refinement 04.1 — global navigation and the illustrated fullscreen menu.
    Loaded last. The bar keeps the logo, the paper header and the reduced links, and restores
    Ask Faraway as the permanent way into the one conversation (assets/conversation.js).
-   The menu is a contents page in the warm Paper World: "Make yourself at home." and four equal
-   ways in (Today, Explore, Create, My Faraway, Founder Pack V2.0), built from the #ready moment
-   anatomy: a paper-cut doorway, a Fraunces title with a small arrow, and one short line.
-   Refinement 04.2: each way is one entry, no separate action footer. Its title carries the link
-   (Create: the conversation's button), stretched over the whole entry; Explore's title stays plain
-   and its two places are the links. Hover and current states share one mark everywhere: a
-   sun-yellow crayon stroke under the words. */
+   The menu is a contents page in the warm Paper World: "What would you like to do?" and five equal
+   answers (04.3: Enjoy something now, Explore our world, Discover the Atlas of Play, Create
+   something, Visit My Faraway), built from the #ready moment anatomy: a paper-cut doorway, a
+   Fraunces title with a small arrow, and one short line. Each answer is one entry: its title
+   carries the link (Create: the conversation's button), stretched over the whole entry.
+   Hover and current states share one mark everywhere: a sun-yellow crayon stroke under the words. */
 
 :root {
   --organic-line: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 10' preserveAspectRatio='none'%3E%3Cpath d='M2.5 6.4c14-2.6 30-3.6 47-2.9 16 .7 27 2.6 42 2.2 9-.3 16-1.4 26-3' fill='none' stroke='%23f7c43b' stroke-width='4.2' stroke-linecap='round'/%3E%3C/svg%3E");
@@ -16,10 +15,8 @@
 /* ---------- The crayon stroke (hover and current) ---------- */
 
 .nav-primary a,
-.menu-more a,
 .way-name { position: relative; }
 .nav-primary a::after,
-.menu-more a::after,
 .way-name::after {
   content: '';
   position: absolute;
@@ -34,15 +31,10 @@
 }
 .nav-primary a:hover::after,
 .nav-primary a[aria-current=page]::after,
-.menu-more a:hover::after,
-.menu-more a[aria-current=page]::after,
 .way-go[aria-current=page] .way-name::after,
-.way-sub[aria-current=page] .way-name::after,
-.way-go:focus-visible .way-name::after,
-.way-sub:focus-visible .way-name::after { clip-path: inset(0 0 0 0); }
+.way-go:focus-visible .way-name::after { clip-path: inset(0 0 0 0); }
 @media (hover: hover) {
-  .way-go:hover .way-name::after,
-  .way-sub:hover .way-name::after { clip-path: inset(0 0 0 0); }
+  .way-go:hover .way-name::after { clip-path: inset(0 0 0 0); }
 }
 
 /* ---------- Bar ---------- */
@@ -118,11 +110,15 @@ html.menu-locked { overflow: hidden; }
 /* Handing over to the conversation: the page stays put under the growing room, then goes. */
 .menu-panel.leaving { pointer-events: none; }
 
+/* 04.3: headline and entries are one group, centred in the space under the bar with the free
+   space shared evenly above and below. When the group is taller than the screen, min-height lets
+   it grow and the panel scrolls; nothing is clipped. */
 .menu-inner {
   display: flex;
   flex-direction: column;
+  justify-content: center;
   min-height: 100%;
-  padding: clamp(28px, 5.2vh, 56px) 0 calc(clamp(16px, 3vh, 36px) + env(safe-area-inset-bottom, 0px));
+  padding: clamp(28px, 5vh, 56px) 0 calc(clamp(28px, 5vh, 56px) + env(safe-area-inset-bottom, 0px));
 }
 
 .menu-title {
@@ -134,32 +130,32 @@ html.menu-locked { overflow: hidden; }
 }
 .menu-title:focus { outline: none; }
 
-/* Four equal ways in. Subgrid rows keep doorways, titles, lines and footers on shared lines. */
+/* Five equal ways in. Subgrid rows keep doorways, titles and lines on shared lines. */
 .ways {
   list-style: none;
   margin: 0;
   padding: 0;
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  grid-template-rows: repeat(4, auto);
-  column-gap: clamp(20px, 2.6vw, 40px);
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-rows: repeat(3, auto);
+  column-gap: clamp(20px, 2.4vw, 40px);
   row-gap: 0;
 }
 .way {
   position: relative;
   display: grid;
-  grid-row: span 4;
+  grid-row: span 3;
   grid-template-rows: subgrid;
   align-content: start;
   min-width: 0;
 }
 
-/* The doorway: the same arch as the moments, a little shorter so all four fit one screen. */
+/* The doorway: the same arch as the moments, a little shorter on low screens so the group fits. */
 .way-window {
   position: relative;
   width: 100%;
   aspect-ratio: 1 / 1.02;
-  max-height: max(220px, calc(100svh - var(--header-h) - 470px));
+  max-height: max(200px, calc(100svh - var(--header-h) - 420px));
   overflow: hidden;
   border-radius: 999px 999px 0 0;
   background: var(--sand);
@@ -178,19 +174,28 @@ html.menu-locked { overflow: hidden; }
   transition: transform .6s var(--ease-out);
   user-select: none;
 }
-/* Refinement 04.2: four chapters of one book, each carrying the hero's own grain (no overlay). */
+/* Refinement 04.2/04.3: five chapters of one book, each carrying the hero's own grain (no overlay). */
 .way[data-way=today] .way-art { --focus: 50% 40%; }
-.way[data-way=explore] .way-window { background: var(--mint); }
-.way[data-way=explore] .way-art { --focus: 50% 35%; }
+.way[data-way=world] .way-window { background: var(--mint); }
+.way[data-way=world] .way-art { --focus: 50% 45%; }
+.way[data-way=atlas] .way-window { background: var(--lilac); }
+.way[data-way=atlas] .way-art { --focus: 50% 35%; }
 .way[data-way=create] .way-window { background: var(--blue); }
 .way[data-way=create] .way-art { --focus: 50% 50%; }
 .way[data-way=my] .way-window { background: var(--peach); }
 .way[data-way=my] .way-art { --focus: 50% 50%; }
 
-.way-title { margin-top: clamp(14px, 1.6vw, 22px); }
+.way-title {
+  margin-top: clamp(14px, 1.4vw, 20px);
+  /* Five columns: the h4 step keeps the longest answer ("Discover the Atlas of Play") to two lines. */
+  font-size: var(--step-h4);
+  line-height: var(--lh-h4);
+}
 .way-copy { margin-top: 6px; max-width: 30ch; color: var(--ink); }
 .way-title,
 .way-copy { text-wrap: balance; }
+/* No orphaned last word in the five columns ("Enjoy / something now", not "Enjoy something / now"). */
+@media (min-width: 1101px) { .way-keep { white-space: nowrap; } }
 
 /* One entry per way. The title's link (or Create's button) is stretched over picture, title and
    line, so the whole way answers the pointer without nesting anything interactive. */
@@ -230,14 +235,12 @@ html.menu-locked { overflow: hidden; }
   transition: transform .35s var(--ease-out);
 }
 
-/* Keyboard focus rings the whole entry, in the doorway's own arch. The ring is drawn by a grid
-   item over picture, title and line only (not the row Explore's two links add to every column). */
+/* Keyboard focus rings the whole entry, in the doorway's own arch, drawn by a grid item. */
 .way-go:focus-visible { outline: none; }
 /* Explicit cells, so the ring's grid item never pushes the entry's own parts aside. */
 .way-window { grid-area: 1 / 1; }
 .way-title { grid-area: 2 / 1; }
 .way-copy { grid-area: 3 / 1; }
-.way-links { grid-area: 4 / 1; }
 .way::before {
   content: '';
   grid-column: 1 / -1;
@@ -251,98 +254,50 @@ html.menu-locked { overflow: hidden; }
   .way-go:focus-visible { outline: 3px solid var(--blue); outline-offset: 4px; border-radius: 6px; }
 }
 
-/* Explore: two places, each its own link with the same arrow and stroke, quieter than a title. */
-.way-links {
-  list-style: none;
-  display: grid;
-  align-content: start;
-  margin: 0;
-  padding: 10px 0 0;
-}
-.way-sub {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  color: var(--ink);
-  font-weight: var(--wght-ui);
-  text-decoration: none;
-}
-.way-sub .way-arrow { width: 15px; height: 15px; margin-left: 7px; vertical-align: 0; stroke-width: 2.2; }
-.way-sub .way-name { --line-drop: -4px; }
-.way-sub:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; border-radius: 8px; }
-
 @media (hover: hover) {
-  .way-go:hover .way-arrow,
-  .way-sub:hover .way-arrow { transform: translateX(3px); }
-  .way:has(.way-go:hover) .way-art,
-  .way:has(.way-sub:hover) .way-art { transform: scale(1.03); }
+  .way-go:hover .way-arrow { transform: translateX(3px); }
+  .way:has(.way-go:hover) .way-art { transform: scale(1.03); }
 }
-.way-go:focus-visible .way-arrow,
-.way-sub:focus-visible .way-arrow { transform: translateX(3px); }
-
-/* Secondary: the page's own places, small and quiet. */
-.menu-more {
-  list-style: none;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px clamp(20px, 2.4vw, 36px);
-  margin: 0;
-  /* 04.2: three-line descriptions; this gap gives back the line so the page still fits 1440x900. */
-  padding: clamp(28px, 4vh, 64px) 0 0;
-}
-.menu-more a {
-  --line-drop: 5px;
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  color: var(--ink);
-  font-weight: var(--wght-ui);
-  text-decoration: none;
-}
+.way-go:focus-visible .way-arrow { transform: translateX(3px); }
 
 /* ---------- Opening: one calm settle, never on the way out ---------- */
 
 @media (prefers-reduced-motion: no-preference) {
   .menu-title,
-  .way,
-  .menu-more {
+  .way {
     transform: translateY(12px);
     transition: transform 0s linear .2s;
   }
   .menu-panel.open .menu-title,
   .menu-panel.open .way,
-  .menu-panel.open .menu-more,
   .menu-panel.leaving .menu-title,
-  .menu-panel.leaving .way,
-  .menu-panel.leaving .menu-more {
+  .menu-panel.leaving .way {
     transform: none;
     transition: transform .6s var(--ease-out) var(--settle, 0ms);
   }
   .way:nth-child(2) { --settle: 40ms; }
   .way:nth-child(3) { --settle: 80ms; }
   .way:nth-child(4) { --settle: 120ms; }
-  .menu-more { --settle: 160ms; }
+  .way:nth-child(5) { --settle: 160ms; }
 }
 
-/* ---------- Tablet: two by two, each doorway beside its words ---------- */
+/* ---------- Tablet: one column of rows, each doorway beside its words ---------- */
 
 @media (max-width: 900px) {
-  .ways { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: none; align-items: start; gap: 32px; }
+  .ways { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; gap: 28px; }
   .way {
     grid-row: auto;
     grid-template-columns: clamp(112px, 17vw, 168px) minmax(0, 1fr);
-    grid-template-rows: auto auto 1fr;
+    grid-template-rows: auto 1fr;
     grid-template-areas:
       "win title"
-      "win copy"
-      "win links";
-    column-gap: 20px;
+      "win copy";
+    column-gap: 24px;
     align-items: start;
   }
   .way-window { grid-area: win; aspect-ratio: 1 / 1.12; max-height: none; }
-  .way-title { grid-area: title; margin-top: 6px; }
-  .way-copy { grid-area: copy; }
-  .way-links { grid-area: links; padding-top: 6px; }
+  .way-title { grid-area: title; margin-top: 6px; font-size: var(--step-h3); line-height: var(--lh-h3); }
+  .way-copy { grid-area: copy; max-width: 46ch; }
   .way::before { grid-row: 1 / -1; border-radius: 18px; }
 }
 
@@ -354,7 +309,7 @@ html.menu-locked { overflow: hidden; }
   .nav-ask { gap: 6px; margin-left: 0; padding: 0 13px 0 10px; font-size: 14px; }
   .nav-ask-icon svg { width: 16px; height: 16px; }
   .menu-toggle { margin-left: 0; }
-  .ways { grid-template-columns: 1fr; gap: 26px; }
+  .ways { gap: 26px; }
   .way { grid-template-columns: clamp(96px, 29vw, 124px) minmax(0, 1fr); column-gap: 16px; }
   .way-title { margin-top: 4px; }
   .way-copy { margin-top: 4px; }
@@ -378,5 +333,5 @@ html.menu-locked { overflow: hidden; }
   .menu-panel,
   .menu-panel.open { transition-duration: .12s; }
   .nav-ask, .nav-ask-icon svg, .way-art, .way-arrow,
-  .nav-primary a::after, .menu-more a::after, .way-name::after { transition: none; }
+  .nav-primary a::after, .way-name::after { transition: none; }
 }
