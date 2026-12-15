@@ -394,22 +394,10 @@ body.has-player { padding-bottom: var(--player-h); }
 .layer-close:hover { background: rgba(16, 40, 61, .07); }
 .layer-close svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
 
-.layer-transcript { border-bottom: 1px solid var(--hairline); }
-.layer-transcript-body {
-  max-height: min(40vh, 320px);
-  overflow: auto;
-  padding: 20px 0;
-  max-width: 68ch;
-  overscroll-behavior: contain;
-}
-.layer-transcript-body p + p { margin-top: .8em; }
-.layer-transcript-body:focus-visible { outline: 3px solid var(--blue); outline-offset: 4px; }
-
 /* ---------- Breakpoints ---------- */
 
 @media (max-width: 1100px) {
   .layer-inner { grid-template-columns: auto minmax(8rem, 11rem) minmax(0, 1fr) auto auto; gap: 14px; }
-  .layer-actions #bar-transcript-toggle { padding: 0 10px; }
 }
 
 /* Header, menu and audio layer share the content edges of .wrap (see the G grid):
@@ -467,7 +455,6 @@ body.has-player { padding-bottom: var(--player-h); }
   .layer-play { width: 46px; height: 46px; }
   .layer-actions { gap: 8px; }
   .layer-ask { flex: 1; }
-  .layer-transcript .wrap { width: calc(100% - 36px); }
 }
 
 @media (max-width: 360px) {

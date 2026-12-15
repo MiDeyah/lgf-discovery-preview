@@ -267,7 +267,7 @@
 /* ---------- Audio layer on narrow phones ----------
    A story started from #ready adds "Open adventure" to the layer. Up to 420px that third action
    crowded the row and wrapped, so there the track title itself becomes the link to the
-   adventure and the row keeps only Transcript and Ask Faraway, each on one line.
+   adventure and the row keeps Ask Faraway on one line.
    Wider layouts keep the "Open adventure" text button unchanged. */
 .layer-title-link { display: none; }
 @media (max-width: 420px) {

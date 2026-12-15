@@ -148,14 +148,14 @@ h1, .closing h2 { font-size: var(--step-h1); line-height: var(--lh-h1); letter-s
 
 /* Reading copy: one size, one leading. */
 .feature-copy p, .card .body p, .situation p, .ribbon p, .cast-item p, .detail p, .faq p,
-.moment-copy, .ready-ask, .layer-transcript-body {
+.moment-copy, .ready-ask {
   font-size: var(--step-body);
   line-height: var(--lh-body);
   text-wrap: pretty;
 }
 
 /* Small: meta, notes, durations, footer. Nothing on the page goes below 14px. */
-.small, .note, .notice, .statusline, .introdetails, .review, .footer,
+.small, .note, .notice, .statusline, .review, .footer,
 .moment-ready, .moment-time, .ready-ask-note, .layer-time,
 .filterbar .pill, .session-item .btn {
   font-size: var(--step-small);

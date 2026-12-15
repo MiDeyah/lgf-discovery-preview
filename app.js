@@ -8,10 +8,8 @@ const samples=[{id:'colours',name:'Colour explorers',category:'Discovery',age:'3
    narration, not new recordings. A clip plays [from, to] seconds of its source file through the
    shared player; both ends sit inside the pause after a sentence (ffmpeg silencedetect, -35 dB). */
 const greetings = {
-  'hello-finch': {source: 'colours', clip: [2, 15.2], title: 'A hello from Finch',
-    transcript: ["Hello, little explorer! I'm Finch. In our make-believe forest, the colours have gone on holiday. Could you help me invite them back?"]},
-  'hello-mallow': {source: 'moon', clip: [2, 18.5], title: 'A hello from Mallow',
-    transcript: ["Hello, little explorer. I'm Mallow. Before we begin, find a comfortable place near your grown-up. You can listen with your eyes open or closed. You don't need to do anything at all."]},
+  'hello-finch': {source: 'colours', clip: [2, 15.2], title: 'A hello from Finch'},
+  'hello-mallow': {source: 'moon', clip: [2, 18.5], title: 'A hello from Mallow'},
 };
 for (const [id, greeting] of Object.entries(greetings)) {
   const source = tracks[greeting.source];
@@ -23,11 +21,6 @@ for (const [id, greeting] of Object.entries(greetings)) {
 const TOUR = window.FARAWAY_TOUR;
 if (TOUR?.path) tracks.tour = {title: TOUR.title, path: TOUR.path, duration: TOUR.duration, chapters: TOUR.chapters.map(chapter => ({start: chapter.start, speaker: 'Faraway', text: chapter.text, pause: 0}))};
 let tour = null;
-
-function transcriptParagraphs(transcript) {
-  const paragraphs = Array.isArray(transcript) ? transcript : (transcript || '').split(/\n+/);
-  return paragraphs.filter(Boolean).map(paragraph => `<p>${esc(paragraph)}</p>`).join('');
-}
 
 function renderIntros() {
   const titles = {
@@ -49,18 +42,12 @@ function renderIntros() {
     const label = track
       ? `${fmt(track.duration)} · ${id === 'intro' ? 'Optional audio introduction' : 'Optional narration'}`
       : 'Audio unavailable in this copy';
-    const transcript = track?.transcript || D.intros[id];
-    const transcriptLabel = track ? 'Read the transcript' : 'Read the introduction';
     slot.innerHTML = `
       <div class="audiointro">
         <button data-intro-play="${id}" aria-label="Play ${esc(title)}"${track ? '' : ' disabled'}>▶</button>
         <div class="introcopy"><strong>${esc(title)}</strong><span class="small">${label}</span></div>
         <div class="wave" aria-hidden="true">${wave}</div>
-      </div>
-      <details class="introdetails">
-        <summary>${transcriptLabel}</summary>
-        ${transcriptParagraphs(transcript)}
-      </details>`;
+      </div>`;
   }
 }
 
@@ -77,11 +64,7 @@ function renderSong() {
     <div class="actions">
       <button class="btn primary" data-intro-play="song" aria-label="Play ${esc(song.title)}">▶ Play song</button>
       <a class="btn" download="Faraway-A-World-of-Colours.mp3" href="${esc(href(song.download || song.path))}">↓ Song</a>
-    </div>
-    <details class="transcript">
-      <summary>Read the lyrics</summary>
-      ${transcriptParagraphs(song.transcript)}
-    </details>`;
+    </div>`;
 }
 let lastHash=null,routed=false;function route(force=false){if(lastHash===location.hash&&!force)return;lastHash=location.hash;const firstRoute=!routed;routed=true;let hash=location.hash.slice(1)||'home';if(hash==='main'){return}let [v,id]=hash.split('/');const known=['home','today','experience','create','train','atlas','world','characters','my'].includes(v);const homeAnchor=!known?document.getElementById(hash)?.closest('#route-home')&&document.getElementById(hash):null;if(!known||v==='experience'&&!E[id])v='home';const prevView=view;view=v;$$('.route').forEach(r=>r.hidden=r.id!==`route-${v}`);$$('#navlinks a').forEach(a=>a.getAttribute('href')===`#${homeAnchor?hash:v}`?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));closeMenu();if(v==='experience'){exp=id;renderExperience();renderExperienceExtras()}if(v==='today')renderToday();if(v==='atlas')renderAtlas();if(v==='my')renderMy();if(homeAnchor){/* Two frames later: the motion layer refreshes ScrollTrigger on hashchange, and a refresh restores the old scroll position, cancelling a scroll already under way. */lockAnchorSpy(hash);requestAnimationFrame(()=>requestAnimationFrame(()=>homeAnchor.scrollIntoView({behavior:reducedMotion()?'auto':'smooth',block:'start'})))}else if(!firstRoute&&v==='home'&&prevView==='home'&&window.scrollY>0){/* The logo on the landing page: back to its top, the same calm way as the anchors. */lockAnchorSpy(null);requestAnimationFrame(()=>requestAnimationFrame(()=>window.scrollTo({top:0,behavior:reducedMotion()?'instant':'smooth'})))}else window.scrollTo({top:0,behavior:'instant'});updateAnchorSpy();document.title=(v==='home'?"Let's Go Faraway":v==='experience'?E[exp].title:v==='my'?'My Faraway':v==='train'?'Travel adventure':v[0].toUpperCase()+v.slice(1))+" — Faraway V3"}
 function go(v){if(location.hash==='#'+v)route(true);else{location.hash=v;route()}}window.addEventListener('hashchange',()=>route());
@@ -144,7 +127,6 @@ function start(id, autoplay = true, seekTo = null) {
     }
     A.load();
     $('#bar-title').textContent = id === 'intro' || id === 'tour' ? 'Meet Faraway' : track.title;
-    renderLayerTranscript(id);
   }
   // A clip starts at its own beginning, also as a replay; a seek inside it is given in clip time.
   if (track.clip) {
@@ -280,9 +262,6 @@ function renderExperience() {
   }
   $('#why-play').textContent = 'Why this play matters (draft): ' + experience.why +
     ' Source links and exact review requirements in Sprint 01. Adult nearby; no completion score.';
-  $('#transcript').innerHTML = experience.chapters.map(chapter =>
-    `<p><b>${fmt(chapter.start)} · ${esc(chapter.speaker)}</b><br>${esc(chapter.text)} <i>(${chapter.pause}s pause)</i></p>`
-  ).join('') || transcriptParagraphs(track?.transcript) || '<p>Transcript unavailable in this copy.</p>';
   $('#chapter-select').innerHTML = experience.chapters.map((chapter, index) =>
     `<button data-seek="${index}">${index + 1} · ${fmt(chapter.start)}</button>`
   ).join('');
@@ -347,7 +326,6 @@ function stopAudio() {
   A.removeAttribute('src');
   A.load();
   unmountAudio();
-  setTranscriptOpen(false);
   updateAudio();
 }
 $('#bar-stop').onclick = () => {
@@ -533,28 +511,6 @@ function syncLayer() {
   document.body.classList.toggle('has-player', open);
 }
 
-function renderLayerTranscript(id) {
-  if (id === 'tour' && tour) {
-    // The tour's transcript is its chapter list: read along, or go to a chapter.
-    tour.renderTranscript($('#bar-transcript-body'));
-    $('#bar-transcript-toggle').hidden = false;
-    return;
-  }
-  const track = tracks[id];
-  const parts = track?.chapters?.length
-    ? track.chapters.map(chapter => chapter.text)
-    : Array.isArray(track?.transcript) ? track.transcript : String(track?.transcript || '').split(/\n+/);
-  const html = parts.filter(Boolean).map(part => `<p>${esc(part)}</p>`).join('');
-  $('#bar-transcript-body').innerHTML = html;
-  $('#bar-transcript-toggle').hidden = !html;
-  if (!html) setTranscriptOpen(false);
-}
-
-function setTranscriptOpen(open) {
-  $('#bar-transcript').hidden = !open;
-  $('#bar-transcript-toggle').setAttribute('aria-expanded', String(open));
-}
-
 $('#site-header').addEventListener('click', event => {
   const link = event.target.closest('a[href^="#"]');
   if (link && link.getAttribute('href') === location.hash) {
@@ -568,10 +524,6 @@ $('#site-header').addEventListener('focusout', event => {
 document.addEventListener('keydown', event => {
   if (event.key !== 'Escape') return;
   if (menuIsOpen()) closeMenu(true);
-  else if (!$('#bar-transcript').hidden) {
-    setTranscriptOpen(false);
-    $('#bar-transcript-toggle').focus();
-  }
 });
 
 /* Refinement 10: the shared player's tour controller (assets/tour.js). It owns no audio: it reads
@@ -701,11 +653,6 @@ if (meet) {
   });
   syncMeet();
 
-  // Read the tour without sound or movement: the same chapters and words as the recording.
-  const words = $('#meet-words-body');
-  if (words && TOUR?.chapters) {
-    words.innerHTML = TOUR.chapters.map(chapter => `<p><b>${esc(chapter.label)}.</b> ${esc(chapter.text)}</p>`).join('');
-  }
 }
 
 const seekInput = $('#bar-seek');
@@ -736,7 +683,6 @@ function askFaraway(prompt) {
     ++requestVersion;
     A.pause();
   }
-  setTranscriptOpen(false);
   go('create');
   const input = $('#ask');
   if (prompt) {
@@ -764,7 +710,6 @@ $('#bar-ask').addEventListener('click', event => {
   else askFaraway();
 });
 $$('[data-ask-faraway]').forEach(button => button.addEventListener('click', () => askFaraway(button.dataset.askPrompt)));
-$('#bar-transcript-toggle').addEventListener('click', () => setTranscriptOpen($('#bar-transcript').hidden));
 
 new IntersectionObserver(([entry]) => {
   $('#site-header').classList.toggle('is-scrolled', !entry.isIntersecting);
@@ -925,8 +870,7 @@ if (window.FARAWAY_ASSISTANT && window.FARAWAY_MEDIA) {
             ++requestVersion;
             A.pause();
           }
-          setTranscriptOpen(false);
-        }
+                }
         conversationDocked = state === 'minimised';
         syncLayer();
         // Ask Faraway brings a minimised conversation back; say so to assistive technology.
@@ -946,10 +890,18 @@ if (window.FARAWAY_ASSISTANT && window.FARAWAY_MEDIA) {
   $('#ask-result').textContent = 'The scripted assistant is unavailable in this copy.';
 }
 $$('[data-nav-ask]').forEach(button => button.addEventListener('click', () => talkToFaraway(button)));
-$$('[data-open-conversation]').forEach(button => button.addEventListener('click', () => {
-  if (!conversation) return askFaraway();
-  conversation.open({opener: button, origin: button.closest('.talk-world')?.querySelector('.talk-orb')});
-}));
+$$('[data-open-conversation]').forEach(button => {
+  const orb = button.closest('.talk-world')?.querySelector('.talk-orb');
+  const openFrom = () => {
+    if (!conversation) return askFaraway();
+    // Same origin, same one conversation (a minimised one comes back as it was); focus returns to
+    // the button, the keyboard's way in, when the conversation closes.
+    conversation.open({opener: button, origin: orb});
+  };
+  button.addEventListener('click', openFrom);
+  // The orb itself, for mouse and touch only (aria-hidden, no tabindex: see conversation.css).
+  orb?.addEventListener('click', openFrom);
+});
 $$('img[src]').forEach(el => el.setAttribute('src', href(el.getAttribute('src'))));
 route();
 })();

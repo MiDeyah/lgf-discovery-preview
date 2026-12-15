@@ -4,7 +4,6 @@
                                       isHome, play, seek, pause });
      tour.sync();          // after every change of the shared player (app.js updateAudio)
      tour.begin();         // the visitor starts the tour (Meet Faraway): follow along is on
-     tour.renderTranscript(container);
 
    It owns no audio. The shared <audio> element and its controller in app.js stay the one player;
    the playhead is the only clock. The active chapter and every cue are derived from position() on
@@ -218,31 +217,7 @@
         // Short enough for one line beside the chapter name at every width.
         ui.time.textContent = `${index + 1} of ${chapters.length} · ${isFinished() ? 'Finished' : `${fmt(t)} / ${fmt(Math.round(length))}`}`;
       }
-      for (const item of document.querySelectorAll('.tour-chapter')) {
-        const on = Number(item.dataset.chapter) === index;
-        if (on) item.setAttribute('aria-current', 'step'); else item.removeAttribute('aria-current');
-      }
     }
-    function scrollTranscript() {
-      const list = document.querySelector('#bar-transcript:not([hidden]) .layer-transcript-body');
-      const item = list?.querySelector(`.tour-chapter[data-chapter="${index}"]`);
-      if (!item) return;
-      const top = item.offsetTop - list.offsetTop - 12;
-      list.scrollTo({ top, behavior: reduced() ? 'instant' : 'smooth' });
-    }
-
-    function renderTranscript(container) {
-      container.innerHTML = `<ol class="tour-chapters">${chapters.map((c, i) => `
-        <li class="tour-chapter" data-chapter="${i}">
-          <button class="tour-jump" type="button" data-tour-chapter="${i}" aria-label="Go to chapter ${i + 1}, ${esc(c.label)}, at ${fmt(c.start)}">
-            <span class="tour-num" aria-hidden="true">${i + 1}</span><span class="tour-name">${esc(c.label)}</span><span class="tour-at" aria-hidden="true">${fmt(c.start)}</span>
-          </button>
-          <p>${esc(c.text)}</p>
-        </li>`).join('')}</ol>`;
-      container.querySelectorAll('[data-tour-chapter]').forEach((button) => button.addEventListener('click', () => jump(Number(button.dataset.tourChapter))));
-      showChapter(position());
-    }
-
     // A chapter the visitor asks for: the playhead goes there and so does the page (an explicit
     // request, so it moves even with follow along off). Selections change only while following.
     function jump(i) {
@@ -305,7 +280,6 @@
           if (jumped) applyStates(i, t);
           moveTo(chapters[i]);
         }
-        scrollTranscript();
       }
       if (follow && !halted && !jumped) {
         for (const cue of chapters[i].cues || []) if (cue.at > last && cue.at <= t + 0.002) run(cue);
@@ -333,7 +307,6 @@
     return {
       sync,
       begin,
-      renderTranscript,
       get resumeAt() { return resumeAt; },
       get following() { return follow; },
       get chapter() { return index; },

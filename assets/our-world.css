@@ -132,13 +132,9 @@
   .world-hello-button:hover .moment-label { text-decoration-color: currentColor; }
 }
 
-/* ---------- Action and words ---------- */
+/* ---------- Action ---------- */
 
 .world-cta { margin-top: clamp(24px, 2.6vw, 36px); }
-.world-words { max-width: 62ch; margin: 10px 0 0; }
-.world-words summary { display: inline-flex; align-items: center; min-height: 44px; color: var(--blue); cursor: pointer; text-decoration: underline; text-decoration-color: transparent; text-underline-offset: 5px; transition: text-decoration-color .2s ease; }
-.world-words summary:hover { text-decoration-color: currentColor; }
-.world-words p { margin-top: 12px; }
 
 /* ---------- Tablet: smaller controls on the same spread ---------- */
 
