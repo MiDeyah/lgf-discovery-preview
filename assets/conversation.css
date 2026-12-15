@@ -3,9 +3,9 @@
    opens under a wide arch (the doorway of the hero) and closes again along a hand-cut edge.
    At its centre sits a paper-cut orb: layered shapes around a sun, ambient only. It never reacts
    as if listening, rests under reduced motion and pauses when off screen.
-   State model: <section data-talk-state> holds one slot. Only "invite" exists today; later states
-   (active conversation, minimised, Personal Session, Creative Workspace) would fill the same slot
-   from the one #create assistant. All type comes from type-system.css. */
+   "Try a conversation" opens the active conversation (Refinement 03.2, assets/conversation.js):
+   the same cobalt and orb, grown to fill the screen. Minimised, it waits in the shared audio layer.
+   All type comes from type-system.css. */
 
 .talk-world {
   --edge-in: clamp(44px, 6.6vw, 104px);
@@ -127,4 +127,258 @@
 
 @media (prefers-reduced-motion: reduce) {
   .talk-cta, .talk-cta-disc { transition: none; }
+}
+
+/* ================= Refinement 03.2: the active conversation =================
+   One calm room: the orb, Faraway's current line, the grown-up's last words, and a few replies.
+   Earlier turns wait behind "Show earlier". No bubbles, no panels, no second set of actions. */
+
+html.convo-locked { overflow: hidden; }
+
+.convo {
+  position: fixed;
+  inset: 0;
+  z-index: 60; /* above the header (40) and the audio layer (30) */
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: radial-gradient(60% 46% at 50% 34%, rgba(255, 255, 255, .07), transparent 72%), var(--blue);
+  color: #fff;
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+.convo ::selection { background: var(--sun); color: var(--ink); }
+/* On cobalt the page's blue focus ring would vanish: rings are white here. */
+.convo :focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+
+.convo-vh {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Top bar: what this is, and the two ways out. */
+.convo-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: var(--header-h);
+}
+.convo-flag { display: inline-flex; align-items: center; gap: 10px; color: rgba(255, 255, 255, .86); white-space: nowrap; }
+.convo-flag::before { content: ""; width: 8px; height: 8px; flex: none; border-radius: 50%; background: var(--sun); }
+.convo-controls { display: flex; gap: 8px; }
+.convo-control {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 18px 0 13px;
+  border: 1.5px solid rgba(255, 255, 255, .38);
+  border-radius: 999px;
+  background: transparent;
+  color: #fff;
+  font-weight: var(--wght-ui);
+  transition: background-color .2s ease, border-color .2s ease;
+}
+.convo-control svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.convo-control:hover { background: rgba(255, 255, 255, .1); border-color: rgba(255, 255, 255, .7); }
+
+/* The stage: orb first, then what Faraway says now. */
+.convo-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: clamp(4px, 2vh, 24px) 0 clamp(16px, 3vh, 32px);
+}
+.convo-orb {
+  width: clamp(128px, 25vh, 248px);
+  aspect-ratio: 1;
+  flex: none;
+  margin-bottom: clamp(18px, 3.6vh, 38px);
+}
+.convo-now { display: grid; justify-items: center; gap: 12px; }
+.convo-you { max-width: 46ch; color: rgba(255, 255, 255, .8); }
+.convo-line { color: #fff; max-width: 28ch; }
+.convo-line.ts-h2 { max-width: 16ch; }
+.convo-line.ts-h4 { max-width: 34ch; }
+.convo-line:focus { outline: none; }
+.convo-sub { max-width: 30ch; color: rgba(255, 255, 255, .9); }
+
+/* Replies: a few short choices, only when the script has some. */
+.convo-options {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  max-width: 44rem;
+  margin-top: clamp(22px, 3.6vh, 34px);
+}
+.convo-option {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 10px 18px;
+  border: 1.5px solid rgba(255, 255, 255, .5);
+  border-radius: 999px;
+  background: transparent;
+  color: #fff;
+  font-weight: var(--wght-ui);
+  line-height: 1.25;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color .2s ease, border-color .2s ease, transform .15s ease;
+}
+.convo-option:hover { background: rgba(255, 255, 255, .12); border-color: #fff; }
+.convo-option:active { transform: scale(.98); }
+.convo-option.is-primary { background: var(--sun); border-color: var(--sun); color: var(--ink); }
+.convo-option.is-primary:hover { background: #fbd157; border-color: #fbd157; }
+
+/* Earlier turns, out of the way until asked for. */
+.convo-history { width: min(100%, 36rem); margin-top: clamp(16px, 2.6vh, 26px); }
+.convo-history summary {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 8px;
+  color: rgba(255, 255, 255, .86);
+  text-decoration: underline;
+  text-decoration-color: rgba(255, 255, 255, .45);
+  text-underline-offset: 4px;
+  list-style: none;
+  cursor: pointer;
+}
+.convo-history summary::-webkit-details-marker { display: none; }
+.convo-history summary:hover { color: #fff; text-decoration-color: currentColor; }
+.convo-history[open] summary { text-decoration-color: var(--sun); }
+.convo-log { margin: 4px 0 0; padding: 0; list-style: none; text-align: left; }
+.convo-log li { padding: 12px 0; border-top: 1px solid rgba(255, 255, 255, .18); color: rgba(255, 255, 255, .86); }
+.convo-log p { max-width: none; }
+.convo-log p + p { margin-top: 4px; }
+.convo-log strong { color: #fff; font-weight: var(--wght-ui); }
+
+/* The way to say something: one compact field. */
+.convo-foot { display: grid; justify-items: center; gap: 10px; padding: 8px 0 clamp(18px, 3.4vh, 32px); }
+.convo-form { position: relative; width: min(100%, 30rem); }
+.convo-input {
+  width: 100%;
+  min-height: 56px;
+  padding: 0 64px 0 24px;
+  border: 1.5px solid rgba(255, 255, 255, .45);
+  border-radius: 999px;
+  background: rgba(9, 32, 120, .35);
+  color: #fff;
+  caret-color: var(--sun);
+  transition: border-color .2s ease;
+}
+.convo-input::placeholder { color: rgba(255, 255, 255, .78); opacity: 1; }
+.convo-input:hover { border-color: rgba(255, 255, 255, .7); }
+.convo .convo-input:focus-visible { border-color: #fff; outline: 3px solid var(--sun); outline-offset: 2px; }
+.convo-send {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: var(--sun);
+  color: var(--ink);
+  transition: background-color .2s ease, transform .15s ease;
+}
+.convo-send svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.convo-send:hover { background: #fbd157; }
+.convo-send:active { transform: scale(.94); }
+.convo-hint { color: rgba(255, 255, 255, .8); text-align: center; }
+
+@media (max-width: 720px) {
+  .convo-flag-more { display: none; }
+  .convo-line.ts-h4 { max-width: none; }
+  .convo-options { gap: 8px; }
+}
+/* Phones: "End" becomes its icon, then on the narrowest both do. Each keeps its name for
+   assistive tech through aria-label. */
+@media (max-width: 479px) {
+  .convo-control[data-convo=end] { width: 44px; padding: 0; justify-content: center; }
+  .convo-control[data-convo=end] span { display: none; }
+}
+@media (max-width: 379px) {
+  .convo-control { width: 44px; padding: 0; justify-content: center; }
+  .convo-control span { display: none; }
+}
+@media (max-height: 560px) {
+  .convo-orb { width: 96px; margin-bottom: 12px; }
+}
+
+/* ---------- Orb states ----------
+   One orb, four states. "ready" (the default, ambient motion only) is the only one this preview
+   uses; the others need a real microphone, processing or voice and stay unused until they exist.
+   --orb-level (0 to 1) is meant to be driven by real input or output level, never invented. */
+.convo-orb[data-orb-state=listening] .orb-band path { stroke: var(--sun); }
+.convo-orb[data-orb-state=thinking] .orb-band path { stroke-dasharray: 4 14; }
+.convo-orb[data-orb-state=speaking] .orb-ring-mid path { fill: #4a72e0; }
+@media (prefers-reduced-motion: no-preference) {
+  .convo-orb[data-orb-state=listening] .orb-core { animation: none; transform: scale(calc(1 + var(--orb-level, 0) * .06)); }
+  .convo-orb[data-orb-state=thinking] .orb-ring-mid { animation-duration: 14s; }
+  .convo-orb[data-orb-state=thinking] .orb-band { animation-duration: 5s; }
+  .convo-orb[data-orb-state=speaking] .orb-core { animation: none; transform: scale(calc(1 + var(--orb-level, 0) * .08)); }
+}
+
+/* ---------- Minimised: a row in the shared audio layer ---------- */
+.layer-convo-inner {
+  width: min(100% - 96px, 1376px);
+  margin: auto;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  grid-template-areas: "orb meta resume close";
+  align-items: center;
+  gap: 18px;
+  min-height: 76px;
+  padding: 12px 0;
+}
+.layer-convo:has(+ .layer-inner:not([hidden])) { border-bottom: 1px solid var(--hairline); }
+.layer-convo-orb {
+  grid-area: orb;
+  width: 48px;
+  height: 48px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--blue);
+}
+.layer-convo-orb svg { width: 30px; height: 30px; fill: var(--sun); }
+.layer-convo-orb .layer-convo-cut { fill: #fbd86e; }
+.layer-convo-meta { grid-area: meta; display: grid; gap: 2px; min-width: 0; }
+.layer-convo-meta strong { font-weight: var(--wght-ui); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.layer-convo-meta span { color: var(--muted); }
+.layer-convo-resume { grid-area: resume; }
+.layer-convo .layer-close { grid-area: close; }
+
+@media (max-width: 1200px) { .layer-convo-inner { width: calc(100% - 64px); } }
+@media (max-width: 720px) {
+  .layer-convo-inner { width: calc(100% - 36px); gap: 12px; padding: 14px 0 12px; }
+}
+/* Phones: one compact line, the orb sitting inside the Resume button, so a story playing below
+   still has room. */
+@media (max-width: 520px) {
+  .layer-convo-inner { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "resume close"; min-height: 0; padding: 12px 0 10px; }
+  .layer-convo-meta { display: none; }
+  .layer-convo-orb { grid-area: resume; justify-self: start; z-index: 1; width: 38px; height: 38px; margin-left: 5px; pointer-events: none; }
+  .layer-convo-orb svg { width: 24px; height: 24px; }
+  .layer-convo-resume { width: 100%; justify-content: flex-start; gap: 0; padding-left: 54px; }
+  .layer-convo-resume > svg { display: none; }
+  .layer-convo-resume .layer-convo-more { position: static; width: auto; height: auto; margin: 0 0 0 .3em; overflow: visible; clip-path: none; }
+}
+@media (max-width: 359px) {
+  .layer-convo-resume .layer-convo-more { display: none; }
 }

@@ -76,6 +76,7 @@ let scrubTime = 0;
 let syncMeet = () => {};
 let syncMoments = () => {};
 let lastPlayer = null;
+let conversationDocked = false;
 
 function clearAudioError() {
   if (audioError && view === 'experience' && playing === exp) $('#experience-status').textContent = '';
@@ -412,10 +413,16 @@ function closeMenu(returnFocus = false) {
   if (returnFocus) $('#menu').focus();
 }
 
+// One bottom layer: the track that is playing, the minimised conversation, or both.
 function syncLayer() {
-  const open = Boolean(playing);
+  const open = Boolean(playing) || conversationDocked;
   const layer = $('#playbar');
   if (layer.hidden === open) layer.hidden = !open;
+  const track = layer.querySelector('.layer-inner');
+  if (track.hidden === Boolean(playing)) track.hidden = !playing;
+  $('#bar-convo').hidden = !conversationDocked;
+  // While a conversation waits in the layer, it is the way back to Faraway: no second "Ask".
+  $('#bar-ask').hidden = conversationDocked;
   document.body.classList.toggle('has-player', open);
 }
 
@@ -702,15 +709,57 @@ if (momentButtons.length) {
 
 renderIntros();renderSong();$('#home-atlas').innerHTML=[samples[0],samples[2],samples[3]].map(a=>atlasCard(a,'sample')).join('');renderWorld();renderTrain();
 bindPreparedFiles();
+let conversation = null;
 if (window.FARAWAY_ASSISTANT && window.FARAWAY_MEDIA) {
-  window.mountFarawayAssistant({
+  const assistant = window.mountFarawayAssistant({
     play: id => { go('experience/' + id); start(id); },
     pause: () => A.pause(),
   });
+  /* Refinement 03.2: the same assistant in an active conversation. "Try a conversation" opens it
+     over the page (which keeps its place); minimised, it waits in #playbar; a story it offers plays
+     here through the shared player. Other entry points still open #create. */
+  if (window.createFarawayConversation) {
+    conversation = window.createFarawayConversation({
+      assistant,
+      orb: $('#how-it-works .orb-art'),
+      dockTarget: () => {
+        // Land on the bar where it will rest, not where its entrance animation starts.
+        $('#playbar').getAnimations().forEach(animation => animation.finish());
+        return $('#bar-convo-orb');
+      },
+      onPlay: id => {
+        lastPlayer = null;
+        start(id);
+      },
+      onChange: (state, {opener}) => {
+        // The conversation is in front: whatever was playing waits, so only one thing speaks.
+        if (state === 'open') {
+          if (playing && !A.paused) {
+            ++requestVersion;
+            A.pause();
+          }
+          setTranscriptOpen(false);
+        }
+        conversationDocked = state === 'minimised';
+        syncLayer();
+        if (state === 'minimised') $('#bar-convo-resume').focus({preventScroll: true});
+        if (state === 'closed') {
+          const back = opener?.isConnected && opener.getClientRects().length ? opener : $('#main');
+          back.focus({preventScroll: true});
+        }
+      },
+    });
+    $('#bar-convo-resume').addEventListener('click', () => conversation.open({origin: $('#bar-convo-orb')}));
+    $('#bar-convo-end').addEventListener('click', () => conversation.end());
+  }
 } else {
   $$('#ask-form input, #ask-form button, [data-prompt], #assistant-scripted-voice').forEach(el => el.disabled = true);
   $('#ask-result').textContent = 'The scripted assistant is unavailable in this copy.';
 }
+$$('[data-open-conversation]').forEach(button => button.addEventListener('click', () => {
+  if (!conversation) return askFaraway();
+  conversation.open({opener: button, origin: button.closest('.talk-world')?.querySelector('.talk-orb')});
+}));
 $$('img[src]').forEach(el => el.setAttribute('src', href(el.getAttribute('src'))));
 route();
 })();
