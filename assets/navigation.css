@@ -1,0 +1,362 @@
+/* Refinement 04.1 — global navigation and the illustrated fullscreen menu.
+   Loaded last. The bar keeps the logo, the paper header and the reduced links, and restores
+   Ask Faraway as the permanent way into the one conversation (assets/conversation.js).
+   The menu is a contents page in the warm Paper World: "Where shall we go today?" and four equal
+   ways in (Today, Explore, Create, My Faraway, Founder Pack V2.0), built from the #ready moment
+   anatomy: a paper-cut doorway, a Fraunces title, one short line and one action footer.
+   Navigation hover and current states share one mark: a sun-yellow crayon stroke under the words. */
+
+:root {
+  --organic-line: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 10' preserveAspectRatio='none'%3E%3Cpath d='M2.5 6.4c14-2.6 30-3.6 47-2.9 16 .7 27 2.6 42 2.2 9-.3 16-1.4 26-3' fill='none' stroke='%23f7c43b' stroke-width='4.2' stroke-linecap='round'/%3E%3C/svg%3E");
+  /* Paper grain for the doorways whose art has none of its own. */
+  --paper-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+}
+
+/* ---------- The crayon stroke (hover and current) ---------- */
+
+.nav-primary a,
+.menu-more a,
+.way-label { position: relative; }
+.nav-primary a::after,
+.menu-more a::after,
+.way-label::after {
+  content: '';
+  position: absolute;
+  left: var(--line-inset, 0px);
+  right: var(--line-inset, 0px);
+  bottom: var(--line-drop, -7px);
+  height: 8px;
+  background: var(--organic-line) no-repeat 0 0 / 100% 100%;
+  clip-path: inset(0 100% 0 0);
+  transition: clip-path .4s var(--ease-out);
+  pointer-events: none;
+}
+.nav-primary a:hover::after,
+.nav-primary a[aria-current=page]::after,
+.menu-more a:hover::after,
+.menu-more a[aria-current=page]::after,
+.way-foot[aria-current=page] .way-label::after { clip-path: inset(0 0 0 0); }
+@media (hover: hover) {
+  .way:has(> .way-foot):hover .way-label::after,
+  .way-links .way-foot:hover .way-label::after { clip-path: inset(0 0 0 0); }
+}
+
+/* ---------- Bar ---------- */
+
+/* html has scroll-padding-top: var(--header-h) for anchors, which made the browser treat the
+   sticky bar's own controls as hidden: focusing one (Tab, or focus returning to the menu button)
+   scrolled the page about half a screen. The bar's controls cancel that padding. */
+.site-nav a,
+.site-nav button { scroll-margin-top: calc(-1 * var(--header-h)); }
+
+.nav-primary a { --line-inset: 16px; --line-drop: 6px; }
+.nav-primary a:hover { background: transparent; }
+.nav-primary a[aria-current=page] { text-decoration: none; }
+
+/* Ask Faraway: cobalt pill, sun-yellow spark (the conversation's icon everywhere on the page). */
+.nav-ask {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  margin-left: 10px;
+  padding: 0 20px 0 15px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--blue);
+  color: #fff;
+  font: var(--wght-ui) 15px/1 var(--font-text);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color .2s ease, transform .15s ease;
+}
+.nav-ask-icon { display: grid; place-items: center; }
+.nav-ask-icon svg { width: 18px; height: 18px; fill: var(--sun); transition: transform .3s var(--ease-out); }
+.nav-ask:hover { background: #12339a; }
+.nav-ask:hover .nav-ask-icon svg { transform: scale(1.08) rotate(-8deg); }
+.nav-ask:active { transform: scale(.98); }
+.nav-ask:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
+
+/* Open: the bar keeps the logo, Ask Faraway and the close action; the two links wait. */
+.header.site-header.menu-open {
+  background: var(--paper);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+.nav-primary { transition: opacity .2s ease, visibility 0s; }
+.site-header.menu-open .nav-primary { opacity: 0; visibility: hidden; transition: opacity .15s ease, visibility 0s linear .15s; }
+.menu-toggle[aria-expanded=true] { background: rgba(16, 40, 61, .07); }
+
+/* ---------- The contents page ---------- */
+
+html.menu-locked { overflow: hidden; }
+
+.menu-panel {
+  position: fixed;
+  top: calc(var(--header-h) + 1px);
+  right: 0;
+  bottom: 0;
+  left: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--paper);
+  visibility: hidden;
+  opacity: 0;
+  transition: opacity .2s ease, visibility 0s linear .2s;
+}
+.menu-panel.open,
+.menu-panel.leaving {
+  visibility: visible;
+  opacity: 1;
+  transition: opacity .3s var(--ease-out), visibility 0s;
+}
+/* Handing over to the conversation: the page stays put under the growing room, then goes. */
+.menu-panel.leaving { pointer-events: none; }
+
+.menu-inner {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+  padding: clamp(28px, 5.2vh, 56px) 0 calc(clamp(20px, 3.4vh, 36px) + env(safe-area-inset-bottom, 0px));
+}
+
+.menu-title {
+  max-width: var(--measure-h2);
+  margin: 0 0 clamp(24px, 4.6vh, 52px);
+  font-size: var(--step-h2);
+  line-height: var(--lh-h2);
+  letter-spacing: var(--track-h2);
+}
+.menu-title:focus { outline: none; }
+
+/* Four equal ways in. Subgrid rows keep doorways, titles, lines and footers on shared lines. */
+.ways {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-rows: repeat(4, auto);
+  column-gap: clamp(20px, 2.6vw, 40px);
+  row-gap: 0;
+}
+.way {
+  position: relative;
+  display: grid;
+  grid-row: span 4;
+  grid-template-rows: subgrid;
+  align-content: start;
+  min-width: 0;
+}
+
+/* The doorway: the same arch as the moments, a little shorter so all four fit one screen. */
+.way-window {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1 / 1.02;
+  max-height: max(220px, calc(100svh - var(--header-h) - 470px));
+  overflow: hidden;
+  border-radius: 999px 999px 0 0;
+  background: var(--sand);
+  isolation: isolate;
+}
+.way-window::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background: var(--paper-grain);
+  mix-blend-mode: soft-light;
+  opacity: .55;
+  pointer-events: none;
+}
+/* Stand-in art until the final illustrations: a dashed cut line round the doorway. */
+.way-window[data-placeholder] { outline: 1.5px dashed rgba(16, 40, 61, .34); outline-offset: 5px; }
+
+.way-art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: cover;
+  object-position: var(--focus, 50% 50%);
+  transform-origin: 50% 100%;
+  transition: transform .6s var(--ease-out);
+  user-select: none;
+}
+.way[data-way=today] .way-window { background: var(--sand); }
+.way[data-way=today] .way-art { --focus: 50% 70%; }
+.way[data-way=explore] .way-window { background: var(--mint); }
+.way[data-way=explore] .way-art { --focus: 52% 60%; }
+.way[data-way=create] .way-window {
+  background: radial-gradient(70% 58% at 50% 56%, rgba(255, 255, 255, .08), transparent 72%), var(--blue);
+}
+.way[data-way=my] .way-window { background: var(--peach); }
+.way[data-way=my] .way-art { --focus: 72% 62%; }
+
+/* Create: the conversation's own orb, still, in the cobalt it opens into. */
+.way-orb {
+  position: absolute;
+  left: 50%;
+  top: 56%;
+  width: 72%;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+}
+.way-orb .orb-art { display: block; width: 100%; height: 100%; }
+.way-orb .orb-art g { animation: none; }
+
+.way-title { margin-top: clamp(14px, 1.6vw, 22px); }
+.way-copy { margin-top: 6px; max-width: 30ch; color: var(--ink); }
+.way-title,
+.way-copy { text-wrap: balance; }
+
+/* One action footer: the cobalt disc and where it leads. The whole way answers it. */
+.way-foot {
+  --disc: 44px;
+  display: grid;
+  grid-template-columns: var(--disc) minmax(0, 1fr);
+  align-items: center;
+  justify-items: start;
+  column-gap: 14px;
+  width: 100%;
+  min-height: 56px;
+  padding: 16px 0 0;
+  border: 0;
+  background: none;
+  color: var(--blue);
+  font: inherit;
+  font-weight: var(--wght-ui);
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+.way > .way-foot { align-self: start; }
+.way > .way-foot::before { content: ''; position: absolute; inset: 0; border-radius: 999px 999px 0 0; }
+.way-foot:focus-visible { outline: 3px solid var(--blue); outline-offset: 4px; border-radius: 14px; }
+.way-label { --line-drop: -6px; }
+.way-links { display: grid; align-content: start; }
+.way-links .way-foot + .way-foot { min-height: 52px; padding-top: 8px; }
+
+.way-disc {
+  width: var(--disc);
+  height: var(--disc);
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--blue);
+  color: #fff;
+  transition: transform .3s var(--ease-out), background-color .2s ease;
+}
+.way-disc svg { width: 18px; height: 18px; fill: currentColor; }
+.way[data-way=create] .way-disc svg { fill: var(--sun); }
+.way-foot:active .way-disc { transform: scale(.92); }
+
+@media (hover: hover) {
+  .way:has(> .way-foot):hover .way-disc,
+  .way-links .way-foot:hover .way-disc { transform: scale(1.06); background: #12339a; }
+  .way:has(> .way-foot):hover .way-art { transform: scale(1.03); }
+}
+
+/* Secondary: the page's own places, small and quiet. */
+.menu-more {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px clamp(20px, 2.4vw, 36px);
+  margin: 0;
+  padding: clamp(36px, 6vh, 64px) 0 0;
+}
+.menu-more a {
+  --line-drop: 5px;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--ink);
+  font-weight: var(--wght-ui);
+  text-decoration: none;
+}
+
+/* ---------- Opening: one calm settle, never on the way out ---------- */
+
+@media (prefers-reduced-motion: no-preference) {
+  .menu-title,
+  .way,
+  .menu-more {
+    transform: translateY(12px);
+    transition: transform 0s linear .2s;
+  }
+  .menu-panel.open .menu-title,
+  .menu-panel.open .way,
+  .menu-panel.open .menu-more,
+  .menu-panel.leaving .menu-title,
+  .menu-panel.leaving .way,
+  .menu-panel.leaving .menu-more {
+    transform: none;
+    transition: transform .6s var(--ease-out) var(--settle, 0ms);
+  }
+  .way:nth-child(2) { --settle: 40ms; }
+  .way:nth-child(3) { --settle: 80ms; }
+  .way:nth-child(4) { --settle: 120ms; }
+  .menu-more { --settle: 160ms; }
+}
+
+/* ---------- Tablet: two by two, each doorway beside its words ---------- */
+
+@media (max-width: 900px) {
+  .ways { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: none; align-items: start; gap: 32px; }
+  .way {
+    grid-row: auto;
+    grid-template-columns: clamp(112px, 17vw, 168px) minmax(0, 1fr);
+    grid-template-rows: auto 1fr auto;
+    grid-template-areas:
+      "win title"
+      "win copy"
+      "action action";
+    column-gap: 20px;
+    align-items: start;
+  }
+  .way-window { grid-area: win; aspect-ratio: 1 / 1.12; max-height: none; }
+  .way-title { grid-area: title; margin-top: 6px; }
+  .way-copy { grid-area: copy; }
+  .way > .way-foot, .way-links { grid-area: action; }
+  .way > .way-foot::before { border-radius: 999px 999px 0 0 / 999px 999px 0 0; }
+}
+
+/* ---------- Phones: one column of rows; the page scrolls inside the menu ---------- */
+
+@media (max-width: 720px) {
+  /* Logo, Ask Faraway and the menu button share 339px at 375: 143 + 6 + 132 + 6 + 44. */
+  .nav.site-nav { gap: 6px; }
+  .nav-ask { gap: 6px; margin-left: 0; padding: 0 13px 0 10px; font-size: 14px; }
+  .nav-ask-icon svg { width: 16px; height: 16px; }
+  .menu-toggle { margin-left: 0; }
+  .ways { grid-template-columns: 1fr; gap: 26px; }
+  .way { grid-template-columns: clamp(96px, 29vw, 124px) minmax(0, 1fr); column-gap: 16px; }
+  .way-title { margin-top: 4px; }
+  .way-copy { margin-top: 4px; }
+  .way-foot { --disc: 40px; column-gap: 12px; }
+  .way-window[data-placeholder] { outline-offset: 4px; }
+}
+
+/* The narrowest phones keep the action, in one word; it is still named "Ask Faraway". */
+@media (max-width: 370px) {
+  .nav-ask { padding: 0 13px 0 10px; }
+  .nav-ask-more {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .menu-panel,
+  .menu-panel.open { transition-duration: .12s; }
+  .nav-ask, .nav-ask-icon svg, .way-art, .way-disc,
+  .nav-primary a::after, .menu-more a::after, .way-label::after { transition: none; }
+}

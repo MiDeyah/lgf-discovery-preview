@@ -392,25 +392,80 @@ function reducedMotion() {
   return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 }
 
+/* Refinement 04.1: the menu is a full-viewport contents page under the bar. While it is open the
+   page behind keeps its place but takes no input (inert, no scroll), Tab stays in the bar and the
+   menu, and Escape or the close action brings focus back to the menu button. */
+let menuInert = [];
+const menuIsOpen = () => $('#navlinks').classList.contains('open');
+
 function openMenu() {
-  $('#navlinks').classList.add('open');
-  $('#menu-scrim').classList.add('open');
+  const menu = $('#navlinks');
+  finishMenuHandover();
+  menu.scrollTop = 0;
+  menu.classList.add('open');
   $('#site-header').classList.add('menu-open');
+  document.documentElement.classList.add('menu-locked');
+  menuInert = [...document.body.children].filter(element => element.id !== 'site-header' && !element.inert);
+  for (const element of menuInert) element.inert = true;
   $('#menu').setAttribute('aria-expanded', 'true');
   $('#menu').setAttribute('aria-label', 'Close menu');
-  const first = $$('#navlinks a').find(link => link.offsetParent !== null);
-  requestAnimationFrame(() => first?.focus());
+  requestAnimationFrame(() => $('#menu-title').focus({preventScroll: true}));
 }
 
-function closeMenu(returnFocus = false) {
+// handover: the conversation is about to grow over the menu, so the menu stays visible beneath it
+// (taking no input) until finishMenuHandover() removes it. Never two layers to use at once.
+function closeMenu(returnFocus = false, {handover = false} = {}) {
   const menu = $('#navlinks');
   if (!menu?.classList.contains('open')) return;
   menu.classList.remove('open');
-  $('#menu-scrim').classList.remove('open');
-  $('#site-header').classList.remove('menu-open');
+  if (handover) menu.classList.add('leaving');
+  else $('#site-header').classList.remove('menu-open');
+  for (const element of menuInert) element.inert = false;
+  menuInert = [];
+  document.documentElement.classList.remove('menu-locked');
   $('#menu').setAttribute('aria-expanded', 'false');
   $('#menu').setAttribute('aria-label', 'Open menu');
   if (returnFocus) $('#menu').focus();
+}
+
+function finishMenuHandover() {
+  const menu = $('#navlinks');
+  if (!menu.classList.contains('leaving')) return;
+  menu.style.transition = 'none';
+  menu.classList.remove('leaving');
+  $('#site-header').classList.remove('menu-open');
+  void menu.offsetHeight;
+  menu.style.transition = '';
+}
+
+// Tab and Shift+Tab stay inside the bar and the open menu.
+$('#site-header').addEventListener('keydown', event => {
+  if (event.key !== 'Tab' || !menuIsOpen()) return;
+  const stops = [...$('#site-header').querySelectorAll('a[href], button:not([disabled])')]
+    .filter(element => element.getClientRects().length && getComputedStyle(element).visibility !== 'hidden');
+  if (!stops.length) return;
+  const first = stops[0];
+  const last = stops[stops.length - 1];
+  if (event.shiftKey && document.activeElement === first) {
+    event.preventDefault();
+    last.focus();
+  } else if (!event.shiftKey && document.activeElement === last) {
+    event.preventDefault();
+    first.focus();
+  }
+});
+
+// Ask Faraway (the bar) and Create (the menu): the one conversation, resumed if it is minimised.
+// From the open menu, the menu hands over: the cobalt room grows from where it was asked for.
+function talkToFaraway(trigger) {
+  const fromMenu = menuIsOpen();
+  if (!conversation) {
+    closeMenu();
+    return askFaraway();
+  }
+  const origin = trigger.closest('.way')?.querySelector('.way-orb') || trigger;
+  closeMenu(false, {handover: fromMenu});
+  conversation.open({opener: fromMenu ? $('#menu') : trigger, origin}).then(finishMenuHandover);
 }
 
 // One bottom layer: the track that is playing, the minimised conversation, or both.
@@ -442,7 +497,6 @@ function setTranscriptOpen(open) {
   $('#bar-transcript-toggle').setAttribute('aria-expanded', String(open));
 }
 
-$('#menu-scrim').addEventListener('click', () => closeMenu());
 $('#site-header').addEventListener('click', event => {
   const link = event.target.closest('a[href^="#"]');
   if (link && link.getAttribute('href') === location.hash) {
@@ -455,7 +509,7 @@ $('#site-header').addEventListener('focusout', event => {
 });
 document.addEventListener('keydown', event => {
   if (event.key !== 'Escape') return;
-  if ($('#navlinks').classList.contains('open')) closeMenu(true);
+  if (menuIsOpen()) closeMenu(true);
   else if (!$('#bar-transcript').hidden) {
     setTranscriptOpen(false);
     $('#bar-transcript-toggle').focus();
@@ -742,6 +796,8 @@ if (window.FARAWAY_ASSISTANT && window.FARAWAY_MEDIA) {
         }
         conversationDocked = state === 'minimised';
         syncLayer();
+        // Ask Faraway brings a minimised conversation back; say so to assistive technology.
+        $('#nav-ask').setAttribute('aria-label', conversationDocked ? 'Ask Faraway, continue your conversation' : 'Ask Faraway');
         if (state === 'minimised') $('#bar-convo-resume').focus({preventScroll: true});
         if (state === 'closed') {
           const back = opener?.isConnected && opener.getClientRects().length ? opener : $('#main');
@@ -756,6 +812,10 @@ if (window.FARAWAY_ASSISTANT && window.FARAWAY_MEDIA) {
   $$('#ask-form input, #ask-form button, [data-prompt], #assistant-scripted-voice').forEach(el => el.disabled = true);
   $('#ask-result').textContent = 'The scripted assistant is unavailable in this copy.';
 }
+$$('[data-nav-ask]').forEach(button => button.addEventListener('click', () => talkToFaraway(button)));
+// Create's doorway holds the conversation's own orb (a still copy of the one in #how-it-works).
+const orbArt = $('#how-it-works .orb-art');
+if (orbArt) $('[data-way-orb]')?.append(orbArt.cloneNode(true));
 $$('[data-open-conversation]').forEach(button => button.addEventListener('click', () => {
   if (!conversation) return askFaraway();
   conversation.open({opener: button, origin: button.closest('.talk-world')?.querySelector('.talk-orb')});

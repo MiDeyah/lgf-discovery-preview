@@ -113,9 +113,6 @@ h1, .closing h2 { font-size: var(--step-h1); line-height: var(--lh-h1); letter-s
   font-weight: var(--wght-display);
 }
 
-/* The menu's destinations sit on h3. */
-.menu-list a { font-size: var(--step-h3); letter-spacing: var(--track-h3); }
-
 /* Lede: the hero description and every section intro. */
 .lede, .section-head > p { font-size: var(--step-lede); line-height: var(--lh-lede); letter-spacing: var(--track-lede); text-wrap: pretty; }
 
@@ -131,7 +128,7 @@ h1, .closing h2 { font-size: var(--step-h1); line-height: var(--lh-h1); letter-s
 }
 
 /* Small: meta, notes, durations, footer. Nothing on the page goes below 14px. */
-.small, .note, .notice, .statusline, .introdetails, .review, .footer, .menu-note,
+.small, .note, .notice, .statusline, .introdetails, .review, .footer,
 .moment-ready, .moment-time, .ready-ask-note, .layer-time,
 .filterbar .pill, .session-item .btn {
   font-size: var(--step-small);
