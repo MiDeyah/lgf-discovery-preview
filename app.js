@@ -74,6 +74,7 @@ let visibleChapter = null;
 let scrubbing = false;
 let scrubTime = 0;
 let syncMeet = () => {};
+let syncTaste = () => {};
 
 function clearAudioError() {
   if (audioError && view === 'experience' && playing === exp) $('#experience-status').textContent = '';
@@ -168,6 +169,7 @@ function updateAudio() {
   $('#bar-open').hidden = !(playing && E[playing]);
   syncLayer();
   syncMeet();
+  syncTaste();
 
   if (view === 'experience') {
     $('#play-current').textContent = active ? `${icon} ${action} adventure` : '▶ Play adventure';
@@ -288,10 +290,13 @@ function stopAudio() {
   updateAudio();
 }
 $('#bar-stop').onclick = () => {
-  const wasIntro = playing === 'intro';
+  const was = playing;
   stopAudio();
-  // The close button is gone with the layer; hand focus back to the hero player it controlled.
-  const target = wasIntro && view === 'home' ? $('#meet-faraway') : $('#main');
+  // The close button is gone with the layer; hand focus back to the player on the page that started it.
+  const origin = view !== 'home' ? null
+    : was === 'intro' ? $('#meet-faraway')
+    : document.querySelector(`#taste [data-taste="${was}"]`);
+  const target = origin || $('#main');
   target?.focus({preventScroll: true});
 };
 $('#bar-open').onclick = () => {
@@ -590,6 +595,62 @@ new ResizeObserver(([entry]) => {
   const height = entry.borderBoxSize?.[0]?.blockSize ?? entry.target.offsetHeight;
   document.documentElement.style.setProperty('--player-h', `${Math.ceil(height)}px`);
 }).observe($('#playbar'));
+
+/* ---------- Refinement 02: a little taste of Faraway ---------- */
+// Story and song play in place through the same <audio> element as the intro, so starting one
+// always stops the other; each entry mirrors the shared layer's state.
+const tasteButtons = $$('#taste [data-taste]');
+if (tasteButtons.length) {
+  const length = seconds => seconds < 90 ? `${Math.round(seconds)} sec` : `${Math.round(seconds / 60)} min`;
+  const spoken = seconds => seconds < 90 ? `${Math.round(seconds)} seconds` : `${Math.round(seconds / 60)} minutes`;
+  const names = {song: 'A World of Colours'};
+  const entries = tasteButtons.map(button => {
+    const id = button.dataset.taste;
+    const track = tracks[id];
+    const item = button.closest('.taste-item');
+    const name = names[id] || track?.title || '';
+    const kind = button.dataset.kindLabel;
+    const duration = track?.duration || 0;
+    if (!track?.path) {
+      button.disabled = true;
+      button.querySelector('.taste-time').textContent = 'Unavailable';
+    } else {
+      button.querySelector('.taste-time').textContent = length(duration);
+    }
+    return {id, button, item, name, kind, duration, label: button.querySelector('.taste-label'),
+      time: button.querySelector('.taste-time'), progress: item.querySelector('.taste-progress'), state: ''};
+  });
+
+  syncTaste = () => {
+    for (const entry of entries) {
+      const {id, button, item, name, kind} = entry;
+      if (button.disabled) continue;
+      const selected = playing === id;
+      const state = !selected ? 'idle'
+        : A.ended ? 'ended'
+        : !A.paused && !A.error && !audioError ? 'playing' : 'paused';
+      const duration = selected && Number.isFinite(A.duration) ? A.duration : entry.duration;
+      const position = !selected ? 0 : scrubbing ? scrubTime : pendingSeek?.id === id ? pendingSeek.time : A.currentTime;
+      const share = state === 'ended' ? 1 : duration ? Math.min(1, position / duration) : 0;
+      entry.progress?.style.setProperty('--p', share.toFixed(4));
+      entry.time.textContent = state === 'idle' || state === 'ended' ? length(entry.duration) : fmt(position);
+      if (state === entry.state) continue;
+      entry.state = state;
+      item.dataset.state = state;
+      const words = {
+        idle: ['Listen', `Listen to ${name}, ${kind}, ${spoken(entry.duration)}`],
+        playing: ['Pause', `Pause ${name}`],
+        paused: ['Resume', `Resume ${name}`],
+        ended: ['Listen again', `Listen to ${name} again`],
+      }[state];
+      entry.label.textContent = words[0];
+      button.setAttribute('aria-label', words[1]);
+    }
+  };
+  // Focus stays on the entry: it is the player, so play, pause and resume all happen here.
+  for (const {id, button} of entries) button.addEventListener('click', () => toggleAudio(id));
+  syncTaste();
+}
 
 renderIntros();renderSong();$('#home-atlas').innerHTML=[samples[0],samples[2],samples[3]].map(a=>atlasCard(a,'sample')).join('');renderWorld();renderTrain();
 bindPreparedFiles();
