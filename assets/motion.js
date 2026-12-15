@@ -12,7 +12,8 @@
    - Nothing already on screen is ever hidden; a reveal never plays where nobody can see it.
    - Any pointer or key input finishes what is still arriving: the visitor's intent wins.
    - Audio states (Meet pill, moments, audio layer) belong to app.js and are never animated here.
-   - prefers-reduced-motion: no travel, no clip, no hidden sections; the hero gets one soft fade.
+   - The hero art and the Beyond photo drift a few percent behind the page (scrubbed parallax).
+   - prefers-reduced-motion: no travel, no clip, no parallax, no hidden sections; the hero gets one soft fade.
    - The section grammar finds its blocks itself: no markup changes needed for a new section. */
 (() => {
   const root = document.documentElement;
@@ -35,6 +36,13 @@
     each: 0.08,                       // s between siblings
     cap: 0.32,                        // s, longest total stagger in a group
   };
+  // Parallax amplitudes (see parallax()).
+  const DRIFT = {
+    hero: 7,        // % of the art's height, downwards as the hero scrolls out
+    photo: 4,       // ± % of the photo's height while its frame crosses the viewport
+    overscan: 1.1,  // photo scale inside its frame: 5% spare per edge, more than the ±4.4% it moves
+  };
+
   const stagger = (n) => (n > 1 ? Math.min(G.each, G.cap / (n - 1)) : 0);
   // Controls only fade: buttons carry their own transform transitions, and a transform on
   // .moment-action would shrink its stretched hit area while it moves.
@@ -51,7 +59,9 @@
   gsap.matchMedia().add({ motion: '(prefers-reduced-motion: no-preference)', reduce: '(prefers-reduced-motion: reduce)' }, (ctx) => {
     if (ctx.conditions.reduce) { softHero(); return; }
     heroEntrance();
-    return sectionReveals(ctx);
+    parallax();
+    const undoReveals = sectionReveals(ctx);
+    return () => { undoReveals?.(); root.classList.remove('m-parallax'); };
   });
 
   // Hidden routes have no size; once one is shown again, trigger positions are stale.
@@ -118,6 +128,33 @@
     // Reduced motion: no travel, no clip. The hero arrives in one short fade; sections stay put.
     if (!hero) return release();
     gsap.fromTo([...hero.children], { opacity: 0 }, { opacity: 1, duration: 0.5, ease: 'power1.out', onStart: release, clearProps: 'opacity' });
+  }
+
+  /* ---------- Parallax: the key pictures drift a little behind the page ----------
+     Calm, scroll-linked and smoothed (scrub). Transforms only, on layers nobody else animates:
+     the hero's art wrapper (the intro owns the picture and the paper pieces inside it) and the
+     pictures inside the Beyond carousel's slides (physical.js owns the slides). All three
+     carousel pictures share one offset, so a slide fading in is already in place. Between
+     triggers nothing updates; reduced motion has no parallax at all. */
+
+  function parallax() {
+    root.classList.add('m-parallax');
+    const art = hero && $('.hero-art', hero);
+    if (art) {
+      gsap.fromTo(art, { yPercent: 0 }, {
+        yPercent: DRIFT.hero, ease: 'none',
+        scrollTrigger: { trigger: hero, start: () => Math.max(0, hero.offsetTop - headerH()), end: 'bottom top', scrub: 0.6 },
+      });
+    }
+    $$('.beyond-photo').forEach((frame) => {
+      const pictures = $$('.beyond-slide picture', frame);
+      if (!pictures.length) return;
+      gsap.set(pictures, { scale: DRIFT.overscan, transformOrigin: '50% 50%' });
+      gsap.fromTo(pictures, { yPercent: -DRIFT.photo }, {
+        yPercent: DRIFT.photo, ease: 'none',
+        scrollTrigger: { trigger: frame, start: 'top bottom', end: 'bottom top', scrub: 0.6 },
+      });
+    });
   }
 
   /* ---------- Sections: one reveal grammar ----------

@@ -27,6 +27,11 @@ html.m-pending-soft #hero > * { opacity: 0; }
    right after it. Inline-block so each word can travel; words never break inside anyway. */
 [data-reveal="title"] .m-w { display: inline-block; }
 
+/* Parallax layers (motion.js sets m-parallax only when motion runs): kept on their own
+   compositor layer so the drift never repaints the picture. */
+html.m-parallax #hero .hero-art,
+html.m-parallax .beyond-slide picture { will-change: transform; }
+
 /* Print: a block that never reached its trigger must still print. */
 @media print {
   #main [style*="opacity"] { opacity: 1 !important; }
