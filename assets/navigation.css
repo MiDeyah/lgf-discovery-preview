@@ -1,25 +1,26 @@
 /* Refinement 04.1 — global navigation and the illustrated fullscreen menu.
    Loaded last. The bar keeps the logo, the paper header and the reduced links, and restores
    Ask Faraway as the permanent way into the one conversation (assets/conversation.js).
-   The menu is a contents page in the warm Paper World: "Where shall we go today?" and four equal
+   The menu is a contents page in the warm Paper World: "Make yourself at home." and four equal
    ways in (Today, Explore, Create, My Faraway, Founder Pack V2.0), built from the #ready moment
-   anatomy: a paper-cut doorway, a Fraunces title, one short line and one action footer.
-   Navigation hover and current states share one mark: a sun-yellow crayon stroke under the words. */
+   anatomy: a paper-cut doorway, a Fraunces title with a small arrow, and one short line.
+   Refinement 04.2: each way is one entry, no separate action footer. Its title carries the link
+   (Create: the conversation's button), stretched over the whole entry; Explore's title stays plain
+   and its two places are the links. Hover and current states share one mark everywhere: a
+   sun-yellow crayon stroke under the words. */
 
 :root {
   --organic-line: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 10' preserveAspectRatio='none'%3E%3Cpath d='M2.5 6.4c14-2.6 30-3.6 47-2.9 16 .7 27 2.6 42 2.2 9-.3 16-1.4 26-3' fill='none' stroke='%23f7c43b' stroke-width='4.2' stroke-linecap='round'/%3E%3C/svg%3E");
-  /* Paper grain for the doorways whose art has none of its own. */
-  --paper-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
 }
 
 /* ---------- The crayon stroke (hover and current) ---------- */
 
 .nav-primary a,
 .menu-more a,
-.way-label { position: relative; }
+.way-name { position: relative; }
 .nav-primary a::after,
 .menu-more a::after,
-.way-label::after {
+.way-name::after {
   content: '';
   position: absolute;
   left: var(--line-inset, 0px);
@@ -35,10 +36,13 @@
 .nav-primary a[aria-current=page]::after,
 .menu-more a:hover::after,
 .menu-more a[aria-current=page]::after,
-.way-foot[aria-current=page] .way-label::after { clip-path: inset(0 0 0 0); }
+.way-go[aria-current=page] .way-name::after,
+.way-sub[aria-current=page] .way-name::after,
+.way-go:focus-visible .way-name::after,
+.way-sub:focus-visible .way-name::after { clip-path: inset(0 0 0 0); }
 @media (hover: hover) {
-  .way:has(> .way-foot):hover .way-label::after,
-  .way-links .way-foot:hover .way-label::after { clip-path: inset(0 0 0 0); }
+  .way-go:hover .way-name::after,
+  .way-sub:hover .way-name::after { clip-path: inset(0 0 0 0); }
 }
 
 /* ---------- Bar ---------- */
@@ -118,7 +122,7 @@ html.menu-locked { overflow: hidden; }
   display: flex;
   flex-direction: column;
   min-height: 100%;
-  padding: clamp(28px, 5.2vh, 56px) 0 calc(clamp(20px, 3.4vh, 36px) + env(safe-area-inset-bottom, 0px));
+  padding: clamp(28px, 5.2vh, 56px) 0 calc(clamp(16px, 3vh, 36px) + env(safe-area-inset-bottom, 0px));
 }
 
 .menu-title {
@@ -161,18 +165,6 @@ html.menu-locked { overflow: hidden; }
   background: var(--sand);
   isolation: isolate;
 }
-.way-window::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: 2;
-  background: var(--paper-grain);
-  mix-blend-mode: soft-light;
-  opacity: .55;
-  pointer-events: none;
-}
-/* Stand-in art until the final illustrations: a dashed cut line round the doorway. */
-.way-window[data-placeholder] { outline: 1.5px dashed rgba(16, 40, 61, .34); outline-offset: 5px; }
 
 .way-art {
   position: absolute;
@@ -186,79 +178,107 @@ html.menu-locked { overflow: hidden; }
   transition: transform .6s var(--ease-out);
   user-select: none;
 }
-.way[data-way=today] .way-window { background: var(--sand); }
-.way[data-way=today] .way-art { --focus: 50% 70%; }
+/* Refinement 04.2: four chapters of one book, each carrying the hero's own grain (no overlay). */
+.way[data-way=today] .way-art { --focus: 50% 40%; }
 .way[data-way=explore] .way-window { background: var(--mint); }
-.way[data-way=explore] .way-art { --focus: 52% 60%; }
-.way[data-way=create] .way-window {
-  background: radial-gradient(70% 58% at 50% 56%, rgba(255, 255, 255, .08), transparent 72%), var(--blue);
-}
+.way[data-way=explore] .way-art { --focus: 50% 35%; }
+.way[data-way=create] .way-window { background: var(--blue); }
+.way[data-way=create] .way-art { --focus: 50% 50%; }
 .way[data-way=my] .way-window { background: var(--peach); }
-.way[data-way=my] .way-art { --focus: 72% 62%; }
-
-/* Create: the conversation's own orb, still, in the cobalt it opens into. */
-.way-orb {
-  position: absolute;
-  left: 50%;
-  top: 56%;
-  width: 72%;
-  aspect-ratio: 1;
-  translate: -50% -50%;
-}
-.way-orb .orb-art { display: block; width: 100%; height: 100%; }
-.way-orb .orb-art g { animation: none; }
+.way[data-way=my] .way-art { --focus: 50% 50%; }
 
 .way-title { margin-top: clamp(14px, 1.6vw, 22px); }
 .way-copy { margin-top: 6px; max-width: 30ch; color: var(--ink); }
 .way-title,
 .way-copy { text-wrap: balance; }
 
-/* One action footer: the cobalt disc and where it leads. The whole way answers it. */
-.way-foot {
-  --disc: 44px;
-  display: grid;
-  grid-template-columns: var(--disc) minmax(0, 1fr);
-  align-items: center;
-  justify-items: start;
-  column-gap: 14px;
-  width: 100%;
-  min-height: 56px;
-  padding: 16px 0 0;
+/* One entry per way. The title's link (or Create's button) is stretched over picture, title and
+   line, so the whole way answers the pointer without nesting anything interactive. */
+.way-go {
+  position: static;
+  display: inline;
+  padding: 0;
   border: 0;
   background: none;
-  color: var(--blue);
+  color: inherit;
   font: inherit;
-  font-weight: var(--wght-ui);
+  letter-spacing: inherit;
   text-align: left;
   text-decoration: none;
   cursor: pointer;
 }
-.way > .way-foot { align-self: start; }
-.way > .way-foot::before { content: ''; position: absolute; inset: 0; border-radius: 999px 999px 0 0; }
-.way-foot:focus-visible { outline: 3px solid var(--blue); outline-offset: 4px; border-radius: 14px; }
-.way-label { --line-drop: -6px; }
-.way-links { display: grid; align-content: start; }
-.way-links .way-foot + .way-foot { min-height: 52px; padding-top: 8px; }
-
-.way-disc {
-  width: var(--disc);
-  height: var(--disc);
-  display: grid;
-  place-items: center;
-  border-radius: 50%;
-  background: var(--blue);
-  color: #fff;
-  transition: transform .3s var(--ease-out), background-color .2s ease;
+.way-go::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 3;
 }
-.way-disc svg { width: 18px; height: 18px; fill: currentColor; }
-.way[data-way=create] .way-disc svg { fill: var(--sun); }
-.way-foot:active .way-disc { transform: scale(.92); }
+.way-name { --line-drop: -10px; }
+
+/* The arrow sits after the last word, never alone on a line of its own. */
+.way-arrow {
+  display: inline-block;
+  width: .62em;
+  height: .62em;
+  margin-left: .26em;
+  vertical-align: -.02em;
+  fill: none;
+  stroke: var(--blue);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform .35s var(--ease-out);
+}
+
+/* Keyboard focus rings the whole entry, in the doorway's own arch. The ring is drawn by a grid
+   item over picture, title and line only (not the row Explore's two links add to every column). */
+.way-go:focus-visible { outline: none; }
+/* Explicit cells, so the ring's grid item never pushes the entry's own parts aside. */
+.way-window { grid-area: 1 / 1; }
+.way-title { grid-area: 2 / 1; }
+.way-copy { grid-area: 3 / 1; }
+.way-links { grid-area: 4 / 1; }
+.way::before {
+  content: '';
+  grid-column: 1 / -1;
+  grid-row: 1 / 4;
+  z-index: 4;
+  border-radius: 999px 999px 14px 14px;
+  pointer-events: none;
+}
+.way:has(.way-go:focus-visible)::before { outline: 3px solid var(--blue); outline-offset: 8px; }
+@supports not selector(:has(*)) {
+  .way-go:focus-visible { outline: 3px solid var(--blue); outline-offset: 4px; border-radius: 6px; }
+}
+
+/* Explore: two places, each its own link with the same arrow and stroke, quieter than a title. */
+.way-links {
+  list-style: none;
+  display: grid;
+  align-content: start;
+  margin: 0;
+  padding: 10px 0 0;
+}
+.way-sub {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--ink);
+  font-weight: var(--wght-ui);
+  text-decoration: none;
+}
+.way-sub .way-arrow { width: 15px; height: 15px; margin-left: 7px; vertical-align: 0; stroke-width: 2.2; }
+.way-sub .way-name { --line-drop: -4px; }
+.way-sub:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; border-radius: 8px; }
 
 @media (hover: hover) {
-  .way:has(> .way-foot):hover .way-disc,
-  .way-links .way-foot:hover .way-disc { transform: scale(1.06); background: #12339a; }
-  .way:has(> .way-foot):hover .way-art { transform: scale(1.03); }
+  .way-go:hover .way-arrow,
+  .way-sub:hover .way-arrow { transform: translateX(3px); }
+  .way:has(.way-go:hover) .way-art,
+  .way:has(.way-sub:hover) .way-art { transform: scale(1.03); }
 }
+.way-go:focus-visible .way-arrow,
+.way-sub:focus-visible .way-arrow { transform: translateX(3px); }
 
 /* Secondary: the page's own places, small and quiet. */
 .menu-more {
@@ -267,7 +287,8 @@ html.menu-locked { overflow: hidden; }
   flex-wrap: wrap;
   gap: 4px clamp(20px, 2.4vw, 36px);
   margin: 0;
-  padding: clamp(36px, 6vh, 64px) 0 0;
+  /* 04.2: three-line descriptions; this gap gives back the line so the page still fits 1440x900. */
+  padding: clamp(28px, 4vh, 64px) 0 0;
 }
 .menu-more a {
   --line-drop: 5px;
@@ -310,19 +331,19 @@ html.menu-locked { overflow: hidden; }
   .way {
     grid-row: auto;
     grid-template-columns: clamp(112px, 17vw, 168px) minmax(0, 1fr);
-    grid-template-rows: auto 1fr auto;
+    grid-template-rows: auto auto 1fr;
     grid-template-areas:
       "win title"
       "win copy"
-      "action action";
+      "win links";
     column-gap: 20px;
     align-items: start;
   }
   .way-window { grid-area: win; aspect-ratio: 1 / 1.12; max-height: none; }
   .way-title { grid-area: title; margin-top: 6px; }
   .way-copy { grid-area: copy; }
-  .way > .way-foot, .way-links { grid-area: action; }
-  .way > .way-foot::before { border-radius: 999px 999px 0 0 / 999px 999px 0 0; }
+  .way-links { grid-area: links; padding-top: 6px; }
+  .way::before { grid-row: 1 / -1; border-radius: 18px; }
 }
 
 /* ---------- Phones: one column of rows; the page scrolls inside the menu ---------- */
@@ -337,8 +358,7 @@ html.menu-locked { overflow: hidden; }
   .way { grid-template-columns: clamp(96px, 29vw, 124px) minmax(0, 1fr); column-gap: 16px; }
   .way-title { margin-top: 4px; }
   .way-copy { margin-top: 4px; }
-  .way-foot { --disc: 40px; column-gap: 12px; }
-  .way-window[data-placeholder] { outline-offset: 4px; }
+  .way:has(.way-go:focus-visible)::before { outline-offset: 6px; }
 }
 
 /* The narrowest phones keep the action, in one word; it is still named "Ask Faraway". */
@@ -357,6 +377,6 @@ html.menu-locked { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) {
   .menu-panel,
   .menu-panel.open { transition-duration: .12s; }
-  .nav-ask, .nav-ask-icon svg, .way-art, .way-disc,
-  .nav-primary a::after, .menu-more a::after, .way-label::after { transition: none; }
+  .nav-ask, .nav-ask-icon svg, .way-art, .way-arrow,
+  .nav-primary a::after, .menu-more a::after, .way-name::after { transition: none; }
 }

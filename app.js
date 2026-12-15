@@ -463,7 +463,8 @@ function talkToFaraway(trigger) {
     closeMenu();
     return askFaraway();
   }
-  const origin = trigger.closest('.way')?.querySelector('.way-orb') || trigger;
+  const way = trigger.closest('.way');
+  const origin = way?.querySelector('.way-window') || trigger;
   closeMenu(false, {handover: fromMenu});
   conversation.open({opener: fromMenu ? $('#menu') : trigger, origin}).then(finishMenuHandover);
 }
@@ -813,9 +814,6 @@ if (window.FARAWAY_ASSISTANT && window.FARAWAY_MEDIA) {
   $('#ask-result').textContent = 'The scripted assistant is unavailable in this copy.';
 }
 $$('[data-nav-ask]').forEach(button => button.addEventListener('click', () => talkToFaraway(button)));
-// Create's doorway holds the conversation's own orb (a still copy of the one in #how-it-works).
-const orbArt = $('#how-it-works .orb-art');
-if (orbArt) $('[data-way-orb]')?.append(orbArt.cloneNode(true));
 $$('[data-open-conversation]').forEach(button => button.addEventListener('click', () => {
   if (!conversation) return askFaraway();
   conversation.open({opener: button, origin: button.closest('.talk-world')?.querySelector('.talk-orb')});
