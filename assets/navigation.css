@@ -240,8 +240,19 @@ html.menu-locked { overflow: hidden; }
 @supports not selector(:has(*)) {
   .way-copy::after { --cta-line: calc(100% - 1.04em); opacity: 1; transform: none; }
 }
-/* No orphaned last word in the five columns ("Enjoy / something now", not "Enjoy something / now"). */
-@media (min-width: 1101px) { .way-keep { white-space: nowrap; } }
+/* Every title sits on two lines, broken where the words part naturally ("Enjoy / something now",
+   "Discover the / Atlas of Play"): the five columns read as one even row, and on phones no title
+   breaks in an odd place ("Visit My / Faraway"). Tablets (721-900px) keep one line: every title
+   fits beside its picture there. */
+.way-line { display: block; }
+@media (min-width: 721px) and (max-width: 900px) {
+  .way-line { display: inline; }
+}
+/* From 1101px the longest line ("something now", 180px in a 186px column) always fits, so a line
+   never wraps. Below that it would overflow at the approved size, so "something now" may wrap. */
+@media (min-width: 1101px) {
+  .way-line { white-space: nowrap; }
+}
 
 /* One entry per way. The title's link (or Create's button) is stretched over picture, title and
    line, so the whole way answers the pointer without nesting anything interactive. */
