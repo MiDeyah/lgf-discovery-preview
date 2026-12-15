@@ -63,7 +63,7 @@ function renderSong() {
       ${transcriptParagraphs(song.transcript)}
     </details>`;
 }
-let lastHash=null;function route(force=false){if(lastHash===location.hash&&!force)return;lastHash=location.hash;let hash=location.hash.slice(1)||'home';if(hash==='main'){return}let [v,id]=hash.split('/');if(!['home','today','experience','create','train','atlas','world','characters','my'].includes(v)||v==='experience'&&!E[id])v='home';view=v;$$('.route').forEach(r=>r.hidden=r.id!==`route-${v}`);$$('.navlinks a').forEach(a=>a.getAttribute('href')===`#${v}`?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));$('#navlinks').classList.remove('open');$('#menu').setAttribute('aria-expanded','false');if(v==='experience'){exp=id;renderExperience();renderExperienceExtras()}if(v==='today')renderToday();if(v==='atlas')renderAtlas();if(v==='my')renderMy();window.scrollTo({top:0,behavior:'instant'});document.title=(v==='home'?"Let's Go Faraway":v==='experience'?E[exp].title:v==='my'?'My Faraway':v==='train'?'Travel adventure':v[0].toUpperCase()+v.slice(1))+" — Faraway V3"}
+let lastHash=null;function route(force=false){if(lastHash===location.hash&&!force)return;lastHash=location.hash;let hash=location.hash.slice(1)||'home';if(hash==='main'){return}let [v,id]=hash.split('/');const known=['home','today','experience','create','train','atlas','world','characters','my'].includes(v);const homeAnchor=!known?document.getElementById(hash)?.closest('#route-home')&&document.getElementById(hash):null;if(!known||v==='experience'&&!E[id])v='home';view=v;$$('.route').forEach(r=>r.hidden=r.id!==`route-${v}`);$$('#navlinks a, .nav-primary a').forEach(a=>a.getAttribute('href')===`#${homeAnchor?hash:v}`?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));closeMenu();if(v==='experience'){exp=id;renderExperience();renderExperienceExtras()}if(v==='today')renderToday();if(v==='atlas')renderAtlas();if(v==='my')renderMy();if(homeAnchor)homeAnchor.scrollIntoView({behavior:reducedMotion()?'auto':'smooth',block:'start'});else window.scrollTo({top:0,behavior:'instant'});document.title=(v==='home'?"Let's Go Faraway":v==='experience'?E[exp].title:v==='my'?'My Faraway':v==='train'?'Travel adventure':v[0].toUpperCase()+v.slice(1))+" — Faraway V3"}
 function go(v){if(location.hash==='#'+v)route(true);else{location.hash=v;route()}}window.addEventListener('hashchange',()=>route());
 
 const audioDestination = {intro: 'home', song: 'characters', atlas: 'atlas', world: 'world', create: 'create', my: 'my'};
@@ -71,6 +71,9 @@ let pendingSeek = null;
 let audioError = '';
 let requestVersion = 0;
 let visibleChapter = null;
+let scrubbing = false;
+let scrubTime = 0;
+let syncMeet = () => {};
 
 function clearAudioError() {
   if (audioError && view === 'experience' && playing === exp) $('#experience-status').textContent = '';
@@ -110,7 +113,8 @@ function start(id, autoplay = true, seekTo = null) {
       A.src = file;
     }
     A.load();
-    $('#bar-title').textContent = track.title;
+    $('#bar-title').textContent = id === 'intro' ? 'Meet Faraway' : track.title;
+    renderLayerTranscript(id);
   }
   if (seekTo !== null || A.ended) {
     pendingSeek = {id, time: seekTo ?? 0};
@@ -120,7 +124,6 @@ function start(id, autoplay = true, seekTo = null) {
     }
     applyPendingSeek();
   }
-  $('#playbar').hidden = false;
   if (view === 'experience' && exp === id) mountAudio();
   else unmountAudio();
   if (autoplay) {
@@ -152,10 +155,19 @@ function updateAudio() {
   const toggled = !A.paused && !A.ended && !A.error && !audioError;
   const action = A.ended ? 'Replay' : toggled ? 'Pause' : 'Play';
   const icon = toggled ? 'Ⅱ' : '▶';
-  $('#bar-toggle').textContent = icon;
+  $('#bar-toggle').dataset.state = toggled ? 'playing' : 'paused';
   $('#bar-toggle').setAttribute('aria-label', `${action} audio`);
-  $('#bar-progress').value = duration ? A.currentTime / duration * 100 : 0;
-  $('#bar-time').textContent = audioError || (playing ? `${fmt(A.currentTime)} / ${fmt(duration)}${A.ended ? ' · Finished' : ''}` : '');
+  const position = scrubbing ? scrubTime : (pendingSeek?.id === playing ? pendingSeek.time : A.currentTime);
+  const share = duration ? Math.min(1, position / duration) : 0;
+  const seek = $('#bar-seek');
+  if (!scrubbing) seek.value = String(Math.round(share * 1000));
+  seek.style.setProperty('--p', `${share * 100}%`);
+  seek.setAttribute('aria-valuetext', `${fmt(position)} of ${fmt(Math.round(duration))}`);
+  seek.disabled = !playing || !duration;
+  $('#bar-time').textContent = audioError || (playing ? `${fmt(position)} / ${fmt(Math.round(duration))}${A.ended ? ' · Finished' : ''}` : '');
+  $('#bar-open').hidden = !(playing && E[playing]);
+  syncLayer();
+  syncMeet();
 
   if (view === 'experience') {
     $('#play-current').textContent = active ? `${icon} ${action} adventure` : '▶ Play adventure';
@@ -263,7 +275,7 @@ function toggleAudio(id) {
 $('#bar-toggle').onclick = () => {
   if (playing) toggleAudio(playing);
 };
-$('#bar-stop').onclick = () => {
+function stopAudio() {
   ++requestVersion;
   pendingSeek = null;
   clearAudioError();
@@ -271,9 +283,16 @@ $('#bar-stop').onclick = () => {
   A.pause();
   A.removeAttribute('src');
   A.load();
-  $('#playbar').hidden = true;
   unmountAudio();
+  setTranscriptOpen(false);
   updateAudio();
+}
+$('#bar-stop').onclick = () => {
+  const wasIntro = playing === 'intro';
+  stopAudio();
+  // The close button is gone with the layer; hand focus back to the hero player it controlled.
+  const target = wasIntro && view === 'home' ? $('#meet-faraway') : $('#main');
+  target?.focus({preventScroll: true});
 };
 $('#bar-open').onclick = () => {
   if (playing) go(E[playing] ? 'experience/' + playing : audioDestination[playing]);
@@ -350,7 +369,228 @@ function renderTrain() {
     : 'The offline ZIP is unavailable in this copy.';
 }
 function renderMy(){$('#saved-list').innerHTML=data.saved.length?data.saved.map(id=>`<div class="session-item"><img src="${href(art(E[id].art))}" alt=""><div><h4>${esc(E[id].title)}</h4><span class="small">${fmt(E[id].duration)} · prepared audio</span></div><button class="btn primary" data-play="${id}">▶ Play</button><button class="btn" data-remove="${id}">Remove</button></div>`).join(''):'<p class="muted">Save an adventure to find it here next time.</p><a class="btn" href="#today" style="margin-top:12px">Find an adventure</a>';$('#intention').value=data.intention;$('#rhythm').value=data.rhythm}$('#save-intention').onclick=()=>{data.intention=$('#intention').value;data.rhythm=$('#rhythm').value;save();$('#my-status').textContent=notice()};$('#clear-intention').onclick=()=>{data.intention='';data.rhythm=rhythms[0];save();renderMy();$('#my-status').textContent='Intention cleared.'};$('#reset-local').onclick=()=>{if(confirm('Reset saved adventures, age and intention on this browser?')){data=defaults();save();renderMy();$('#my-status').textContent='Preview data reset.'}};$('#export-local').onclick=()=>{const u=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));let a=document.createElement('a');a.href=u;a.download='faraway-preview-preferences.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)};$('#import-local').onchange=async ev=>{try{const f=ev.target.files[0];if(!f||f.size>20000)throw Error();data=validate(JSON.parse(await f.text()));save();renderMy();$('#my-status').textContent='Imported. '+notice()}catch{$('#my-status').textContent='Could not import. Choose a valid Faraway preview JSON.'}ev.target.value=''};
-$('#menu').onclick=()=>{let open=$('#navlinks').classList.toggle('open');$('#menu').setAttribute('aria-expanded',String(open))};$('#atlas-search').oninput=renderAtlas;$('#atlas-category').onchange=renderAtlas;$('#atlas-clear').onclick=()=>{$('#atlas-search').value='';$('#atlas-category').value='all';renderAtlas()};document.addEventListener('click',e=>{let b=e.target.closest('button');if(!b)return;let d=b.dataset;if(d.play){go('experience/'+d.play);start(d.play)}else if(d.introPlay)toggleAudio(d.introPlay);else if(d.seek!==undefined)seekChapter(+d.seek);else if(d.age){data.age=data.age===+d.age?null:+d.age;save();renderToday()}else if(d.context){filter=d.context;renderToday()}else if(d.mode){mode=d.mode;$('#atlas-category').value='all';renderAtlas()}else if(d.atlasId)showAtlas(d.atlasId,d.atlasMode);else if(d.worldId)showWorld(d.worldId);else if(d.close)document.getElementById(d.close).hidden=true;else if(d.remove){data.saved=data.saved.filter(id=>id!==d.remove);save();renderMy()}});
+$('#menu').onclick=()=>$('#navlinks').classList.contains('open')?closeMenu(true):openMenu();$('#atlas-search').oninput=renderAtlas;$('#atlas-category').onchange=renderAtlas;$('#atlas-clear').onclick=()=>{$('#atlas-search').value='';$('#atlas-category').value='all';renderAtlas()};document.addEventListener('click',e=>{let b=e.target.closest('button');if(!b)return;let d=b.dataset;if(d.play){go('experience/'+d.play);start(d.play)}else if(d.introPlay)toggleAudio(d.introPlay);else if(d.seek!==undefined)seekChapter(+d.seek);else if(d.age){data.age=data.age===+d.age?null:+d.age;save();renderToday()}else if(d.context){filter=d.context;renderToday()}else if(d.mode){mode=d.mode;$('#atlas-category').value='all';renderAtlas()}else if(d.atlasId)showAtlas(d.atlasId,d.atlasMode);else if(d.worldId)showWorld(d.worldId);else if(d.close)document.getElementById(d.close).hidden=true;else if(d.remove){data.saved=data.saved.filter(id=>id!==d.remove);save();renderMy()}});
+
+/* ---------- Refinement 01: header menu, hero cover, narrated discovery layer ---------- */
+function reducedMotion() {
+  return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+}
+
+function openMenu() {
+  $('#navlinks').classList.add('open');
+  $('#menu-scrim').classList.add('open');
+  $('#site-header').classList.add('menu-open');
+  $('#menu').setAttribute('aria-expanded', 'true');
+  $('#menu').setAttribute('aria-label', 'Close menu');
+  const first = $$('#navlinks a').find(link => link.offsetParent !== null);
+  requestAnimationFrame(() => first?.focus());
+}
+
+function closeMenu(returnFocus = false) {
+  const menu = $('#navlinks');
+  if (!menu?.classList.contains('open')) return;
+  menu.classList.remove('open');
+  $('#menu-scrim').classList.remove('open');
+  $('#site-header').classList.remove('menu-open');
+  $('#menu').setAttribute('aria-expanded', 'false');
+  $('#menu').setAttribute('aria-label', 'Open menu');
+  if (returnFocus) $('#menu').focus();
+}
+
+function syncLayer() {
+  const open = Boolean(playing);
+  const layer = $('#playbar');
+  if (layer.hidden === open) layer.hidden = !open;
+  document.body.classList.toggle('has-player', open);
+}
+
+function renderLayerTranscript(id) {
+  const track = tracks[id];
+  const parts = track?.chapters?.length
+    ? track.chapters.map(chapter => chapter.text)
+    : Array.isArray(track?.transcript) ? track.transcript : String(track?.transcript || '').split(/\n+/);
+  const html = parts.filter(Boolean).map(part => `<p>${esc(part)}</p>`).join('');
+  $('#bar-transcript-body').innerHTML = html;
+  $('#bar-transcript-toggle').hidden = !html;
+  if (!html) setTranscriptOpen(false);
+}
+
+function setTranscriptOpen(open) {
+  $('#bar-transcript').hidden = !open;
+  $('#bar-transcript-toggle').setAttribute('aria-expanded', String(open));
+}
+
+$('#menu-scrim').addEventListener('click', () => closeMenu());
+$('#site-header').addEventListener('click', event => {
+  const link = event.target.closest('a[href^="#"]');
+  if (link && link.getAttribute('href') === location.hash) {
+    event.preventDefault();
+    route(true);
+  }
+});
+$('#site-header').addEventListener('focusout', event => {
+  if (event.relatedTarget && !$('#site-header').contains(event.relatedTarget)) closeMenu();
+});
+document.addEventListener('keydown', event => {
+  if (event.key !== 'Escape') return;
+  if ($('#navlinks').classList.contains('open')) closeMenu(true);
+  else if (!$('#bar-transcript').hidden) {
+    setTranscriptOpen(false);
+    $('#bar-transcript-toggle').focus();
+  }
+});
+
+const meet = $('#meet-faraway');
+if (meet) {
+  const intro = tracks.intro;
+  if (intro?.path) {
+    const seconds = Math.round(intro.duration || 0);
+    $('#meet-duration').textContent = `${seconds} sec`;
+    meet.setAttribute('aria-label', `Meet Faraway, play the ${seconds}-second introduction`);
+  } else {
+    meet.disabled = true;
+    $('#meet-duration').textContent = 'Unavailable';
+  }
+  // Loudness of media/w01/intro-scored.mp3 in 64 equal slices (RMS, square-root compressed, 0.2–1).
+  // The first ~3 s are music; the narration follows.
+  const INTRO_ENVELOPE = [.45,.32,.26,.27,.84,.87,.75,.63,.91,.81,.86,1,.31,.85,.89,.82,.2,.59,.69,.57,.67,.58,.31,.81,.6,.76,.7,.54,.76,.72,.73,.58,.67,.28,.8,.54,.65,.62,.79,.57,.71,.51,.61,.76,.57,.34,.65,.54,.74,.68,.42,.75,.59,.77,.65,.62,.73,.58,.29,.83,.5,.68,.62,.21];
+  const BARS = 22;
+  const levels = Array.from({length: BARS}, (_, bar) => {
+    const from = bar * INTRO_ENVELOPE.length / BARS;
+    const to = (bar + 1) * INTRO_ENVELOPE.length / BARS;
+    let sum = 0;
+    for (let i = Math.floor(from); i < Math.ceil(to); i++) {
+      sum += INTRO_ENVELOPE[i] * (Math.min(to, i + 1) - Math.max(from, i));
+    }
+    return sum / (to - from);
+  });
+  const low = Math.min(...levels);
+  const high = Math.max(...levels);
+  const wave = $('#meet-wave');
+  wave.innerHTML = levels
+    .map((level, i) => `<i style="--i:${i};--h:${(.2 + .8 * (level - low) / (high - low)).toFixed(2)}"></i>`)
+    .join('');
+  const bars = [...wave.children];
+  const elapsed = $('#meet-elapsed');
+  const seconds = Math.round(intro?.duration || 0);
+  const labels = {
+    idle: `Meet Faraway, play the ${seconds}-second introduction`,
+    playing: 'Pause Meet Faraway',
+    paused: 'Resume Meet Faraway',
+    ended: 'Replay Meet Faraway',
+  };
+  let state = 'idle';
+  let head = -1;
+  let shownSecond = -1;
+  let frame = 0;
+  let enterTimer = 0;
+
+  const meetState = () => {
+    if (playing !== 'intro') return 'idle';
+    if (A.ended) return 'ended';
+    return !A.paused && !A.error && !audioError ? 'playing' : 'paused';
+  };
+  const position = () => scrubbing ? scrubTime : pendingSeek?.id === 'intro' ? pendingSeek.time : A.currentTime;
+  const hero = $('#hero');
+
+  function paint() {
+    const duration = playing === 'intro' && Number.isFinite(A.duration) ? A.duration : intro?.duration ?? 0;
+    const time = state === 'idle' ? 0 : position();
+    const share = state === 'ended' ? 1 : duration ? Math.min(1, time / duration) : 0;
+    // At the end every bar is played and no bar is under the playhead.
+    const next = share >= 1 ? BARS : Math.min(BARS - 1, Math.floor(share * BARS));
+    if (next !== head) {
+      head = next;
+      bars.forEach((bar, i) => {
+        bar.classList.toggle('is-played', i < head);
+        bar.classList.toggle('is-head', i === head);
+      });
+    }
+    const second = Math.floor(state === 'ended' ? duration : time);
+    if (second !== shownSecond) {
+      shownSecond = second;
+      elapsed.textContent = fmt(second);
+    }
+  }
+
+  function loop() {
+    frame = 0;
+    paint();
+    // The loop runs only while the voice plays and the pill is on screen; timeupdate keeps it honest otherwise.
+    if (state === 'playing' && !hero?.classList.contains('is-offscreen')) frame = requestAnimationFrame(loop);
+  }
+
+  syncMeet = () => {
+    const next = meetState();
+    if (next !== state) {
+      if (state === 'idle' && next !== 'idle' && !reducedMotion()) {
+        clearTimeout(enterTimer);
+        meet.dataset.enter = '';
+        enterTimer = setTimeout(() => delete meet.dataset.enter, 420 + BARS * 14 + 40);
+      }
+      if (next === 'idle') {
+        clearTimeout(enterTimer);
+        delete meet.dataset.enter;
+      }
+      state = next;
+      meet.dataset.state = state;
+      if (intro?.path) meet.setAttribute('aria-label', labels[state]);
+    }
+    paint();
+    if (state === 'playing' && !frame) frame = requestAnimationFrame(loop);
+  };
+
+  // Focus stays on the pill: it is the player, so play, pause, resume and replay all happen here.
+  meet.addEventListener('click', () => toggleAudio('intro'));
+}
+
+const seekInput = $('#bar-seek');
+const trackDuration = () => Number.isFinite(A.duration) ? A.duration : tracks[playing]?.duration ?? 0;
+seekInput.addEventListener('input', () => {
+  if (!playing) return;
+  scrubbing = true;
+  scrubTime = seekInput.value / 1000 * trackDuration();
+  updateAudio();
+});
+seekInput.addEventListener('change', () => {
+  if (!playing) {
+    scrubbing = false;
+    return;
+  }
+  const time = seekInput.value / 1000 * trackDuration();
+  scrubbing = false;
+  start(playing, !A.paused, time);
+});
+
+$('#bar-ask').addEventListener('click', () => {
+  if (playing && !A.paused) {
+    ++requestVersion;
+    A.pause();
+  }
+  setTranscriptOpen(false);
+  go('create');
+  const input = $('#ask');
+  if (input && !input.disabled) requestAnimationFrame(() => input.focus());
+});
+$('#bar-transcript-toggle').addEventListener('click', () => setTranscriptOpen($('#bar-transcript').hidden));
+
+new IntersectionObserver(([entry]) => {
+  $('#site-header').classList.toggle('is-scrolled', !entry.isIntersecting);
+}).observe($('#scroll-sentinel'));
+
+const heroSection = $('#hero');
+if (heroSection) {
+  new IntersectionObserver(([entry]) => {
+    heroSection.classList.toggle('is-offscreen', !entry.isIntersecting);
+    syncMeet();
+  }).observe(heroSection);
+}
+
+new ResizeObserver(([entry]) => {
+  const height = entry.borderBoxSize?.[0]?.blockSize ?? entry.target.offsetHeight;
+  document.documentElement.style.setProperty('--player-h', `${Math.ceil(height)}px`);
+}).observe($('#playbar'));
+
 renderIntros();renderSong();$('#home-atlas').innerHTML=[samples[0],samples[2],samples[3]].map(a=>atlasCard(a,'sample')).join('');renderWorld();renderTrain();
 bindPreparedFiles();
 if (window.FARAWAY_ASSISTANT && window.FARAWAY_MEDIA) {

@@ -1,0 +1,41 @@
+/* Let's Go Faraway logo (artwork: assets/logo-lets-go-faraway.webp, 408×120, transparent).
+   Replaces the old emblem + live-text brand. Loaded after refinement.css. */
+
+.brand.brand-mark {
+  gap: 0;
+  min-height: 48px;
+  min-width: 48px;
+  padding: 2px 0;
+  border-radius: 10px;
+  line-height: 0;
+}
+
+/* Beats the inline `.brand img` sizes at every breakpoint. */
+.brand.brand-mark img.brand-logo {
+  display: block;
+  width: auto;
+  height: 54px;
+  aspect-ratio: 408 / 120;
+  object-fit: contain;
+}
+
+.brand.brand-mark:focus-visible {
+  outline: 3px solid var(--blue);
+  outline-offset: 4px;
+}
+
+.footer .brand.brand-mark img.brand-logo { height: 60px; }
+
+@media (max-width: 900px) {
+  .brand.brand-mark img.brand-logo { height: 48px; }
+  .footer .brand.brand-mark img.brand-logo { height: 54px; }
+}
+
+@media (max-width: 720px) {
+  .brand.brand-mark img.brand-logo { height: 42px; }
+  .footer .brand.brand-mark img.brand-logo { height: 48px; }
+}
+
+@media (max-width: 360px) {
+  .brand.brand-mark img.brand-logo { height: 40px; }
+}
