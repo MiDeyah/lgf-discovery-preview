@@ -1,0 +1,49 @@
+/* Layout grid overlay — press G to show or hide (design aid, not part of the page).
+   The grid follows the content wrapper (.wrap):
+   > 1200 px  24 columns · 24 px gutter · 48 px margin · max 1376 px (1440 viewport → 33 px columns)
+   721–1200   12 columns · 24 px gutter · 32 px margin
+   ≤ 720       6 columns · 16 px gutter · 18 px margin */
+
+:root {
+  --grid-columns: 24;
+  --grid-gutter: 24px;
+  --grid-margin: 48px;
+  --grid-max: 1376px;
+}
+@media (max-width: 1200px) {
+  :root { --grid-columns: 12; --grid-margin: 32px; }
+}
+@media (max-width: 720px) {
+  :root { --grid-columns: 6; --grid-gutter: 16px; --grid-margin: 18px; }
+}
+
+.grid-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  pointer-events: none;
+}
+.grid-overlay[hidden] { display: none; }
+.grid-overlay-columns {
+  width: min(100% - var(--grid-margin) * 2, var(--grid-max));
+  height: 100%;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: repeat(var(--grid-columns), minmax(0, 1fr));
+  column-gap: var(--grid-gutter);
+}
+.grid-overlay-columns i {
+  background: rgba(237, 96, 56, .09);
+  box-shadow: inset 1px 0 rgba(237, 96, 56, .28), inset -1px 0 rgba(237, 96, 56, .28);
+}
+.grid-overlay-label {
+  position: absolute;
+  left: 12px;
+  bottom: 12px;
+  padding: 6px 10px;
+  border-radius: 6px;
+  background: rgba(16, 40, 61, .88);
+  color: #fff;
+  font: 500 12px/1.3 var(--sans);
+  font-variant-numeric: tabular-nums;
+}
