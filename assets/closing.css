@@ -1,12 +1,19 @@
 /* Refinement 09 — Closing & footer.
 
    The closing: after the paper FAQ the page passes once more under the cobalt arch of the
-   conversation world (the same edge shapes as .talk-edge-in / -out), but as a brand moment, not an
-   interface: a small paper-cut doorway with its sun star, "Let's go Faraway." at the hero's size
-   with the cobalt variant of the sun stroke (type-system.css), one lead and one action.
-   Reused: the arch and hand-cut edge paths, .talk-cta (yellow pill with ink disc, conversation.css)
-   as an <a> to #today, the h2 em marker. New: the portal mark (the eyebrow doorway grown into the
-   brand emblem: arch, door, star).
+   conversation world (the same edge shape as .talk-edge-in), but as a brand moment, not an
+   interface: "Let's go Faraway." at the hero's size with the cobalt variant of the sun stroke
+   (type-system.css), one lead and one action.
+   Reused: the arch path, .talk-cta (yellow pill with ink disc, conversation.css) as an <a> to
+   #today, the h2 em marker.
+
+   Refinement 11: the small portal mark became the scene itself. Below the action the Faraway door
+   stands open on a cobalt hill at dusk, a sunny valley beyond it and a path leading in, so the page
+   ends where the hero began: an invitation to step through. The picture's sky is the section's own
+   cobalt (colour-matched in _review/r11/tools/blend_ground.py) and its top is feathered into it, so
+   text and scene are one ground. The footer's paper lies over the scene's foot along the old
+   cobalt edge (the same scissors, now cut from paper), with the soft cast shadow the Beyond ground
+   and Our World use.
 
    The footer: paper again, a utility layer. Brand, two link groups (the page's anchors; the menu's
    product ways), then the preview line. Links reuse the header's sun crayon stroke (--organic-line,
@@ -31,20 +38,50 @@
 
 .closing-edge { display: block; width: 100%; fill: var(--blue); }
 .closing-edge-in { height: var(--edge-in); margin-bottom: -1px; }
-.closing-edge-out { height: var(--edge-out); margin-top: -1px; }
 
 .closing-body { background: var(--blue); }
 .closing-inner {
+  position: relative;
+  z-index: 1;
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: clamp(28px, 4.4vw, 64px) 0 clamp(44px, 6vw, 88px);
+  padding: clamp(36px, 5vw, 72px) 0 0;
 }
 
-.closing-portal { width: clamp(52px, 5vw, 68px); height: auto; margin-bottom: clamp(18px, 2.4vw, 30px); overflow: visible; }
-.closing-portal-arch { fill: var(--paper); }
-.closing-portal-door { fill: var(--sun); }
-.closing-portal-star { fill: var(--sun); }
+/* ---------- The door: the picture the page ends on ---------- */
+
+.closing-scene { position: relative; overflow: hidden; margin: clamp(12px, 2vw, 28px) 0 0; }
+.closing-scene picture { display: block; max-width: 2100px; margin: 0 auto; }
+.closing-art {
+  display: block;
+  width: 100%;
+  height: auto;
+  /* 2:1: a little meadow is cut from the foot, never the star; the door's top stays clear of the
+     feather that melts the sky into the section. */
+  aspect-ratio: 2 / 1;
+  object-fit: cover;
+  object-position: 50% 0;
+  -webkit-mask: linear-gradient(to bottom, transparent 0, #000 6%);
+  mask: linear-gradient(to bottom, transparent 0, #000 6%);
+}
+/* Past 2100px the scene stops growing; its sides melt into the cobalt as its sky does. */
+@media (min-width: 2101px) {
+  .closing-art {
+    -webkit-mask: linear-gradient(to bottom, transparent 0, #000 6%), linear-gradient(to right, transparent, #000 9%, #000 91%, transparent);
+    -webkit-mask-composite: source-in;
+    mask: linear-gradient(to bottom, transparent 0, #000 6%), linear-gradient(to right, transparent, #000 9%, #000 91%, transparent);
+    mask-composite: intersect;
+  }
+}
+.closing-scene .closing-edge { position: absolute; left: 0; width: 100%; height: var(--edge-out); pointer-events: none; }
+.closing-scene .closing-edge-foot { bottom: -1px; fill: var(--paper); }
+.closing-scene .closing-edge-shade { bottom: 5px; height: calc(var(--edge-out) + 6px); fill: rgba(10, 22, 70, .35); filter: blur(7px); }
+
+@media (max-width: 600px) {
+  .closing-art { height: auto; aspect-ratio: 1; object-position: 50% 0; }
+  .closing-scene { margin-top: 12px; }
+}
 
 #route-home > .closing h2 { max-width: 14ch; margin: 0 auto; color: #fff; text-wrap: balance; }
 .closing .closing-lead {
