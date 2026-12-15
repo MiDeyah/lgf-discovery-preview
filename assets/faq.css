@@ -1,0 +1,84 @@
+/* Refinement 08 — FAQ: a quiet single column of questions after Our World, before the closing.
+
+   Reused: the heading grammar (.eyebrow doorway, h2 em sun marker, .ts-lede: type-system.css) and
+   the centred intro of Our World (.world-head). New here: .faq-item, one accordion row built on
+   native <details>/<summary>, so the browser owns the expanded state, keyboard (Enter/Space) and
+   find-in-page. Rows open independently; nothing scrolls or moves focus when one opens. */
+
+.faq-head { text-align: center; }
+.faq-head h2 { max-width: none; }
+#route-home > .faq h2 { margin-bottom: 0; }
+.faq-head p { max-width: 46ch; margin: clamp(14px, 1.5vw, 20px) auto 0; color: var(--ink); }
+
+.faq-list {
+  max-width: 46rem;
+  margin: clamp(32px, 4vw, 52px) auto 0;
+  border-bottom: 1px solid var(--line);
+}
+
+/* The base sheet pads every .faq details; the row now sets its own rhythm. */
+.faq .faq-item { border-top: 1px solid var(--line); padding: 0; }
+
+.faq-item > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  min-height: 64px;
+  padding: 16px 2px;
+  list-style: none;
+  cursor: pointer;
+  font-family: var(--font-display);
+  font-optical-sizing: auto;
+  font-size: var(--step-lede);
+  line-height: 1.3;
+  letter-spacing: var(--track-h4);
+  color: var(--ink);
+  text-wrap: balance;
+  -webkit-tap-highlight-color: transparent;
+}
+.faq-item > summary::-webkit-details-marker { display: none; }
+.faq-item > summary:hover, .faq-item[open] > summary { color: var(--blue); }
+
+/* Plus that turns into a minus: two hand-weight bars in one 32px disc. */
+.faq-icon {
+  position: relative;
+  flex: 0 0 32px;
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  color: var(--blue);
+  background: var(--white);
+}
+.faq-icon::before, .faq-icon::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 12px;
+  height: 2px;
+  margin: -1px 0 0 -6px;
+  border-radius: 2px;
+  background: currentColor;
+}
+.faq-icon::after { transform: rotate(90deg); }
+.faq-item[open] .faq-icon::after { transform: rotate(0deg); }
+.faq-item > summary:hover .faq-icon { border-color: var(--blue); }
+
+.faq-a { padding: 0 54px 24px 2px; }
+.faq .faq-a p { margin: 0; max-width: 62ch; color: var(--ink); }
+.faq .faq-a p + p { margin-top: 10px; }
+.faq-a a { color: var(--blue); }
+
+@media (max-width: 720px) {
+  .faq-item > summary { gap: 14px; min-height: 60px; padding: 14px 0; }
+  .faq-a { padding: 0 0 20px; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .faq-icon::after { transition: transform .32s cubic-bezier(.22, 1, .36, 1); }
+  .faq-item > summary, .faq-icon { transition: color .2s ease-out, border-color .2s ease-out; }
+  .faq-item[open] .faq-a { animation: faq-open .36s cubic-bezier(.22, 1, .36, 1); }
+  @keyframes faq-open { from { opacity: 0; transform: translateY(-4px); } }
+}
