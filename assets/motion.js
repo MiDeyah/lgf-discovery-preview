@@ -1,4 +1,4 @@
-/* Motion layer · BauBau
+/* Motion layer
    GSAP 3.15.1 core + ScrollTrigger, served locally from assets/vendor/gsap (no third-party request).
    Concept: _review/motion/konzept.md (variant C).
 

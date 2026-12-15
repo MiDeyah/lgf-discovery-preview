@@ -1,4 +1,4 @@
-/* Motion layer · BauBau. Loaded after type-system.css; driven by assets/motion.js.
+/* Motion layer. Loaded after type-system.css; driven by assets/motion.js.
    Only a pre-paint guard for the hero and hooks GSAP drives through custom properties, so the
    layer composes with the page's own transforms, hover transitions and keyframes. */
 
