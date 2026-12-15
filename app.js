@@ -66,7 +66,7 @@ function renderSong() {
       <a class="btn" download="Faraway-A-World-of-Colours.mp3" href="${esc(href(song.download || song.path))}">↓ Song</a>
     </div>`;
 }
-let lastHash=null,routed=false;function route(force=false){if(lastHash===location.hash&&!force)return;lastHash=location.hash;const firstRoute=!routed;routed=true;let hash=location.hash.slice(1)||'home';if(hash==='main'){return}let [v,id]=hash.split('/');const known=['home','today','experience','create','train','atlas','world','characters','my'].includes(v);const homeAnchor=!known?document.getElementById(hash)?.closest('#route-home')&&document.getElementById(hash):null;if(!known||v==='experience'&&!E[id])v='home';const prevView=view;view=v;$$('.route').forEach(r=>r.hidden=r.id!==`route-${v}`);$$('#navlinks a').forEach(a=>a.getAttribute('href')===`#${homeAnchor?hash:v}`?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));closeMenu();if(v==='experience'){exp=id;renderExperience();renderExperienceExtras()}if(v==='today')renderToday();if(v==='atlas')renderAtlas();if(v==='my')renderMy();if(homeAnchor){/* Two frames later: the motion layer refreshes ScrollTrigger on hashchange, and a refresh restores the old scroll position, cancelling a scroll already under way. */lockAnchorSpy(hash);requestAnimationFrame(()=>requestAnimationFrame(()=>homeAnchor.scrollIntoView({behavior:reducedMotion()?'auto':'smooth',block:'start'})))}else if(!firstRoute&&v==='home'&&prevView==='home'&&window.scrollY>0){/* The logo on the landing page: back to its top, the same calm way as the anchors. */lockAnchorSpy(null);requestAnimationFrame(()=>requestAnimationFrame(()=>window.scrollTo({top:0,behavior:reducedMotion()?'instant':'smooth'})))}else window.scrollTo({top:0,behavior:'instant'});updateAnchorSpy();document.title=(v==='home'?"Let's Go Faraway":v==='experience'?E[exp].title:v==='my'?'My Faraway':v==='train'?'Travel adventure':v[0].toUpperCase()+v.slice(1))+" — Faraway V3"}
+let lastHash=null,routed=false;function route(force=false){if(lastHash===location.hash&&!force)return;lastHash=location.hash;const firstRoute=!routed;routed=true;let hash=location.hash.slice(1)||'home';if(hash==='main'){return}let [v,id]=hash.split('/');const known=['home','today','experience','create','train','atlas','world','characters','my'].includes(v);const homeAnchor=!known?document.getElementById(hash)?.closest('#route-home')&&document.getElementById(hash):null;if(!known||v==='experience'&&!E[id])v='home';const prevView=view;/* Today's place, read before the routes swap (a shorter page would clamp it). */if(prevView==='today'&&v!=='today')todayScroll=window.scrollY;view=v;$$('.route').forEach(r=>r.hidden=r.id!==`route-${v}`);$$('#navlinks a').forEach(a=>a.getAttribute('href')===`#${homeAnchor?hash:v}`?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));/* Refinement 13.1: the landing page keeps its anchors; every product route shows the product. An experience or the travel pack belongs to Today. */$('.nav-landing').hidden=v!=='home';$('.nav-app').hidden=v==='home';$$('.nav-app a').forEach(a=>{const to=a.getAttribute('href').slice(1),cur=to===v?'page':to==='today'&&(v==='experience'||v==='train')?'true':null;cur?a.setAttribute('aria-current',cur):a.removeAttribute('aria-current')});if(v!=='today')setFilterPanel(false);closeMenu();if(v==='experience'){exp=id;renderExperience();renderExperienceExtras()}if(v==='today')renderToday();if(v==='atlas')renderAtlas();if(v==='my')renderMy();if(homeAnchor){/* Two frames later: the motion layer refreshes ScrollTrigger on hashchange, and a refresh restores the old scroll position, cancelling a scroll already under way. */lockAnchorSpy(hash);requestAnimationFrame(()=>requestAnimationFrame(()=>homeAnchor.scrollIntoView({behavior:reducedMotion()?'auto':'smooth',block:'start'})))}else if(!firstRoute&&v==='home'&&prevView==='home'&&window.scrollY>0){/* The logo on the landing page: back to its top, the same calm way as the anchors. */lockAnchorSpy(null);requestAnimationFrame(()=>requestAnimationFrame(()=>window.scrollTo({top:0,behavior:reducedMotion()?'instant':'smooth'})))}else if(v==='today'&&(prevView==='experience'||prevView==='train')){/* Back from an experience or the pack: the same place, the same card. */const y=todayScroll,back=todayReturn&&[...$$('#today-list a[href]')].find(a=>a.getAttribute('href')===todayReturn);/* Two frames, as for the anchors: the motion layer's refresh on hashchange would undo it. */requestAnimationFrame(()=>requestAnimationFrame(()=>{window.scrollTo({top:y,behavior:'instant'});back?.focus({preventScroll:true})}))}else window.scrollTo({top:0,behavior:'instant'});updateAnchorSpy();document.title=(v==='home'?"Let's Go Faraway":v==='experience'?E[exp].title:v==='my'?'My Faraway':v==='train'?'Travel adventure':v[0].toUpperCase()+v.slice(1))+" — Faraway V3"}
 function go(v){if(location.hash==='#'+v)route(true);else{location.hash=v;route()}}window.addEventListener('hashchange',()=>route());
 
 const audioDestination = {intro: 'home', tour: 'home', song: 'characters', atlas: 'atlas', world: 'world', create: 'create', my: 'my'};
@@ -332,7 +332,8 @@ $('#bar-stop').onclick = () => {
   const was = playing;
   stopAudio();
   // The close button is gone with the layer; hand focus back to the player on the page that started it.
-  const origin = view !== 'home' ? null
+  const origin = lastPlayer?.isConnected && lastPlayer.getClientRects().length && lastPlayer.dataset.moment === was ? lastPlayer
+    : view !== 'home' ? null
     : was === 'intro' || was === 'tour' ? $('#meet-faraway')
     : lastPlayer?.dataset.moment === was ? lastPlayer
     : document.querySelector(`#route-home [data-moment="${was}"]`);
@@ -350,7 +351,85 @@ $('#save-current').onclick = () => {
   updateSaved();
   $('#experience-status').textContent = notice();
 };
-function experienceCard(e){return `<article class="card"><img src="${href(tracks[e.id]?.art || art(e.art))}" alt=""><div class="body"><span class="tag">${fmt(e.duration)} · ${esc(e.kind)}</span><h3>${esc(e.title)}</h3><p>${esc(e.blurb)}</p><span class="small">${esc(e.adult)} · ${tracks[e.id] ? 'Prepared audio' : 'Audio unavailable'}</span><div class="actions"><button class="btn primary" data-play="${e.id}"${tracks[e.id] ? '' : ' disabled'}>▶ Play</button><a class="textlink" href="#experience/${e.id}">Details</a></div></div></article>`}const trainCard=()=>`<article class="card"><img src="${href(img('faraway-cover'))}" alt=""><div class="body"><span class="tag">Travel · Prepare once</span><h3>Little railway explorers</h3><p>Download an offline sample with three stories and activities for a long journey.</p><a class="btn primary" href="#train">Explore the pack</a></div></article>`;function renderToday(){const map={all:['colours','moon','market'],quiet:['moon'],together:['colours','market'],language:['market'],travel:[]};$('#today-list').innerHTML=map[filter].map(id=>experienceCard(E[id])).join('')+(['all','travel'].includes(filter)?trainCard():'');$$('.age').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.age===data.age)));$('#age-note').textContent=data.age?`Age ${data.age}: same draft library, with parent-led age adaptations.`:'Preschool concept · ages 3–5';$$('[data-context]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.context===filter)))}
+/* ---------- Refinement 13.1: Today ----------
+   The app variant of the Experience Card (.moment.convo-card.app-card): the experience's own
+   illustration, a type line with its icon, title, one line, and the action footer of #ready (disc,
+   action, length and what the grown-up does). The footer is the card's one big action: it plays in
+   place through the shared player (registerMoments below); Details opens the experience page.
+   Copy is the editorial layer of Refinement 13.1; lengths come from the media, what the grown-up
+   does from the experience data (adult). */
+const todayIcons = {
+  listen: '<path d="M12 4a8 8 0 0 0-8 8v5.4A2.6 2.6 0 0 0 6.6 20H8a1 1 0 0 0 1-1v-5a1 1 0 0 0-1-1H6.1v-1a5.9 5.9 0 0 1 11.8 0v1H16a1 1 0 0 0-1 1v5a1 1 0 0 0 1 1h1.4a2.6 2.6 0 0 0 2.6-2.6V12a8 8 0 0 0-8-8Z"/>',
+  together: '<circle cx="8.2" cy="7.6" r="3.1"/><circle cx="16.6" cy="9" r="2.5"/><path d="M2.6 19.6c0-3.4 2.5-6.1 5.6-6.1s5.6 2.7 5.6 6.1Z"/><path d="M15 19.6c0-2-.6-3.8-1.7-5.1.9-.6 2-1 3.3-1 2.6 0 4.8 2.7 4.8 6.1Z"/>',
+  language: '<path d="M5.2 4.5h13.6a2.7 2.7 0 0 1 2.7 2.7v7.6a2.7 2.7 0 0 1-2.7 2.7h-7.1L7.2 21v-3.5h-2a2.7 2.7 0 0 1-2.7-2.7V7.2a2.7 2.7 0 0 1 2.7-2.7Z"/>',
+  travel: '<path fill-rule="evenodd" d="M7.2 3.5h9.6A3.7 3.7 0 0 1 20.5 7.2v7.6a3.1 3.1 0 0 1-1.9 2.9l1.8 2.8h-2.5l-1.5-2.4H7.6l-1.5 2.4H3.6l1.8-2.8a3.1 3.1 0 0 1-1.9-2.9V7.2a3.7 3.7 0 0 1 3.7-3.7Zm-.9 3.9v4.4h11.4V7.4Zm1.8 7.1a1.3 1.3 0 1 0 0 2.6 1.3 1.3 0 0 0 0-2.6Zm7.8 0a1.3 1.3 0 1 0 0 2.6 1.3 1.3 0 0 0 0-2.6Z"/>',
+};
+const todayCopy = {
+  colours: {icon: 'together', type: 'Play together', copy: 'Find colours, copy movements and bring a forest back to life.', action: 'Play', involve: 'Join in', note: 'A grown-up joins in.'},
+  moon: {icon: 'listen', type: 'Quiet listening', copy: 'A gentle little mystery and a journey through the forest.', action: 'Listen', involve: 'Stay nearby', note: 'A grown-up stays nearby.'},
+  market: {icon: 'language', type: 'Family language', copy: 'Name, count and imagine fruit in your family’s language.', action: 'Play', involve: 'Join in with your words', note: 'A grown-up joins in and says the words in your family’s language.'},
+};
+const todayCategories = {all: 'All experiences', quiet: 'Quiet moments', together: 'Play together', language: 'Family language', travel: 'On the go'};
+const todayMap = {all: ['colours', 'moon', 'market', 'train'], quiet: ['moon'], together: ['colours', 'market'], language: ['market'], travel: ['train']};
+const discIcons = '<svg class="i-play" viewBox="0 0 24 24"><path d="M8.5 6.2v11.6a.8.8 0 0 0 1.2.7l9.3-5.8a.8.8 0 0 0 0-1.4L9.7 5.5a.8.8 0 0 0-1.2.7Z"/></svg><svg class="i-pause" viewBox="0 0 24 24"><rect height="13" rx="1.2" width="3.6" x="7" y="5.5"/><rect height="13" rx="1.2" width="3.6" x="13.4" y="5.5"/></svg>';
+const typeLine = (icon, text) => `<p class="app-type ts-label"><svg aria-hidden="true" viewBox="0 0 24 24">${todayIcons[icon]}</svg>${esc(text)}</p>`;
+function experienceCard(e) {
+  const c = todayCopy[e.id], length = Math.round((tracks[e.id]?.duration || e.duration) / 60);
+  return `<li class="moment convo-card app-card" data-kind="${esc(c.icon)}" data-state="idle">
+<div aria-hidden="true" class="moment-window"><img alt="" class="moment-art" decoding="async" height="714" src="${href(art(e.art))}" width="1280"/><span class="moment-progress"></span></div>
+${typeLine(c.icon, c.type)}
+<h3 class="moment-title">${esc(e.title)}</h3>
+<p class="moment-copy">${esc(c.copy)}</p>
+<div class="app-foot"><button class="moment-foot" data-label="${esc(c.action)}" data-moment="${esc(e.id)}" data-note="${esc(c.note)}" type="button"><span aria-hidden="true" class="moment-disc">${discIcons}</span><span class="moment-foot-text"><span class="moment-label">${esc(c.action)}</span><span class="app-foot-meta ts-small"><span class="moment-time">${length} min</span><span aria-hidden="true"> · </span>${esc(c.involve)}</span></span></button><a aria-label="Details: ${esc(e.title)}" class="app-details" href="#experience/${esc(e.id)}">Details</a></div>
+</li>`;
+}
+const trainCard = () => `<li class="moment convo-card app-card" data-kind="travel">
+<div aria-hidden="true" class="moment-window"><img alt="" class="moment-art" decoding="async" height="714" src="${href(img('faraway-cover'))}" width="1280"/></div>
+${typeLine('travel', 'Travel pack')}
+<h3 class="moment-title">Little railway explorers</h3>
+<p class="moment-copy">Stories and activities to take along on your next journey.</p>
+<div class="app-foot"><a aria-label="Explore the pack: Little railway explorers. Prepare before travelling." class="moment-foot" href="#train"><span aria-hidden="true" class="moment-disc"><svg class="i-go" viewBox="0 0 24 24"><path d="M5 12h12.5M12.5 6.5 18 12l-5.5 5.5" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2"/></svg></span><span class="moment-foot-text"><span class="moment-label">Explore the pack</span><span class="app-foot-meta ts-small">Prepare before travelling</span></span></a></div>
+</li>`;
+let todayScroll = 0, todayReturn = null;
+function renderToday() {
+  const ids = (todayMap[filter] || todayMap.all).filter(id => id === 'train' || E[id]);
+  const list = $('#today-list');
+  list.innerHTML = ids.length ? ids.map(id => id === 'train' ? trainCard() : experienceCard(E[id])).join('')
+    : `<li class="app-empty"><p class="ts-h4">Nothing here yet.</p><p>There are no ${esc(todayCategories[filter].toLowerCase())} in this preview. Try another kind, or tell Faraway what you have in mind.</p><button class="app-pill" data-context="all" type="button">Show all experiences</button></li>`;
+  registerMoments($$('#today-list [data-moment]'));
+  $$('#today-filters [data-context]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.context === filter)));
+  const count = ids.length === 1 ? '1 experience' : `${ids.length} experiences`;
+  $('#today-count').textContent = filter === 'all' ? count : `${count} for ${todayCategories[filter]}`;
+  renderAge();
+}
+// The age is kept (My Faraway's preferences) and shown; the library itself is the same for ages 3 to 5.
+function renderAge() {
+  $$('#today-filter-panel .age').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.age === data.age)));
+  $('#today-filter-panel [data-age-any]').setAttribute('aria-pressed', String(!data.age));
+  $('#age-note').textContent = data.age ? `Age ${data.age}: the same experiences, with simple ways for you to adapt them as you play.` : 'Every experience here is made for ages 3 to 5.';
+  const badge = $('#today-filter-badge');
+  badge.hidden = !data.age;
+  badge.textContent = data.age ? `Age ${data.age}` : '';
+  $('#today-filter-toggle').setAttribute('aria-label', data.age ? `Filters, age ${data.age} selected` : 'Filters');
+}
+const filterToggle = $('#today-filter-toggle'), filterPanel = $('#today-filter-panel');
+function setFilterPanel(open, returnFocus = false) {
+  filterPanel.hidden = !open;
+  filterToggle.setAttribute('aria-expanded', String(open));
+  if (open) filterPanel.querySelector('[aria-pressed=true]')?.focus();
+  else if (returnFocus) filterToggle.focus();
+}
+filterToggle.addEventListener('click', () => setFilterPanel(filterPanel.hidden));
+filterPanel.addEventListener('keydown', event => { if (event.key === 'Escape') { event.stopPropagation(); setFilterPanel(false, true); } });
+filterToggle.addEventListener('keydown', event => { if (event.key === 'Escape' && !filterPanel.hidden) { event.stopPropagation(); setFilterPanel(false); } });
+document.addEventListener('pointerdown', event => { if (!filterPanel.hidden && !event.target.closest('.app-filter')) setFilterPanel(false); });
+filterPanel.addEventListener('focusout', event => { if (event.relatedTarget && !event.relatedTarget.closest('.app-filter')) setFilterPanel(false); });
+$('#today-filter-panel [data-age-any]').addEventListener('click', () => { data.age = null; save(); renderAge(); });
+// Leaving Today for an experience or the pack remembers where the visitor was; coming back restores it.
+$('#today-list').addEventListener('click', event => {
+  const link = event.target.closest('a[href]');
+  if (link) todayReturn = link.getAttribute('href');
+});
 function atlasItems(){return mode==='sample'?samples:mode==='research'?D.atlas.activities:D.atlas.culturalReading}function atlasCard(a,source){let age=a.age||(a.ageMin?`${a.ageMin}–${a.ageMax}`:'');let time=a.time||(a.timeMin?`${a.timeMin}–${a.timeMax} min`:'');return `<article class="card"><img src="${href(art(a.art))}" alt=""><div class="body"><span class="tag">${esc(a.category)}${age?' · ages '+esc(age):''}${time?' · '+esc(time):''}</span><h3>${esc(a.name)}</h3><p>${esc(a.description)}</p><span class="small">${source==='sample'?'Original draft · review pending':source==='culture'?'Cultural reference · not a playable activity':'Research reference · activity review pending'}</span><div class="actions"><button class="btn" data-atlas-id="${esc(a.id)}" data-atlas-mode="${source}">Explore details →</button>${a.play?`<button class="textlink" data-play="${a.play}">▶ Hear rehearsal</button>`:''}</div></div></article>`}function renderAtlas(){let list=atlasItems(),sel=$('#atlas-category'),old=sel.value;sel.innerHTML='<option value="all">All categories</option>'+[...new Set(list.map(a=>a.category))].map(c=>`<option>${esc(c)}</option>`).join('');if([...sel.options].some(o=>o.value===old))sel.value=old;let q=$('#atlas-search').value.trim().toLowerCase(),cat=sel.value;let result=list.filter(a=>(cat==='all'||cat===a.category)&&[a.name,a.description,a.materials,a.category,a.region,a.de].filter(Boolean).join(' ').toLowerCase().includes(q));$('#atlas-grid').innerHTML=result.length?result.map(a=>atlasCard(a,mode)).join(''):'<div class="no-match">No matching examples. Try another search or category.</div>';$('#atlas-note').textContent=`${result.length} of ${list.length} ${mode==='sample'?'illustrative preschool examples':mode==='research'?'recovered research records':'recovered cultural reading records'}. No publication or gameplay approval inferred.`;$$('.atlas-mode').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===mode)));$('#atlas-detail').hidden=true}function showAtlas(id,m){mode=m;go('atlas');renderAtlas();let a=atlasItems().find(x=>x.id===id);if(!a)return;let d=$('#atlas-detail');d.innerHTML=`<h3>${esc(a.name)}</h3><p>${esc(a.description)}</p>${a.materials?`<p><b>Materials:</b> ${esc(a.materials)}</p>`:''}${a.rules?`<p><b>How to play (draft):</b> ${esc(a.rules)}</p>`:''}${a.adaptation?`<p><b>Adaptation / constraints:</b> ${esc(a.adaptation)}</p>`:''}${a.region||a.reportedPlaces?`<p><b>Reported context:</b> ${esc(a.region||a.reportedPlaces)}</p>`:''}<p><b>Source context:</b> ${esc(a.sourceLabel||a.source||'Research reference')}</p>${a.sources?`<ul class="small">${a.sources.map(r=>`<li><a class="textlink" href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.title)}</a>, ${esc(r.publisher)}</li>`).join('')}</ul>`:''}${a.note?`<p>${esc(a.note)}</p>`:''}<p class="note">${m==='sample'?'Original sample; caregiver and safety review pending.':m==='culture'?'Cultural reading only. Do not turn into a game without source and rights review.':'Research reference; source, cultural and play eligibility gates remain open.'}</p><div class="actions">${a.play?`<button class="btn primary" data-play="${a.play}">▶ Listen to rehearsal</button>`:''}${a.pack?'<a class="btn" href="#train">See travel pack</a>':''}<button class="btn" data-close="atlas-detail">Close detail</button></div>`;d.hidden=false;d.focus();d.scrollIntoView({block:'start'})}
 function renderWorld(){let ch=D.world.chapters;$('#world-chapters').innerHTML=ch.map(c=>`<button class="chapter-button" data-world-id="${esc(c.id)}"><img src="${href(art(c.art))}" alt=""><span><span class="small">CHAPTER ${c.number}</span><b>${esc(c.title)}</b><span class="small">${c.activities.length} draft activities</span></span></button>`).join('')}function showWorld(id){let c=D.world.chapters.find(x=>x.id===id);if(!c)return;let d=$('#world-detail');d.innerHTML=`<div class="eyebrow">Chapter ${c.number} · adult rehearsal</div><h3>${esc(c.title)}</h3><p>${esc(c.story)}</p><p><i>${esc(c.opening)}</i></p>${c.activities.map(a=>`<details class="transcript"><summary>${esc(a.name)} · ${a.minutes} min</summary><p><b>Materials:</b> ${esc(a.materials.join(', '))}</p><p><b>Setup:</b> ${esc(a.setup)}</p><ol>${a.steps.map(s=>`<li>${esc(s)}</li>`).join('')}</ol><p><b>Adaptation:</b> ${esc(a.adaptation)}</p><p><b>Safety:</b> ${esc(a.safety)}</p><p class="small">${esc(a.age)} · ${esc(a.status)}</p></details>`).join('')}<p class="note">${esc(D.world.status)}. ${esc(D.world.rights)}</p><button class="btn" data-close="world-detail">Close chapter</button>`;d.hidden=false;d.focus();d.scrollIntoView({block:'start'})}
 const preparedFiles = window.FARAWAY_MEDIA?.files || {};
@@ -414,7 +493,7 @@ function renderTrain() {
     : 'The offline ZIP is unavailable in this copy.';
 }
 function renderMy(){$('#saved-list').innerHTML=data.saved.length?data.saved.map(id=>`<div class="session-item"><img src="${href(art(E[id].art))}" alt=""><div><h4>${esc(E[id].title)}</h4><span class="small">${fmt(E[id].duration)} · prepared audio</span></div><button class="btn primary" data-play="${id}">▶ Play</button><button class="btn" data-remove="${id}">Remove</button></div>`).join(''):'<p class="muted">Save an adventure to find it here next time.</p><a class="btn" href="#today" style="margin-top:12px">Find an adventure</a>';$('#intention').value=data.intention;$('#rhythm').value=data.rhythm}$('#save-intention').onclick=()=>{data.intention=$('#intention').value;data.rhythm=$('#rhythm').value;save();$('#my-status').textContent=notice()};$('#clear-intention').onclick=()=>{data.intention='';data.rhythm=rhythms[0];save();renderMy();$('#my-status').textContent='Intention cleared.'};$('#reset-local').onclick=()=>{if(confirm('Reset saved adventures, age and intention on this browser?')){data=defaults();save();renderMy();$('#my-status').textContent='Preview data reset.'}};$('#export-local').onclick=()=>{const u=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));let a=document.createElement('a');a.href=u;a.download='faraway-preview-preferences.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)};$('#import-local').onchange=async ev=>{try{const f=ev.target.files[0];if(!f||f.size>20000)throw Error();data=validate(JSON.parse(await f.text()));save();renderMy();$('#my-status').textContent='Imported. '+notice()}catch{$('#my-status').textContent='Could not import. Choose a valid Faraway preview JSON.'}ev.target.value=''};
-$('#menu').onclick=()=>$('#navlinks').classList.contains('open')?closeMenu(true):openMenu();$('#atlas-search').oninput=renderAtlas;$('#atlas-category').onchange=renderAtlas;$('#atlas-clear').onclick=()=>{$('#atlas-search').value='';$('#atlas-category').value='all';renderAtlas()};document.addEventListener('click',e=>{let b=e.target.closest('button');if(!b)return;let d=b.dataset;if(d.play){go('experience/'+d.play);start(d.play)}else if(d.introPlay)toggleAudio(d.introPlay);else if(d.seek!==undefined)seekChapter(+d.seek);else if(d.age){data.age=data.age===+d.age?null:+d.age;save();renderToday()}else if(d.context){filter=d.context;renderToday()}else if(d.mode){mode=d.mode;$('#atlas-category').value='all';renderAtlas()}else if(d.atlasId)showAtlas(d.atlasId,d.atlasMode);else if(d.worldId)showWorld(d.worldId);else if(d.close)document.getElementById(d.close).hidden=true;else if(d.remove){data.saved=data.saved.filter(id=>id!==d.remove);save();renderMy()}});
+$('#menu').onclick=()=>$('#navlinks').classList.contains('open')?closeMenu(true):openMenu();$('#atlas-search').oninput=renderAtlas;$('#atlas-category').onchange=renderAtlas;$('#atlas-clear').onclick=()=>{$('#atlas-search').value='';$('#atlas-category').value='all';renderAtlas()};document.addEventListener('click',e=>{let b=e.target.closest('button');if(!b)return;let d=b.dataset;if(d.play){go('experience/'+d.play);start(d.play)}else if(d.introPlay)toggleAudio(d.introPlay);else if(d.seek!==undefined)seekChapter(+d.seek);else if(d.age){data.age=data.age===+d.age?null:+d.age;save();renderAge()}else if(d.context){filter=d.context;renderToday()}else if(d.mode){mode=d.mode;$('#atlas-category').value='all';renderAtlas()}else if(d.atlasId)showAtlas(d.atlasId,d.atlasMode);else if(d.worldId)showWorld(d.worldId);else if(d.close)document.getElementById(d.close).hidden=true;else if(d.remove){data.saved=data.saved.filter(id=>id!==d.remove);save();renderMy()}});
 
 /* ---------- Refinement 01: header menu, hero cover, narrated discovery layer ---------- */
 function reducedMotion() {
@@ -731,7 +810,7 @@ function lockAnchorSpy(hash) {
 }
 function updateAnchorSpy() {
   anchorFrame = 0;
-  anchorSpy = anchorSpy || $$('.nav-primary a[href^="#"]').map(link => [link, document.getElementById(link.getAttribute('href').slice(1))]).filter(([, section]) => section);
+  anchorSpy = anchorSpy || $$('.nav-landing a[href^="#"]').map(link => [link, document.getElementById(link.getAttribute('href').slice(1))]).filter(([, section]) => section);
   let current = '';
   if (view === 'home') {
     if (anchorLock !== null) current = anchorLock;
@@ -780,11 +859,14 @@ new ResizeObserver(([entry]) => {
 // The #ready moments and the Personal Session in "Just tell Faraway." play in place through the same
 // <audio> element as the intro, so starting one always stops the other; each player mirrors the
 // shared layer's state. Two buttons may share a track (the moon story); both show its state.
-const momentButtons = $$('#route-home [data-moment]');
-if (momentButtons.length) {
-  const length = seconds => seconds < 90 ? `${Math.round(seconds)} sec` : `${Math.round(seconds / 60)} min`;
-  const spoken = seconds => seconds < 90 ? `${Math.round(seconds)} seconds` : `${Math.round(seconds / 60)} minutes`;
-  const entries = momentButtons.map(button => {
+// Refinement 13.1: players register here, so Today's cards (rebuilt on every filter) join the
+// landing page's; a player that has left the page is dropped.
+const momentEntries = [];
+const momentLength = seconds => seconds < 90 ? `${Math.round(seconds)} sec` : `${Math.round(seconds / 60)} min`;
+const momentSpoken = seconds => seconds < 90 ? `${Math.round(seconds)} seconds` : `${Math.round(seconds / 60)} minutes`;
+function registerMoments(buttons) {
+  for (let i = momentEntries.length - 1; i >= 0; i--) if (!momentEntries[i].button.isConnected) momentEntries.splice(i, 1);
+  for (const button of buttons) {
     const id = button.dataset.moment;
     const track = tracks[id];
     const item = button.closest('.moment, [data-moment-item]') || button;
@@ -800,44 +882,44 @@ if (momentButtons.length) {
     }
     const meta = button.querySelector('.moment-meta')?.textContent || '';
     const note = button.dataset.note || '';
-    return {id, button, item, name, duration, time, idle: button.dataset.label, rest: showsLength ? length(duration) : '',
+    momentEntries.push({id, button, item, name, duration, time, idle: button.dataset.label, rest: showsLength ? momentLength(duration) : '',
       about: [meta, note].filter(Boolean).join('. ').replace(/\.?$/, '.'),
-      label: button.querySelector('.moment-label'), progress: item.querySelector('.moment-progress'), state: ''};
-  });
-
-  syncMoments = () => {
-    for (const entry of entries) {
-      const {id, button, item, name} = entry;
-      if (button.disabled) continue;
-      const selected = playing === id;
-      const state = !selected ? 'idle'
-        : finished() ? 'ended'
-        : !A.paused && !A.error && !audioError ? 'playing' : 'paused';
-      const duration = selected ? trackLength() : entry.duration;
-      const position = !selected ? 0 : scrubbing ? scrubTime : clipTime();
-      const share = state === 'ended' ? 1 : duration ? Math.min(1, position / duration) : 0;
-      entry.progress?.style.setProperty('--p', share.toFixed(4));
-      entry.time.textContent = state === 'idle' || state === 'ended' ? entry.rest : fmt(position);
-      if (state === entry.state) continue;
-      entry.state = state;
-      item.dataset.state = state;
-      const words = {
-        idle: [entry.idle, `${entry.idle}: ${name}, ${spoken(entry.duration)}. Plays here. ${entry.about === '.' ? '' : entry.about}`.trim()],
-        playing: ['Pause', `Pause ${name}`],
-        paused: ['Resume', `Resume ${name}`],
-        ended: [entry.idle, `${entry.idle} again: ${name}`],
-      }[state];
-      entry.label.textContent = words[0];
-      button.setAttribute('aria-label', words[1]);
-    }
-  };
-  // Focus stays on the button: it is the player, so play, pause and resume all happen here.
-  for (const {id, button} of entries) button.addEventListener('click', () => {
-    lastPlayer = button;
-    toggleAudio(id);
-  });
+      label: button.querySelector('.moment-label'), progress: item.querySelector('.moment-progress'), state: ''});
+    // Focus stays on the button: it is the player, so play, pause and resume all happen here.
+    button.addEventListener('click', () => {
+      lastPlayer = button;
+      toggleAudio(id);
+    });
+  }
   syncMoments();
 }
+syncMoments = () => {
+  for (const entry of momentEntries) {
+    const {id, button, item, name} = entry;
+    if (button.disabled) continue;
+    const selected = playing === id;
+    const state = !selected ? 'idle'
+      : finished() ? 'ended'
+      : !A.paused && !A.error && !audioError ? 'playing' : 'paused';
+    const duration = selected ? trackLength() : entry.duration;
+    const position = !selected ? 0 : scrubbing ? scrubTime : clipTime();
+    const share = state === 'ended' ? 1 : duration ? Math.min(1, position / duration) : 0;
+    entry.progress?.style.setProperty('--p', share.toFixed(4));
+    entry.time.textContent = state === 'idle' || state === 'ended' ? entry.rest : fmt(position);
+    if (state === entry.state) continue;
+    entry.state = state;
+    item.dataset.state = state;
+    const words = {
+      idle: [entry.idle, `${entry.idle}: ${name}, ${momentSpoken(entry.duration)}. Plays here. ${entry.about === '.' ? '' : entry.about}`.trim()],
+      playing: ['Pause', `Pause ${name}`],
+      paused: ['Resume', `Resume ${name}`],
+      ended: [entry.idle, `${entry.idle} again: ${name}`],
+    }[state];
+    entry.label.textContent = words[0];
+    button.setAttribute('aria-label', words[1]);
+  }
+};
+registerMoments($$('#route-home [data-moment]'));
 
 renderIntros();renderSong();renderWorld();renderTrain();
 bindPreparedFiles();
@@ -891,7 +973,7 @@ if (window.FARAWAY_ASSISTANT && window.FARAWAY_MEDIA) {
 }
 $$('[data-nav-ask]').forEach(button => button.addEventListener('click', () => talkToFaraway(button)));
 $$('[data-open-conversation]').forEach(button => {
-  const orb = button.closest('.talk-world')?.querySelector('.talk-orb');
+  const orb = button.closest('.talk-world, .app-ask')?.querySelector('.talk-orb, .app-ask-orb');
   const openFrom = () => {
     if (!conversation) return askFaraway();
     // Same origin, same one conversation (a minimised one comes back as it was); focus returns to

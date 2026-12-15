@@ -1,0 +1,275 @@
+/* Refinement 13.1 — the application screens, starting with Today.
+   The landing page introduces Faraway; the app helps a family enjoy it. Same tokens, type, cobalt,
+   paper, orb and Experience Card, set tighter: a compact introduction instead of a hero, one
+   conversational entry, discovery controls and a two-column grid. Loaded last.
+
+   Reused, not redefined: the header bar and its crayon stroke (refinement.css, navigation.css), the
+   eyebrow doorway and sun marker (type-system.css), the orb artwork and its ambient motion and the
+   yellow call to action .talk-cta (conversation.css), the Experience Card .moment.convo-card with
+   its action footer, disc, progress line and playing state (ready.css, conversation.css), the type
+   line of .beyond-type / .atlas-type (physical.css, atlas-map.css). New: .app-intro, .app-ask,
+   .app-pill, .app-filter, .app-grid, .app-card (+ .app-type, .app-foot, .app-details), .app-empty.
+   Documented in _review/app/components.md. */
+
+/* ---------- Application header ----------
+   One bar for the whole site. On the landing page it carries the page's anchors (scroll spy);
+   on every product route the product: Today, Atlas of Play, Our World, My Faraway, then Ask
+   Faraway and the menu. Same links, same stroke for hover and the current place. */
+.nav-primary[hidden] { display: none !important; }
+.nav-primary a[aria-current=true]::after { clip-path: inset(0 0 0 0); }
+/* Four short links fit beside the logo down to 961px; the landing anchors need 1101px. */
+@media (min-width: 961px) and (max-width: 1100px) {
+  .nav-app:not([hidden]) { display: flex; }
+}
+
+/* ---------- Compact page introduction ---------- */
+.app-route {
+  /* The landing eyebrow's doorway: blue arch, sun behind it, on paper. */
+  --eyebrow-door: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 28'%3E%3Cpath d='M1.2 27.4C.7 20.6.5 15.6 1.6 11.2 3.1 4.9 7.3.8 12.5.7c5.6-.1 9.5 4.2 10.6 10.3.8 4.6.5 10.2.2 16.1-7.3.3-14.7.4-22.1.3Z' fill='%23173fb6'/%3E%3Cpath d='M7.7 27.5c-.4-4.8-.5-8.7.2-11.7.7-3.2 2.5-5.2 4.8-5.2 2.5 0 4.1 2.1 4.7 5.2.5 3 .4 6.9.2 11.6-3.3.1-6.6.2-9.9.1Z' fill='%23f7c43b'/%3E%3C/svg%3E");
+}
+.app-intro { padding-top: clamp(28px, 3.6vw, 52px); }
+.app-route .eyebrow {
+  margin-bottom: 12px;
+  color: var(--ink);
+  letter-spacing: .035em;
+}
+.app-route .eyebrow::before {
+  content: '';
+  display: inline-block;
+  width: .86em;
+  height: 1em;
+  margin-right: .6em;
+  vertical-align: -.13em;
+  background: var(--eyebrow-door) 50% 100% / contain no-repeat;
+}
+/* A product screen, not a hero: the page title takes the section-heading step. */
+.app-intro h1 {
+  max-width: none;
+  margin: 0;
+  font-size: var(--step-h2);
+  line-height: var(--lh-h2);
+  letter-spacing: var(--track-h2);
+}
+.app-intro .ts-lede { max-width: 60ch; margin: 12px 0 0; color: var(--ink); }
+
+/* ---------- Conversational entry ----------
+   The cobalt world in one band: the approved orb (artwork and motion of "Just tell Faraway",
+   unchanged), a question, one line and the yellow call to action. It opens the one shared
+   conversation, grown from this orb (app.js); a minimised conversation comes back as it was. */
+.app-ask-wrap { margin-top: clamp(22px, 2.6vw, 34px); }
+.app-ask {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: clamp(16px, 2vw, 28px);
+  padding: clamp(14px, 1.4vw, 18px) clamp(18px, 2.4vw, 32px) clamp(14px, 1.4vw, 18px) clamp(14px, 1.6vw, 22px);
+  border-radius: 28px;
+  background: var(--blue);
+  color: #fff;
+  box-shadow: 0 18px 30px -26px rgba(6, 22, 80, .55);
+}
+.app-ask-orb {
+  position: relative;
+  width: clamp(76px, 7.4vw, 104px);
+  aspect-ratio: 1;
+  pointer-events: none;
+}
+/* The orb is a second, pointer-only way in (as in "Just tell Faraway"): the flower takes the click. */
+.app-ask-orb::before { content: ''; position: absolute; inset: 9%; z-index: 1; border-radius: 50%; pointer-events: auto; cursor: pointer; }
+@media (hover: hover) {
+  .app-ask-orb:hover .orb-petals { filter: drop-shadow(0 6px 12px rgba(6, 22, 80, .42)) brightness(1.07); }
+}
+.app-ask-text h2 { margin: 0; color: #fff; }
+.app-ask-text p { margin: 4px 0 0; color: rgba(255, 255, 255, .9); text-wrap: pretty; }
+.talk-cta.app-ask-cta { margin-top: 0; white-space: nowrap; }
+
+/* ---------- Discovery: heading, filters, categories ---------- */
+.app-discover { padding: clamp(44px, 4.6vw, 68px) 0 clamp(72px, 7vw, 112px); }
+.app-discover-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px 24px;
+}
+.app-discover-head h2 { max-width: none; margin: 0; }
+
+/* The selection pill: paper outline at rest, cobalt when chosen (the page's .pill, refined). */
+.app-pills { display: flex; flex-wrap: wrap; gap: 8px; }
+.app-categories { margin-top: clamp(16px, 1.6vw, 22px); }
+.app-pill,
+.app-filter-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 18px;
+  border: 1.5px solid rgba(16, 40, 61, .22);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink);
+  font: var(--wght-ui) 15px/1.2 var(--font-text);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color .2s ease, border-color .2s ease, color .2s ease, transform .15s ease;
+}
+.app-pill:hover,
+.app-filter-toggle:hover { border-color: var(--ink); }
+.app-pill:active,
+.app-filter-toggle:active { transform: scale(.98); }
+.app-pill[aria-pressed=true] { background: var(--blue); border-color: var(--blue); color: #fff; }
+.app-pill[aria-pressed=true]:hover { background: #12339a; border-color: #12339a; }
+.app-pill:focus-visible,
+.app-filter-toggle:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
+
+/* Filters: one compact control beside the heading; the age lives inside it. */
+.app-filter { position: relative; flex: none; }
+.app-filter-toggle { padding: 0 16px 0 13px; }
+.app-filter-toggle svg { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.app-filter-toggle svg circle { fill: var(--paper); }
+.app-filter-toggle[aria-expanded=true] { border-color: var(--ink); background: rgba(16, 40, 61, .06); }
+.app-filter-badge {
+  margin-right: -6px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--sun);
+  color: var(--ink);
+  font-size: var(--step-small);
+  line-height: 1.2;
+}
+.app-filter-badge[hidden] { display: none; }
+.app-filter-panel {
+  position: absolute;
+  z-index: 20;
+  top: calc(100% + 10px);
+  right: 0;
+  width: min(312px, calc(100vw - 36px));
+  padding: 18px 18px 16px;
+  border-radius: 20px;
+  background: var(--white);
+  box-shadow: 0 2px 4px rgba(16, 40, 61, .08), 0 24px 40px -20px rgba(16, 40, 61, .45);
+}
+.app-filter-panel[hidden] { display: none; }
+.app-filter-title { margin: 0 0 12px; color: var(--ink); }
+.app-filter-panel .app-pill { min-width: 48px; padding: 0 16px; }
+.app-filter-note { margin: 12px 0 0; color: var(--muted); }
+@media (prefers-reduced-motion: no-preference) {
+  .app-filter-panel:not([hidden]) { animation: app-pop .2s var(--ease-out); }
+}
+@keyframes app-pop { from { opacity: 0; transform: translateY(-4px); } }
+
+/* ---------- Experience grid ---------- */
+.app-grid {
+  list-style: none;
+  margin: clamp(20px, 2vw, 28px) 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(16px, 2vw, 28px);
+}
+
+/* ---------- The Experience Card, app variant ----------
+   .moment (anatomy, stretched hit area, hover on disc, label and art, playing state) +
+   .convo-card (paper card, padding, radius) + .app-card: a lighter paper on the paper page with a
+   warm shadow, the experience's own 16:9 illustration in a wide doorway, a type line, and the footer
+   split into the card's action (the whole card plays) and Details (the experience page). */
+.moment.app-card {
+  display: flex;
+  height: 100%;
+  background: var(--white);
+  box-shadow: 0 1px 2px rgba(16, 40, 61, .06), 0 20px 34px -26px rgba(16, 40, 61, .42);
+  transition: box-shadow .25s ease;
+}
+/* The doorway of #ready and the Atlas card: the oversized radii make a wide arch of any window. */
+.app-card .moment-window { aspect-ratio: 16 / 6.5; background: var(--sand); }
+.app-card .moment-art { object-position: 50% 60%; }
+.app-card[data-kind=listen] .moment-art { object-position: 50% 30%; }
+.app-card > :not(.moment-window, .app-foot) { padding-inline: 8px; }
+.app-type { display: flex; align-items: center; gap: 8px; margin: 16px 0 0; color: var(--muted); }
+.app-type svg { width: 18px; height: 18px; flex: none; fill: var(--blue); }
+.app-card .moment-title { min-height: 0; margin: 6px 0 0; }
+.app-card .moment-copy { margin: 6px 0 18px; }
+
+.app-foot {
+  align-self: stretch;
+  margin-top: auto;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 8px 0;
+  border-top: 1px solid var(--hairline);
+}
+.app-foot .moment-foot {
+  flex: 1;
+  margin: 0;
+  padding: 0;
+  grid-template-columns: var(--disc) minmax(0, 1fr);
+}
+.app-foot-meta { color: var(--muted); }
+.app-foot-meta .moment-time { padding: 0; border: 0; color: inherit; }
+.app-details {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 4px;
+  color: var(--blue);
+  font-weight: var(--wght-ui);
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 5px;
+  transition: text-decoration-color .2s ease;
+}
+.app-details:hover { text-decoration-color: var(--sun); }
+.app-details:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; border-radius: 8px; }
+
+/* Active playback: the sun ring around the card that is speaking, the cobalt-to-ink disc with its
+   pause, the yellow progress line and the breathing picture (ready.css). Paused keeps the ring. */
+.moment.app-card:is([data-state=playing], [data-state=paused]) {
+  box-shadow: 0 0 0 3px var(--sun), 0 20px 34px -26px rgba(16, 40, 61, .42);
+}
+
+/* Empty: a category with nothing in it says so and offers the way back. */
+.app-empty {
+  grid-column: 1 / -1;
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  padding: clamp(32px, 4vw, 48px) 24px;
+  border-radius: 24px;
+  background: rgba(16, 40, 61, .045);
+  text-align: center;
+}
+.app-empty p { max-width: 46ch; margin: 0; }
+.app-empty .ts-h4 { font-family: var(--font-display); font-weight: var(--wght-display); }
+
+/* ---------- Breakpoints ---------- */
+@media (max-width: 1080px) {
+  .app-card .moment-window { aspect-ratio: 16 / 8; }
+}
+@media (max-width: 720px) {
+  .app-ask {
+    grid-template-columns: auto minmax(0, 1fr);
+    row-gap: 14px;
+    padding: 14px 14px 16px;
+    border-radius: 24px;
+  }
+  .app-ask-orb { width: 72px; }
+  .talk-cta.app-ask-cta { grid-column: 1 / -1; justify-content: center; }
+  .app-discover-head { align-items: center; }
+  .app-grid { grid-template-columns: 1fr; }
+  .app-card .moment-window { aspect-ratio: 16 / 8.4; }
+  .app-pill { padding: 0 15px; }
+}
+/* Phones: once an age is set, its badge says it all; the word steps aside so the heading keeps
+   two lines. The button is still named "Filters, age 4 selected". */
+@media (max-width: 480px) {
+  .app-filter-toggle:has(.app-filter-badge:not([hidden])) .app-filter-word { display: none; }
+  .app-filter-toggle:has(.app-filter-badge:not([hidden])) .app-filter-badge { margin-right: -8px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-pill, .app-filter-toggle, .app-details, .moment.app-card { transition: none; }
+}
