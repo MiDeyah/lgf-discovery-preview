@@ -4,6 +4,20 @@
 }))),fmt=s=>`${Math.floor((s||0)/60)}:${String(Math.floor((s||0)%60)).padStart(2,'0')}`;const A=$('#audio');let playing=null,view='home',exp='colours',filter='all',mode='sample';const key='lgf-v3-preview';let data={saved:[],age:null,intention:'',rhythm:'Whenever it feels right'};let storeOK=true;const defaults=()=>({saved:[],age:null,intention:'',rhythm:'Whenever it feels right'});const intentions=['Share our home language','Discover a Sunday game','Make more things together','Listen to a bedtime story','Explore nature'],rhythms=['Whenever it feels right','Every other day','Once a week','At bedtime'];function validate(o){if(!o||typeof o!=='object'||!Array.isArray(o.saved))throw Error('invalid');return{saved:[...new Set(o.saved.filter(id=>E[id]))],age:[3,4,5].includes(o.age)?o.age:null,intention:intentions.includes(o.intention)?o.intention:'',rhythm:rhythms.includes(o.rhythm)?o.rhythm:rhythms[0]}}try{let raw=localStorage.getItem(key);if(raw)data=validate(JSON.parse(raw))}catch{storeOK=false}function save(){try{localStorage.setItem(key,JSON.stringify(data))}catch{storeOK=false}}const notice=()=>storeOK?'Saved on this browser.':'Kept for this session only; browser storage unavailable.';
 const samples=[{id:'colours',name:'Colour explorers',category:'Discovery',age:'3–5',time:'5 min',materials:'None',art:'leaf-grove',description:'Find, point to or imagine colours while Finch tells a story.',rules:'Stay with your grown-up in a safe spot. Point to something green, then blue. Make a small hand movement like a tree or a wave. Invent a colour for an imaginary animal. The audio guides each step.',adaptation:'Point, imagine, or let the grown-up choose. Seated play works.',sourceLabel:'Sprint 01 original draft; see Harvard activity guidance (ages 3–5), not validated outcome.',play:'colours'},{id:'moon',name:'A story with round things',category:'Storytelling',age:'3–5',time:'5 min',materials:'None',art:'studio-forest',description:'Listen to a moon mystery and imagine round shapes.',rules:'Sit comfortably with a grown-up nearby. Listen to Mallow and Finch. Imagine a round stone, a paper moon, or a funny moon with a hat. Talk or listen quietly.',adaptation:'There is no need to answer or look at a screen.',sourceLabel:'Sprint 01 original draft; see Harvard brain-building through play guidance.',play:'moon'},{id:'market',name:'The little fruit market',category:'Language',age:'3–5',time:'3 min',materials:'None, optional fruit pictures',art:'finch',description:'Name and count imaginary fruit in the language your family shares.',rules:'Adult chooses a fruit word and says it in the home language. Count one and two imaginary fruits. Repeat the name with a simple rhythm. Finish with a familiar goodbye.',adaptation:'No correct answer or eating required. Adult handles food and allergies.',sourceLabel:'Sprint 01 original parent-led draft; ASHA multilingual guidance; native review pending.',play:'market'},{id:'window',name:'Window discoveries',category:'Discovery',age:'3–5',time:'3–8 min',materials:'None',art:'faraway-cover',description:'Find a colour or shape outside from your train seat.',rules:'Stay seated with an adult. Pick a colour, shape or familiar thing. Point or describe what passes the window. If nothing matches, imagine it. Switch turns or stop whenever you like.',adaptation:'No race, no leaning, no walking through carriages. Use imagined objects if window view is limited.',sourceLabel:'Original situational sample; travel/child-development review pending.',pack:true},{id:'train-draw',name:'An animal carriage',category:'Making',age:'3–5',time:'5–10 min',materials:'Paper, chunky crayons',art:'faraway-kit-concept',description:'Draw an imaginary passenger or colour a simple train.',rules:'Adult sets paper and safe crayons on a stable surface. Invite the child to draw an animal passenger, or colour a carriage. Tell a tiny story about where it is going. No scissors or small loose objects.',adaptation:'Adult can draw while the child chooses a colour. Stop if space or movement makes drawing unsuitable.',sourceLabel:'Original travel printable sample; safety and developmental review pending.',pack:true}];const artMap={'atlas-peteca':'atlas/game-peteca','atlas-ampe':'atlas/game-ampe','atlas-lagori':'atlas/game-lagori','atlas-gonggi':'atlas/game-gonggi',compass:'star',book:'finch',key:'star',star:'star',forest:'leaf-grove',portal:'faraway-cover','wave-crossing':'studio-ocean','key-nook':'key-nook','treasure-hunt':'faraway-cover'};function art(n){return img(artMap[n]||(['faraway-cover','leaf-grove','studio-forest','finch','mallow','studio-ocean','studio-cosmic','key-nook','star','faraway-kit-concept','quick-play-photo'].includes(n)?n:'star'))}
 
+/* Refinement 07: the two character greetings on the landing page are passages of approved
+   narration, not new recordings. A clip plays [from, to] seconds of its source file through the
+   shared player; both ends sit inside the pause after a sentence (ffmpeg silencedetect, -35 dB). */
+const greetings = {
+  'hello-finch': {source: 'colours', clip: [2, 15.2], title: 'A hello from Finch',
+    transcript: ["Hello, little explorer! I'm Finch. In our make-believe forest, the colours have gone on holiday. Could you help me invite them back?"]},
+  'hello-mallow': {source: 'moon', clip: [2, 18.5], title: 'A hello from Mallow',
+    transcript: ["Hello, little explorer. I'm Mallow. Before we begin, find a comfortable place near your grown-up. You can listen with your eyes open or closed. You don't need to do anything at all."]},
+};
+for (const [id, greeting] of Object.entries(greetings)) {
+  const source = tracks[greeting.source];
+  if (source?.path) tracks[id] = {...greeting, path: source.path, duration: greeting.clip[1] - greeting.clip[0], locale: source.locale};
+}
+
 function transcriptParagraphs(transcript) {
   const paragraphs = Array.isArray(transcript) ? transcript : (transcript || '').split(/\n+/);
   return paragraphs.filter(Boolean).map(paragraph => `<p>${esc(paragraph)}</p>`).join('');
@@ -77,6 +91,12 @@ let syncMeet = () => {};
 let syncMoments = () => {};
 let lastPlayer = null;
 let conversationDocked = false;
+// Clip-aware playhead (see greetings): positions and lengths are in clip time, file time stays in A.
+let clipDone = false;
+const clipSpan = () => tracks[playing]?.clip || null;
+const finished = () => A.ended || clipDone;
+const clipTime = () => Math.max(0, (pendingSeek?.id === playing ? pendingSeek.time : A.currentTime) - (clipSpan()?.[0] ?? 0));
+const trackLength = () => clipSpan() ? clipSpan()[1] - clipSpan()[0] : Number.isFinite(A.duration) ? A.duration : tracks[playing]?.duration ?? 0;
 
 function clearAudioError() {
   if (audioError && view === 'experience' && playing === exp) $('#experience-status').textContent = '';
@@ -102,7 +122,8 @@ function start(id, autoplay = true, seekTo = null) {
   const version = ++requestVersion;
   const retrying = playing === id && (A.error || audioError);
   clearAudioError();
-  if (playing !== id || retrying) {
+  const fresh = playing !== id || retrying;
+  if (fresh) {
     A.pause();
     pendingSeek = null;
     playing = id;
@@ -119,6 +140,13 @@ function start(id, autoplay = true, seekTo = null) {
     $('#bar-title').textContent = id === 'intro' ? 'Meet Faraway' : track.title;
     renderLayerTranscript(id);
   }
+  // A clip starts at its own beginning, also as a replay; a seek inside it is given in clip time.
+  if (track.clip) {
+    const [from, to] = track.clip;
+    if (seekTo !== null) seekTo = from + Math.min(Math.max(0, seekTo), to - from);
+    else if (fresh || clipDone) seekTo = from;
+  }
+  clipDone = false;
   if (seekTo !== null || A.ended) {
     pendingSeek = {id, time: seekTo ?? 0};
     A.preload = 'metadata';
@@ -154,20 +182,20 @@ function unmountAudio() {
 
 function updateAudio() {
   const active = playing === exp && view === 'experience';
-  const duration = Number.isFinite(A.duration) ? A.duration : tracks[playing]?.duration ?? 0;
-  const toggled = !A.paused && !A.ended && !A.error && !audioError;
-  const action = A.ended ? 'Replay' : toggled ? 'Pause' : 'Play';
+  const duration = trackLength();
+  const toggled = !A.paused && !finished() && !A.error && !audioError;
+  const action = finished() ? 'Replay' : toggled ? 'Pause' : 'Play';
   const icon = toggled ? 'Ⅱ' : '▶';
   $('#bar-toggle').dataset.state = toggled ? 'playing' : 'paused';
   $('#bar-toggle').setAttribute('aria-label', `${action} audio`);
-  const position = scrubbing ? scrubTime : (pendingSeek?.id === playing ? pendingSeek.time : A.currentTime);
+  const position = scrubbing ? scrubTime : clipTime();
   const share = duration ? Math.min(1, position / duration) : 0;
   const seek = $('#bar-seek');
   if (!scrubbing) seek.value = String(Math.round(share * 1000));
   seek.style.setProperty('--p', `${share * 100}%`);
   seek.setAttribute('aria-valuetext', `${fmt(position)} of ${fmt(Math.round(duration))}`);
   seek.disabled = !playing || !duration;
-  $('#bar-time').textContent = audioError || (playing ? `${fmt(position)} / ${fmt(Math.round(duration))}${A.ended ? ' · Finished' : ''}` : '');
+  $('#bar-time').textContent = audioError || (playing ? `${fmt(position)} / ${fmt(Math.round(duration))}${finished() ? ' · Finished' : ''}` : '');
   $('#bar-open').hidden = !(playing && E[playing]);
   // Narrow screens: the title itself opens the adventure, so the action row keeps one line.
   const openTitle = $('#bar-open-title');
@@ -269,6 +297,19 @@ function renderExperience() {
 for (const event of ['timeupdate', 'seeked', 'play', 'pause', 'ended']) {
   A.addEventListener(event, updateAudio);
 }
+// A clip ends at its own end: the shared player pauses there and reports it finished.
+// A host without range requests cannot seek before the start is buffered; catch up once it is.
+A.addEventListener('timeupdate', () => {
+  const span = clipSpan();
+  if (!span || clipDone || A.paused || pendingSeek?.id === playing) return;
+  if (A.currentTime < span[0] - .25) {
+    if (A.seekable.length && A.seekable.end(A.seekable.length - 1) > span[0]) A.currentTime = span[0];
+    return;
+  }
+  if (A.currentTime < span[1]) return;
+  clipDone = true;
+  A.pause();
+});
 A.addEventListener('loadedmetadata', () => {
   applyPendingSeek();
   updateAudio();
@@ -277,7 +318,7 @@ A.addEventListener('error', () => {
   if (playing && A.error) showAudioError('Audio unavailable in this copy.');
 });
 function toggleAudio(id) {
-  if (playing === id && !A.paused && !A.ended && !A.error && !audioError) {
+  if (playing === id && !A.paused && !finished() && !A.error && !audioError) {
     ++requestVersion;
     A.pause();
   } else {
@@ -291,6 +332,7 @@ function stopAudio() {
   ++requestVersion;
   pendingSeek = null;
   clearAudioError();
+  clipDone = false;
   playing = null;
   A.pause();
   A.removeAttribute('src');
@@ -622,7 +664,7 @@ if (meet) {
 }
 
 const seekInput = $('#bar-seek');
-const trackDuration = () => Number.isFinite(A.duration) ? A.duration : tracks[playing]?.duration ?? 0;
+const trackDuration = trackLength;
 seekInput.addEventListener('input', () => {
   if (!playing) return;
   scrubbing = true;
@@ -756,7 +798,7 @@ if (momentButtons.length) {
     const time = button.querySelector('.moment-time');
     // A #ready footer shows the length at rest and the elapsed time while in use; the session
     // button in "Just tell Faraway." shows time only while in use (its length is in its own list).
-    const showsLength = button.classList.contains('moment-foot');
+    const showsLength = button.classList.contains('moment-foot') || button.hasAttribute('data-length');
     if (!track?.path) {
       button.disabled = true;
       time.textContent = 'Unavailable';
@@ -774,10 +816,10 @@ if (momentButtons.length) {
       if (button.disabled) continue;
       const selected = playing === id;
       const state = !selected ? 'idle'
-        : A.ended ? 'ended'
+        : finished() ? 'ended'
         : !A.paused && !A.error && !audioError ? 'playing' : 'paused';
-      const duration = selected && Number.isFinite(A.duration) ? A.duration : entry.duration;
-      const position = !selected ? 0 : scrubbing ? scrubTime : pendingSeek?.id === id ? pendingSeek.time : A.currentTime;
+      const duration = selected ? trackLength() : entry.duration;
+      const position = !selected ? 0 : scrubbing ? scrubTime : clipTime();
       const share = state === 'ended' ? 1 : duration ? Math.min(1, position / duration) : 0;
       entry.progress?.style.setProperty('--p', share.toFixed(4));
       entry.time.textContent = state === 'idle' || state === 'ended' ? entry.rest : fmt(position);
