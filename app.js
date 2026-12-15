@@ -644,16 +644,17 @@ if (momentButtons.length) {
     const name = E[id]?.title || track?.title || '';
     const duration = track?.duration || 0;
     const time = button.querySelector('.moment-time');
-    // The duration sits in the readiness line ("Plays now · 6 min"); the button shows elapsed time only while in use.
-    const lengthSlot = item.querySelector('.moment-length');
+    // A #ready footer shows the length at rest and the elapsed time while in use; the session
+    // button in "Just tell Faraway." shows time only while in use (its length is in its own list).
+    const showsLength = button.classList.contains('moment-foot');
     if (!track?.path) {
       button.disabled = true;
       time.textContent = 'Unavailable';
-      if (lengthSlot) lengthSlot.textContent = '';
-    } else if (lengthSlot) {
-      lengthSlot.textContent = ` · ${length(duration)}`;
     }
-    return {id, button, item, name, duration, time, idle: button.dataset.label,
+    const meta = button.querySelector('.moment-meta')?.textContent || '';
+    const note = button.dataset.note || '';
+    return {id, button, item, name, duration, time, idle: button.dataset.label, rest: showsLength ? length(duration) : '',
+      about: [meta, note].filter(Boolean).join('. ').replace(/\.?$/, '.'),
       label: button.querySelector('.moment-label'), progress: item.querySelector('.moment-progress'), state: ''};
   });
 
@@ -669,12 +670,12 @@ if (momentButtons.length) {
       const position = !selected ? 0 : scrubbing ? scrubTime : pendingSeek?.id === id ? pendingSeek.time : A.currentTime;
       const share = state === 'ended' ? 1 : duration ? Math.min(1, position / duration) : 0;
       entry.progress?.style.setProperty('--p', share.toFixed(4));
-      entry.time.textContent = state === 'idle' || state === 'ended' ? '' : fmt(position);
+      entry.time.textContent = state === 'idle' || state === 'ended' ? entry.rest : fmt(position);
       if (state === entry.state) continue;
       entry.state = state;
       item.dataset.state = state;
       const words = {
-        idle: [entry.idle, `${entry.idle}: ${name}, ${spoken(entry.duration)}. Plays here.`],
+        idle: [entry.idle, `${entry.idle}: ${name}, ${spoken(entry.duration)}. Plays here. ${entry.about === '.' ? '' : entry.about}`.trim()],
         playing: ['Pause', `Pause ${name}`],
         paused: ['Resume', `Resume ${name}`],
         ended: [entry.idle, `${entry.idle} again: ${name}`],

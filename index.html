@@ -37,11 +37,10 @@ h1 em,h2 em{color:inherit}h1 em{position:relative;isolation:isolate;display:inli
 </div>
 <h3 class="moment-title">While I'm making dinner</h3>
 <p class="moment-copy">A gentle audio story to keep little imaginations company while you cook.</p>
-<p class="moment-ready"><svg aria-hidden="true" class="ready-mark" viewBox="0 0 16 16"><path d="M5 3.6v8.8a.6.6 0 0 0 .9.5l7-4.4a.6.6 0 0 0 0-1L5.9 3.1a.6.6 0 0 0-.9.5Z"/></svg><span>Plays now<span class="moment-length"></span></span></p>
-<button class="moment-action" data-label="Play a story" data-moment="moon" type="button">
+<button class="moment-foot" data-label="Play a story" data-moment="moon" data-note="A grown-up stays nearby." type="button">
 <span aria-hidden="true" class="moment-disc"><svg class="i-play" viewBox="0 0 24 24"><path d="M8.5 6.2v11.6a.8.8 0 0 0 1.2.7l9.3-5.8a.8.8 0 0 0 0-1.4L9.7 5.5a.8.8 0 0 0-1.2.7Z"/></svg><svg class="i-pause" viewBox="0 0 24 24"><rect height="13" rx="1.2" width="3.6" x="7" y="5.5"/><rect height="13" rx="1.2" width="3.6" x="13.4" y="5.5"/></svg></span>
-<span class="moment-label">Play a story</span>
-<span aria-hidden="true" class="moment-time"></span>
+<span class="moment-foot-text"><span class="moment-label">Play a story</span><span class="moment-meta ts-small">No preparation needed</span></span>
+<span aria-hidden="true" class="moment-time ts-small"></span>
 </button>
 </li>
 <li class="moment" data-kind="together" data-state="idle">
@@ -51,11 +50,10 @@ h1 em,h2 em{color:inherit}h1 em{position:relative;isolation:isolate;display:inli
 </div>
 <h3 class="moment-title">A rainy afternoon at home</h3>
 <p class="moment-copy">An imaginative game to get everyone moving indoors.</p>
-<p class="moment-ready"><svg aria-hidden="true" class="ready-mark" viewBox="0 0 16 16"><path d="M5 3.6v8.8a.6.6 0 0 0 .9.5l7-4.4a.6.6 0 0 0 0-1L5.9 3.1a.6.6 0 0 0-.9.5Z"/></svg><span>Plays now<span class="moment-length"></span> · Space to move</span></p>
-<button class="moment-action" data-label="Play together" data-moment="colours" type="button">
+<button class="moment-foot" data-label="Play together" data-moment="colours" data-note="A grown-up joins in." type="button">
 <span aria-hidden="true" class="moment-disc"><svg class="i-play" viewBox="0 0 24 24"><path d="M8.5 6.2v11.6a.8.8 0 0 0 1.2.7l9.3-5.8a.8.8 0 0 0 0-1.4L9.7 5.5a.8.8 0 0 0-1.2.7Z"/></svg><svg class="i-pause" viewBox="0 0 24 24"><rect height="13" rx="1.2" width="3.6" x="7" y="5.5"/><rect height="13" rx="1.2" width="3.6" x="13.4" y="5.5"/></svg></span>
-<span class="moment-label">Play together</span>
-<span aria-hidden="true" class="moment-time"></span>
+<span class="moment-foot-text"><span class="moment-label">Play together</span><span class="moment-meta ts-small">A little room to move</span></span>
+<span aria-hidden="true" class="moment-time ts-small"></span>
 </button>
 </li>
 <li class="moment" data-kind="going">
@@ -64,10 +62,9 @@ h1 em,h2 em{color:inherit}h1 em{position:relative;isolation:isolate;display:inli
 </div>
 <h3 class="moment-title">A long journey ahead</h3>
 <p class="moment-copy">Stories, games and printable activities for the journey.</p>
-<p class="moment-ready"><svg aria-hidden="true" class="ready-mark" viewBox="0 0 16 16"><path d="M8 2.5v7M4.8 6.6 8 9.8l3.2-3.2M3 12.8h10" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"/></svg><span>Prepare before you go · Download and print</span></p>
-<a class="moment-action" href="#train">
+<a class="moment-foot" aria-label="Explore travel pack: download and print before you go. Seated play with a grown-up nearby." href="#train">
 <span aria-hidden="true" class="moment-disc"><svg class="i-go" viewBox="0 0 24 24"><path d="M5 12h12.5M12.5 6.5 18 12l-5.5 5.5" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2"/></svg></span>
-<span class="moment-label">Explore travel pack</span>
+<span class="moment-foot-text"><span class="moment-label">Explore travel pack</span><span class="moment-meta ts-small">Download &amp; print before you go</span></span>
 </a>
 </li>
 <li class="moment" data-kind="birthday">
@@ -76,13 +73,13 @@ h1 em,h2 em{color:inherit}h1 em{position:relative;isolation:isolate;display:inli
 </div>
 <h3 class="moment-title">A birthday coming up</h3>
 <p class="moment-copy">Make their special day a little more magical with personalised stories, games and adventures.</p>
-<p class="moment-ready"><svg aria-hidden="true" class="ready-mark" viewBox="0 0 16 16"><path d="M8 1.8c.3 3 2 4.7 5 5-3 .3-4.7 2-5 5-.3-3-2-4.7-5-5 3-.3 4.7-2 5-5Z"/></svg><span>Plan something personal</span></p>
-<button aria-label="Imagine a birthday: opens the scripted Faraway assistant with a birthday example" class="moment-action" data-ask-faraway="" data-ask-prompt="A birthday with Finch and a treasure hunt" type="button">
+<button class="moment-foot" aria-label="Plan a birthday: opens the scripted Faraway assistant with a birthday example. A preview, nothing is created." data-ask-faraway="" data-ask-prompt="A birthday with Finch and a treasure hunt" type="button">
 <span aria-hidden="true" class="moment-disc"><svg class="i-spark" viewBox="0 0 24 24"><path d="M12 3.5c.4 3.9 2.6 6.1 6.5 6.5-3.9.4-6.1 2.6-6.5 6.5-.4-3.9-2.6-6.1-6.5-6.5 3.9-.4 6.1-2.6 6.5-6.5Z"/><path d="M18.5 15.5c.2 1.6 1 2.4 2.5 2.5-1.5.1-2.3.9-2.5 2.5-.2-1.6-1-2.4-2.5-2.5 1.5-.1 2.3-.9 2.5-2.5Z"/></svg></span>
-<span class="moment-label">Imagine a birthday</span>
+<span class="moment-foot-text"><span class="moment-label">Plan a birthday</span><span class="moment-meta ts-small">Start with a personal idea</span></span>
 </button>
 </li>
 </ul>
+<p class="moment-note ts-small">Grown-ups stay close: nearby for the story, joining in for the game, seated beside them on the journey. Birthday planning is a scripted preview.</p>
 <div class="ready-ask">
 <div class="ready-ask-text">
 <h3 class="ready-ask-title ts-h4">Every family is different.</h3>

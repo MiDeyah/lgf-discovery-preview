@@ -99,16 +99,6 @@
   margin-top: 6px;
   color: var(--ink);
 }
-/* What it takes: plays now, or needs preparing. Shape and words, not colour alone. */
-.moment-ready {
-  display: flex;
-  align-items: flex-start;
-  gap: 7px;
-  margin-top: 8px;
-  color: var(--muted);
-}
-.ready-mark { width: 14px; height: 14px; flex: none; margin-top: 2px; fill: var(--blue); color: var(--blue); }
-.moment[data-kind=going] .ready-mark { color: var(--coral); }
 
 .moment-action {
   --disc: 40px;
@@ -129,15 +119,43 @@
   cursor: pointer;
   transition: background-color .2s ease;
 }
-/* Space between the text and the action, then every action lines up on one baseline. */
-.moment-ready { margin-bottom: 12px; }
-/* Four columns: titles hold two lines and the metadata sits on one shared line above the actions,
-   so copy, metadata and actions line up across the row whatever the text length. */
+/* ---------- Card anatomy: recognition (doorway, headline), relevance (copy), action (footer) ----------
+   Refinement 02.4. The action footer reads like a small audio player: the cobalt disc, the action
+   with what it takes underneath, the length on the right (elapsed time while it plays). It is one
+   button or link; its stretched hit area covers the whole card. No box, border or badge. */
+.moment-foot {
+  --disc: 44px;
+  position: static;
+  margin-top: auto;
+  width: 100%;
+  display: grid;
+  grid-template-columns: var(--disc) minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 14px;
+  min-height: 56px;
+  padding: 16px 0 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+.moment-foot::after { content: ''; position: absolute; inset: 0; border-radius: 999px 999px 0 0; }
+.moment-foot:focus-visible { outline: 3px solid var(--blue); outline-offset: 4px; border-radius: 14px; }
+.moment-foot:active .moment-disc { transform: scale(.92); }
+.moment-foot-text { display: grid; gap: 1px; min-width: 0; }
+.moment-foot .moment-label { color: var(--blue); font-weight: var(--wght-ui); white-space: normal; }
+.moment-meta { color: var(--muted); }
+.moment-foot .moment-time { justify-self: end; padding-left: 0; border-left: 0; color: var(--muted); }
+/* Four columns: titles hold two lines, so copy starts on one line and footers end on one line. */
 @media (min-width: 1081px) {
   .moment-title { min-height: 2.4em; }
-  .moment-ready { margin-top: auto; padding-top: 12px; min-height: calc(3em + 12px); }
-  .moment-action { margin-top: 0; }
 }
+
+/* The grown-up's part and the birthday's preview status, said once and quietly under the four. */
+.moment-note { margin-top: clamp(22px, 2.4vw, 32px); max-width: 72ch; color: var(--muted); }
 /* The whole doorway answers the one action, so each moment is a single tab stop. */
 .moment-action::after { content: ''; position: absolute; inset: 0; border-radius: 999px 999px 0 0; }
 .moment-action:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
@@ -238,18 +256,16 @@
     grid-template-areas:
       "win title"
       "win copy"
-      "win ready"
       "action action";
-    grid-template-rows: auto auto 1fr auto;
+    grid-template-rows: auto 1fr auto;
     column-gap: 20px;
     align-items: start;
   }
   .moment-window { grid-area: win; aspect-ratio: 1 / 1.12; }
   .moment-title { grid-area: title; margin-top: 6px; }
   .moment-copy { grid-area: copy; }
-  .moment-ready { grid-area: ready; margin-bottom: 0; }
-  .moment-action { grid-area: action; margin-top: 10px; }
-  .moment-action::after { border-radius: 999px 999px 0 0 / 999px 999px 0 0; }
+  .moment-foot { grid-area: action; padding-top: 14px; }
+  .moment-foot::after { border-radius: 999px 999px 0 0 / 999px 999px 0 0; }
 }
 
 @media (max-width: 900px) {
@@ -263,7 +279,7 @@
   .moment { grid-template-columns: clamp(96px, 29vw, 124px) minmax(0, 1fr); column-gap: 16px; }
   .moment-title { margin-top: 4px; }
   .moment-copy { margin-top: 4px; }
-  .moment-ready { margin-top: 6px; }
+  .moment-foot { --disc: 40px; column-gap: 12px; }
   .moment-action { --disc: 36px; font-size: 15px; min-height: 44px; gap: 9px; padding-right: 10px; }
   .moment-time { padding-left: 9px; }
   .ready-ask {
