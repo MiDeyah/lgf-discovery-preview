@@ -56,39 +56,24 @@
   background: var(--mint);
   isolation: isolate;
 }
-.moment-window img {
+/* One situational illustration per doorway (4:5 art, 640px wide): it fills the arch and stays
+   anchored to the floor, so faces and hands sit in the middle band at every portal ratio
+   (1 : 1.02 on desktop, 1 : 1.12 from tablet down). The window colours are only seen while the art loads. */
+.moment-art {
   position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
   max-width: none;
-  height: auto;
+  object-fit: cover;
+  object-position: 50% 100%;
+  transform-origin: 50% 100%;
+  transition: transform .6s var(--ease-out);
   pointer-events: none;
   user-select: none;
 }
 .moment[data-kind=quiet] .moment-window { background: var(--blue); }
 .moment[data-kind=birthday] .moment-window { background: var(--sand); }
-
-/* Quiet time: Mallow under a paper moon */
-.moment-moon { width: 70%; top: 7%; right: -4%; transform: rotate(-8deg); }
-.moment[data-kind=quiet] .moment-cast { width: 64%; left: 5%; bottom: 3%; }
-
-
-/* Scenes are cropped so the doorway's curve reads against the paper. */
-.moment-scene {
-  left: 0;
-  bottom: 0;
-  width: 100%;
-  height: 122% !important;
-  object-fit: cover;
-  transform-origin: 50% 100%;
-}
-/* Play together: Finch and Mallow in the forest, Mallow peeking in from the right */
-.moment[data-kind=together] .moment-scene { object-position: 57% 100%; }
-/* Going somewhere: the travel pack's own cover, the animal express */
-.moment[data-kind=going] .moment-scene { height: 128% !important; object-position: 86% 100%; }
-/* Birthday (temporary, for design review): the invitation card from the printable-kit concept */
-.moment[data-kind=birthday] .moment-scene { height: 100% !important; object-position: 50% 0; }
-
-.moment-cast { transition: transform .45s var(--ease-out); transform-origin: 50% 100%; }
-.moment-scene { transition: transform .6s var(--ease-out); }
 
 .moment-progress {
   position: absolute;
@@ -201,18 +186,17 @@
 @media (hover: hover) {
   .moment:hover .moment-disc { transform: scale(1.06); background: #12339a; }
   .moment:hover .moment-label { text-decoration-color: currentColor; }
-  .moment:hover .moment-cast { transform: translateY(-6px); }
-  .moment:hover .moment-scene { transform: scale(1.03); }
+  .moment:hover .moment-art { transform: scale(1.03); }
 }
 
-/* A playing moment: pause icon, label and a slow breath in its character. */
+/* A playing moment: pause icon, label, the progress line and a slow breath in its picture. */
 .moment[data-state=playing] .moment-disc { background: var(--ink); }
 @media (prefers-reduced-motion: no-preference) {
-  .moment[data-kind=quiet][data-state=playing] .moment-cast { animation: moment-float 3.2s ease-in-out infinite; }
+  .moment[data-state=playing] .moment-art { animation: moment-breathe 4s ease-in-out infinite; }
 }
-@keyframes moment-float {
-  0%, 100% { transform: translateY(0) rotate(0); }
-  50% { transform: translateY(-7px) rotate(-2deg); }
+@keyframes moment-breathe {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.025); }
 }
 
 /* ---------- The bridge to the assistant ---------- */
@@ -341,9 +325,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .moment-cast,
-  .moment-scene,
+  .moment-art,
   .moment-disc,
   .moment-disc svg { transition: none; }
-  .moment .moment-cast { animation: none !important; }
+  .moment .moment-art { animation: none !important; }
 }
