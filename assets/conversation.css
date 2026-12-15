@@ -451,6 +451,14 @@ html.convo-locked { overflow: hidden; }
 }
 
 /* ---------- Minimised: a row in the shared audio layer ---------- */
+/* The row arrives quietly: when the layer appears for the conversation alone, it fades in once
+   the room has closed back to where it came from, instead of sliding up from the bottom edge. */
+@media (prefers-reduced-motion: no-preference) {
+  .audio-layer:not([hidden]):has(> .layer-convo:not([hidden])):has(> .layer-inner[hidden]) {
+    animation: convo-layer-in .4s ease-out .6s backwards;
+  }
+}
+@keyframes convo-layer-in { from { opacity: 0; } }
 .layer-convo-inner {
   width: min(100% - 96px, 1376px);
   margin: auto;

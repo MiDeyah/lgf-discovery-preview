@@ -31,7 +31,10 @@
     speaking: 'Saying a reply aloud. Needs real speech; not used in this preview.',
   });
   const EASE_OUT = 'cubic-bezier(.16, 1, .3, 1)';
-  const EASE_IN = 'cubic-bezier(.55, 0, .7, .2)';
+  // EASE_OUT played backwards in time (the control points mirrored), for closing the room.
+  const EASE_BACK = 'cubic-bezier(.7, 0, .84, 0)';
+  const OPEN_MS = 680;
+  const CLOSE_MS = 560;   // the opening path in reverse, a little quicker: leaving should not wait
   const GREETING = { line: 'Hello there.', sub: 'Tell me a little about your day.' };
   const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), summary, [tabindex]:not([tabindex="-1"])';
   const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -43,7 +46,7 @@
   window.createFarawayConversation = ({
     assistant,            // { respond(text), act(action), examples, interrupt(), forget()? }
     orb,                  // an <svg> to show as the orb (cloned), optional
-    dockTarget = () => null, // the element a minimised conversation shrinks into
+    homeFallback = () => document.querySelector('#nav-ask'), // where the room closes into when its origin is gone
     onPlay = () => {},    // hand an experience id to the page's shared player
     onNavigate = href => { location.hash = href; },
     onChange = () => {},  // (state, { opener }) after every change: 'open' | 'minimised' | 'closed'
@@ -53,6 +56,7 @@
     let current = null;   // the reply on screen; null shows the greeting
     let earlier = [];     // replies before it, oldest first
     let opener = null;
+    let home = null;      // the element the conversation first grew out of; closing returns there
     let scrollTop = 0;
     let silenced = [];
 
@@ -584,7 +588,11 @@
       if (state === 'open') minimise();
     });
 
-    /* ---------- Motion: the orb opens into the room and folds back into the bar ---------- */
+    /* ---------- Motion: the orb opens into the room, and closing plays it backwards ----------
+       Minimise, End and Escape all return to where the conversation first came from (the page
+       orb for "Try a conversation"), measured after the page's scroll is restored. A resume from
+       the bar keeps that origin, so closing never heads for the bar. If the origin is not on
+       screen (the menu has closed, another page), the header's Ask Faraway button; else a fade. */
 
     const centre = rect => ({ x: rect.left + rect.width / 2, y: rect.top + rect.height / 2, r: Math.max(rect.width, rect.height) / 2 });
     const visible = rect => rect && rect.width > 0 && rect.bottom > 0 && rect.top < innerHeight && rect.right > 0 && rect.left < innerWidth;
@@ -603,8 +611,9 @@
       const start = visible(from) ? centre(from) : { x: innerWidth / 2, y: innerHeight / 2, r: 0 };
       const reach = Math.hypot(Math.max(start.x, innerWidth - start.x), Math.max(start.y, innerHeight - start.y));
       const target = centre(orbBox.getBoundingClientRect());
-      const motion = { duration: 680, easing: EASE_OUT };
-      orbBox.animate([
+      const motion = { duration: OPEN_MS, easing: EASE_OUT };
+      // The orb travels only when it is laid out (the narrow workspace can show the canvas instead).
+      if (target.r > 0) orbBox.animate([
         { transform: `translate(${start.x - target.x}px, ${start.y - target.y}px) scale(${Math.max(start.r, 1) / target.r})` },
         { transform: 'none' },
       ], motion);
@@ -615,6 +624,17 @@
         { clipPath: `circle(${start.r}px at ${start.x}px ${start.y}px)` },
         { clipPath: `circle(${reach}px at ${start.x}px ${start.y}px)` },
       ], motion).finished.catch(() => {});
+    }
+
+    function shownRect(element) {
+      if (!element?.isConnected) return null;
+      if (element.checkVisibility && !element.checkVisibility({ visibilityProperty: true, opacityProperty: true })) return null;
+      const rect = element.getBoundingClientRect();
+      return visible(rect) ? rect : null;
+    }
+
+    function homeRect() {
+      return shownRect(home) || shownRect(homeFallback());
     }
 
     function shrink(to) {
@@ -631,14 +651,18 @@
         return root.animate([{ opacity: 1 }, { opacity: 0 }], { duration: reducedMotion() ? 120 : 220, fill: 'forwards' })
           .finished.catch(() => {}).then(done);
       }
+      // grow() in reverse: the content leaves last-in first-out, then the circle closes on the
+      // origin while the orb travels back into it, on the opening's easing run backwards.
       const end = centre(to);
       const target = centre(orbBox.getBoundingClientRect());
       const reach = Math.hypot(Math.max(end.x, innerWidth - end.x), Math.max(end.y, innerHeight - end.y));
-      const motion = { duration: 460, easing: EASE_IN, fill: 'forwards' };
-      content().forEach(element => element.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 140, fill: 'forwards' }));
-      orbBox.animate([
+      const motion = { duration: CLOSE_MS, easing: EASE_BACK, fill: 'forwards' };
+      [...content()].reverse().forEach((element, index) => element.animate(
+        [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(10px)' }],
+        { duration: 240, delay: index * 20, easing: 'cubic-bezier(.55, 0, 1, .45)', fill: 'forwards' }));
+      if (target.r > 0) orbBox.animate([
         { transform: 'none' },
-        { transform: `translate(${end.x - target.x}px, ${end.y - target.y}px) scale(${end.r / target.r})` },
+        { transform: `translate(${end.x - target.x}px, ${end.y - target.y}px) scale(${Math.max(end.r, 1) / target.r})` },
       ], motion);
       return root.animate([
         { clipPath: `circle(${reach}px at ${end.x}px ${end.y}px)` },
@@ -663,6 +687,8 @@
         paint();
       }
       if (!resuming || !opener?.isConnected) opener = from;
+      // Where this conversation came from. A resume (from the bar) keeps the first origin.
+      if (!resuming || !home?.isConnected) home = origin || from;
       const fromRect = origin?.getBoundingClientRect() || opener?.getBoundingClientRect?.();
       state = 'open';
       lock();
@@ -679,7 +705,7 @@
       assistant.interrupt();
       unlock();
       onChange(state, { opener });
-      return shrink(dockTarget()?.getBoundingClientRect());
+      return shrink(homeRect());
     }
 
     // End it: forget the conversation and leave nothing behind.
@@ -694,7 +720,9 @@
       shown = null;
       if (wasOpen) unlock();
       onChange(state, { opener });
-      return wasOpen ? shrink(null) : Promise.resolve();
+      const back = wasOpen ? homeRect() : null;
+      home = null;
+      return wasOpen ? shrink(back) : Promise.resolve();
     }
 
     return Object.freeze({
