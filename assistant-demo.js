@@ -27,26 +27,26 @@
     const listen = (id, label) => ({ label, primary: true, play: id });
 
     function trainActions() {
-      const actions = [{ label: 'Open the fixed sample pack →', primary: true, href: '#train' }];
+      const actions = [{ label: 'Open the travel pack →', primary: true, href: '#train' }];
       const result = run('download_pack', { packId: 'train-ready' });
-      if (result.ok && trainPack) actions.push({ label: '↓ Download the ready pack', href: trainPack, download: true });
+      if (result.ok && trainPack) actions.push({ label: '↓ Download the travel pack', href: trainPack, download: true });
       return actions;
     }
 
     function jobReply(question, result) {
       const code = result.code;
       const message = {
-        queued: 'The fictional job is pending. This demo creates no files and makes no provider calls.',
-        cancelled: 'The fictional job was cancelled. The existing train pack is still available.',
-        terminal: 'This fictional job has already ended.',
+        queued: 'In the real Faraway, your animal pack would be on its way now. This preview stops here: nothing is made and nothing is charged.',
+        cancelled: 'No problem, we’ve let that one go. The travel pack is still here whenever you need it.',
+        terminal: 'That one has already finished. The travel pack is still ready for you.',
       }[code] || result.message;
       const actions = [];
       if (result.data?.jobId && result.data.status === 'pending') {
         const { jobId } = result.data;
-        actions.push({ label: 'Check simulated status', run: () => jobReply('Check status', run('get_job_status', { jobId })) });
-        actions.push({ label: 'Cancel simulation', run: () => jobReply('Cancel', run('cancel_job', { jobId })) });
+        actions.push({ label: 'Is it ready yet?', run: () => jobReply('Is it ready yet?', run('get_job_status', { jobId })) });
+        actions.push({ label: 'Never mind', run: () => jobReply('Never mind', run('cancel_job', { jobId })) });
       }
-      if (trainPack) actions.push({ label: 'Open the existing train pack', href: '#train' });
+      if (trainPack) actions.push({ label: 'Open the travel pack', href: '#train' });
       return reply(question, message, actions);
     }
 
@@ -54,14 +54,14 @@
       const result = run('preview_adaptation', { experienceId: 'train', theme: 'animals', language: 'en' });
       if (!result.ok) return reply(question, result.message);
       const { id: draftId, revision, maximumCostUsdMicros } = result.data.draft;
-      return reply(question, 'Preview an animal-themed pack. The simulated maximum is US$0.50. This example creates no files and makes no charge.', [
-        { label: 'Confirm simulation', primary: true, run: () => {
+      return reply(question, 'An animal pack made just for your journey comes later. I can show you how it would go: you’d see the most it could cost first, here up to US$0.50, and nothing is made or charged in this preview.', [
+        { label: 'Show me how it would go', primary: true, run: () => {
           const response = assistant.confirm({ draftId, revision, maximumCostUsdMicros, requestId: requestId() });
           const jobId = assistant.state().activeJobId;
           const status = response.code === 'queued' && jobId ? run('get_job_status', { jobId }) : response;
-          return jobReply('Confirm simulation', status);
+          return jobReply('Show me how it would go', status);
         } },
-        { label: 'Use the existing pack', href: '#train' },
+        { label: 'Use the travel pack', href: '#train' },
       ]);
     }
 
@@ -73,38 +73,38 @@
         return packReply(question);
       }
       if (/train|trip|travel|journey/.test(text) && find('travel').ok) {
-        return reply(question, 'The ready-made train pack includes a quiet story, guided play, a song and seated paper activities.',
+        return reply(question, 'There’s a travel pack ready for you: a quiet story, a little game, a song and paper activities to do in your seat.',
           trainActions(), { next: [{ label: 'Make it about animals', prompt: 'Prepare a custom pack with animals' }] });
       }
       if (/tamil|language|german|fruit|count/.test(text)) {
         const language = /tamil/.test(text) ? 'ta' : /german/.test(text) ? 'de' : 'en';
         const result = find('home', language);
         return reply(question, result.code === 'fallback'
-          ? 'The recording is in English. A grown-up can use the home-language guide and speak their own words.'
-          : 'Try the parent-led fruit market with the words your family already speaks.',
-        [listen('market', '▶ Start the fruit market'), { label: 'Read the home-language guide', href: '#experience/market' }]);
+          ? 'The story is told in English. A little guide helps you add the words you speak at home.'
+          : 'Visit Finch at the fruit market, and bring along the words your family already speaks.',
+        [listen('market', '▶ Visit the fruit market'), { label: 'Read the home-language guide', href: '#experience/market' }]);
       }
       if (/dinosaur/.test(text)) {
         // Refinement 03: the home-page example. Nothing about dinosaurs exists, so say so and offer
         // what is ready; turning it into dinosaurs is a future, personalised step.
         const booklet = window.FARAWAY_MEDIA.files.trainBooklet;
         if (/quiet|call|half an hour|minutes/.test(text) && find('quiet').ok) {
-          return reply(question, 'There is no dinosaur story yet. Here is a quiet while that is ready now: Mallow’s Missing Moon (6 minutes) with a grown-up nearby, then two seated paper activities from the travel booklet (about 3–8 minutes each).',
+          return reply(question, 'There’s no dinosaur story yet. Here’s a quiet while that’s ready now: Mallow’s Missing Moon (6 minutes) with you nearby, then two paper activities from the travel booklet to do in your seat (about 3–8 minutes each).',
             [listen('moon', '▶ Listen to Mallow'), ...(booklet ? [{ label: 'Open the booklet', href: booklet }] : [])]);
         }
-        return reply(question, 'A dinosaur version would be a new, personalised session. That is a future step: this scripted preview creates nothing new. Mallow’s quiet story is ready today.',
+        return reply(question, 'A dinosaur story made just for you comes later. This preview can’t make new stories yet. For now, Mallow has a quiet story ready.',
           [listen('moon', '▶ Listen to Mallow')]);
       }
       if (/quiet|dinner|sleep|bedtime|story/.test(text) && find('quiet').ok) {
-        return reply(question, 'Mallow has a short listening story with a grown-up nearby. No special materials are needed.',
+        return reply(question, 'Mallow has a short story to listen to while you stay close by. Nothing to prepare.',
           [listen('moon', '▶ Listen to Mallow')]);
       }
       if (/party|birthday|treasure|celebration|colour|color|poster|song|character|print/.test(text)) {
-        return reply(question, 'Browse the prepared song, character art and paper activities. Custom creation is a future step.',
-          [{ label: 'See the character collection', primary: true, href: '#characters' }]);
+        return reply(question, 'A party made just for your family comes later. For now, there’s a song, the characters and paper activities ready to enjoy.',
+          [{ label: 'Meet the characters', primary: true, href: '#characters' }]);
       }
-      return reply(question, 'This scripted demonstration recognises a few fictional examples. You can still choose a prepared adventure.',
-        [{ label: 'See ready-to-play options', primary: true, href: '#today' }], { fallback: true });
+      return reply(question, 'I can’t help with that one yet. This preview only knows a few examples, so try one of these, or pick something that’s ready to play.',
+        [{ label: 'Find something ready to play', primary: true, href: '#today' }], { fallback: true });
     }
 
     // Runs a reply's action. Returns { play: id } to hand over to the shared player, { reply } for
@@ -187,8 +187,8 @@
       panel.replaceChildren();
       const result = await assistant.voice({ fixtureId: fixture.id, turnId: requestId() });
       if (turn !== pendingTurn) return;
-      if (result.ok) render(reply(fixture.transcript, 'Here is the prepared offline train pack.', trainActions()));
-      else say(fixture.transcript, 'The scripted voice turn ended. You can continue by typing or choosing an example.');
+      if (result.ok) render(reply(fixture.transcript, 'Here’s the travel pack, ready to take with you.', trainActions()));
+      else say(fixture.transcript, 'That spoken example has finished. You can carry on by typing or choosing an example.');
     });
 
     // The same assistant, for any other presentation of it.
