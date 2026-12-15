@@ -5,8 +5,8 @@
    answers (04.3: Enjoy something now, Explore our world, Discover the Atlas of Play, Create
    something, Visit My Faraway), built from the #ready moment anatomy: a paper-cut doorway, a
    Fraunces title and one short line. Each answer is one entry: its title carries the link
-   (Create: the conversation's button), stretched over the whole entry. Hovering or focusing an
-   entry reveals "Let's go" with the arrow under its line.
+   (Create: the conversation's button), stretched over the whole entry. 04.6: every entry ends its
+   title with the same small arrow; hover and focus lift the doorway and draw the title's stroke.
    Hover and current states share one mark everywhere: a sun-yellow crayon stroke under the words. */
 
 :root {
@@ -123,9 +123,13 @@ html.menu-locked { overflow: hidden; }
   padding: clamp(28px, 5vh, 56px) 0 calc(clamp(28px, 5vh, 56px) + env(safe-area-inset-bottom, 0px));
 }
 
+/* 04.6: the question is centred over the five doorways; "to do?" carries the shared sun stroke
+   (type-system.css). Its small edge pieces sit to either side of it (.menu-edge-head). */
+.menu-head { position: relative; width: fit-content; max-width: 100%; margin: 0 auto clamp(24px, 4.6vh, 52px); }
 .menu-title {
-  max-width: var(--measure-h2);
-  margin: 0 0 clamp(24px, 4.6vh, 52px);
+  max-width: none;
+  margin: 0;
+  text-align: center;
   font-size: var(--step-h2);
   line-height: var(--lh-h2);
   letter-spacing: var(--track-h2);
@@ -198,56 +202,41 @@ html.menu-locked { overflow: hidden; }
    at most, and a filled first line would strand a word ("Explore our / world"). */
 .way-copy { margin-top: 6px; color: var(--ink); text-wrap: pretty; }
 .way-title { text-wrap: balance; }
-/* The title is the entry's name, not its call to action: its arrow (still in the markup) and its
-   stroke are gone; "Let's go" below carries both. */
-.way-title .way-arrow { display: none; }
-
-/* "Let's go": one quiet line under the description, part of the same entry. It is drawn by the
-   description itself, so it is not a second control and keeps its line's height at all times
-   (nothing moves when it shows); the empty alternative text keeps it out of what a screen reader
-   hears (title, then description, as before). The arrow and the crayon stroke are its own
-   backgrounds: the stroke draws under the words once the line has settled. */
-.way-copy::after {
-  --cta-line: 0%;
-  content: "Let\2019s go" / "";
-  display: block;
-  width: max-content;
-  margin-top: 12px;
-  padding: 0 1.04em 3px 0;
-  font-weight: var(--wght-ui);
-  line-height: var(--lh-body);
-  color: var(--ink);
-  background:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4.5 12h14M13 6.5 18.5 12 13 17.5' fill='none' stroke='%23173fb6' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 0 top .42em / .76em .76em,
-    var(--organic-line) no-repeat 0 100% / var(--cta-line) 8px;
-  opacity: 0;
-  transform: translateY(6px);
-  transition:
-    opacity .35s var(--ease-out),
-    transform .5s var(--ease-out),
-    background-size .45s var(--ease-out) .12s;
-  pointer-events: none;
+/* 04.6: one compact arrow on every entry, always shown, at the end of the title's last line; the
+   whole entry is the link. Hover and keyboard focus lift the doorway, draw the sun stroke under the
+   title and nudge the arrow forward; neighbours stay as they are. */
+.way-line { width: fit-content; }
+.way-text {
+  padding-bottom: 3px;
+  background: var(--organic-line) no-repeat 0 100% / 0% 7px;
+  transition: background-size .45s var(--ease-out);
 }
-.way:has(.way-go:focus-visible) .way-copy::after,
-.way:has(.way-go[aria-current=page]) .way-copy::after {
-  --cta-line: calc(100% - 1.04em);
-  opacity: 1;
-  transform: none;
+.way-arrow {
+  display: inline-block;
+  width: .74em;
+  height: .74em;
+  margin-left: .22em;
+  vertical-align: -.04em;
+  fill: none;
+  stroke: var(--blue);
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform .35s var(--ease-out);
 }
+.way-window { transition: transform .45s var(--ease-out), box-shadow .45s var(--ease-out); }
+.way:is(:has(.way-go:focus-visible), :has(.way-go[aria-current=page])) .way-text { background-size: 100% 7px; }
+.way:has(.way-go:focus-visible) .way-window { transform: translateY(-5px); box-shadow: 0 18px 26px -20px rgba(16, 40, 61, .5); }
+.way:has(.way-go:focus-visible) .way-art { transform: scale(1.03); }
+.way:has(.way-go:focus-visible) .way-arrow { transform: translateX(4px); }
 @media (hover: hover) {
-  .way:hover .way-copy::after {
-    --cta-line: calc(100% - 1.04em);
-    opacity: 1;
-    transform: none;
-  }
+  .way:has(.way-go:hover) .way-text { background-size: 100% 7px; }
+  .way:has(.way-go:hover) .way-window { transform: translateY(-5px); box-shadow: 0 18px 26px -20px rgba(16, 40, 61, .5); }
+  .way:has(.way-go:hover) .way-arrow { transform: translateX(4px); }
 }
-/* No hover to reveal it on touch screens, and no :has() to follow focus in old browsers: it stays. */
-@media (hover: none) {
-  .way-copy::after { --cta-line: calc(100% - 1.04em); opacity: 1; transform: none; }
-}
-@supports not selector(:has(*)) {
-  .way-copy::after { --cta-line: calc(100% - 1.04em); opacity: 1; transform: none; }
-}
+/* A press settles the doorway back for an instant: the step through it. */
+.way:has(.way-go:active) .way-window { transform: translateY(-2px) scale(.985); transition-duration: .12s; }
+
 /* Every title sits on two lines, broken where the words part naturally ("Enjoy / something now",
    "Discover the / Atlas of Play"): the five columns read as one even row, and on phones no title
    breaks in an odd place ("Visit My / Faraway"). Tablets (721-900px) keep one line: every title
@@ -306,26 +295,56 @@ html.menu-locked { overflow: hidden; }
 @media (hover: hover) {
   .way:has(.way-go:hover) .way-art { transform: scale(1.03); }
 }
+/* The product bar keeps the menu's paper while it is open (app.css lightens it on product routes). */
+html.app-mode .header.site-header.menu-open { background: var(--paper); }
 
-/* ---------- Opening: one calm settle, never on the way out ---------- */
-
+/* ---------- Opening: one calm settle, never on the way out ----------
+   04.6: the question first, then the five doorways 40ms apart (160ms in all), each rising 14px as it
+   fades in; the edge pieces follow, slower. Everything is usable at once: no delay holds a pointer
+   or a key back. Closing is the panel's own short fade. */
 @media (prefers-reduced-motion: no-preference) {
-  .menu-title,
-  .way {
-    transform: translateY(12px);
-    transition: transform 0s linear .2s;
+  .menu-head,
+  .way,
+  .menu-edge {
+    opacity: 0;
+    transform: translateY(14px);
+    transition: opacity 0s linear .2s, transform 0s linear .2s;
   }
-  .menu-panel.open .menu-title,
-  .menu-panel.open .way,
-  .menu-panel.leaving .menu-title,
-  .menu-panel.leaving .way {
+  .menu-edge { transform: none; }
+  .menu-panel:is(.open, .leaving) :is(.menu-head, .way, .menu-edge) {
+    opacity: 1;
     transform: none;
-    transition: transform .6s var(--ease-out) var(--settle, 0ms);
+    transition: opacity .45s var(--ease-out) var(--settle, 0ms), transform .6s var(--ease-out) var(--settle, 0ms);
   }
-  .way:nth-child(2) { --settle: 40ms; }
-  .way:nth-child(3) { --settle: 80ms; }
-  .way:nth-child(4) { --settle: 120ms; }
-  .way:nth-child(5) { --settle: 160ms; }
+  .menu-panel:is(.open, .leaving) .menu-edge { transition: opacity .9s ease var(--settle-edge, 220ms); }
+  .way:nth-child(1) { --settle: 40ms; }
+  .way:nth-child(2) { --settle: 80ms; }
+  .way:nth-child(3) { --settle: 120ms; }
+  .way:nth-child(4) { --settle: 160ms; }
+  .way:nth-child(5) { --settle: 200ms; }
+}
+
+/* ---------- The edge of the world ----------
+   04.6: a few pieces of the hero's own paper (assets/menu/edge-*: crops of reference-hero-img with
+   its grain, and the paper star) around the outside: a dotted path and a star left of the question,
+   rays and a star to its right, foliage rising from the two lower corners. Decoration only: hidden
+   from assistive technology, never clickable, never under a word or a control. app.js sizes the
+   foliage to the room the composition leaves (or hides it) whenever the menu opens or resizes. */
+.menu-edge, .menu-edge img { pointer-events: none; user-select: none; }
+.menu-edge-head img { position: absolute; display: block; height: auto; max-width: none; }
+.edge-path { right: calc(100% + clamp(20px, 3vw, 56px)); top: -22%; width: clamp(96px, 9vw, 150px); }
+.edge-star { width: clamp(14px, 1.2vw, 20px); }
+.edge-star-a { right: calc(100% + clamp(10px, 1.4vw, 24px)); bottom: -4%; }
+.edge-rays { left: calc(100% + clamp(20px, 3vw, 48px)); top: -22%; width: clamp(54px, 5vw, 84px); }
+.edge-star-b { left: calc(100% + clamp(96px, 9vw, 150px)); top: 46%; width: clamp(11px, .9vw, 15px); transform: rotate(14deg); }
+.menu-edge-foot { position: absolute; inset: auto 0 0; height: 0; }
+.edge-leaves { position: absolute; bottom: 0; display: block; width: auto; max-width: none; }
+.edge-leaves-left { left: 0; }
+.edge-leaves-right { right: 0; }
+.menu-edge img[hidden] { display: none; }
+/* Tablets and phones: the five rows fill the screen; no decoration. */
+@media (max-width: 900px) {
+  .menu-edge { display: none; }
 }
 
 /* ---------- Tablet: one column of rows, each doorway beside its words ---------- */
@@ -381,6 +400,10 @@ html.menu-locked { overflow: hidden; }
   .menu-panel.open { transition-duration: .12s; }
   .nav-ask, .nav-ask-icon svg, .way-art,
   .nav-primary a::after { transition: none; }
-  /* "Let's go" only turns visible: no rise, no drawing stroke. */
-  .way-copy::after { --cta-line: calc(100% - 1.04em); transform: none; transition: none; }
+  /* No lift, nudge or drawing: the stroke simply shows. */
+  .way-text, .way-arrow, .way-window { transition: none; }
+  .way:has(.way-go:focus-visible) .way-window, .way:has(.way-go:active) .way-window { transform: none; }
+  .way .way-arrow { transform: none !important; }
+  .way .way-window { transform: none !important; }
+  .way .way-art { transform: none !important; }
 }

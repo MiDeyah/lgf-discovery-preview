@@ -94,8 +94,8 @@ h1 em, h2 em { font-style: italic; font-weight: var(--wght-display-em); }
    whole rather than carrying one stroke across two.
    A ground that needs its own stroke sets --mark-* on its h2 (see "Section headings").
    Sub-page titles keep their slimmer stroke (.pagehero, index.html). */
-h1 em, #route-home > section h2 em, #route-world h2 em { position: relative; isolation: isolate; display: inline-block; }
-h1 em::after, #route-home > section h2 em::after, #route-world h2 em::after {
+h1 em, #route-home > section h2 em, #route-world h2 em, .menu-title em { position: relative; isolation: isolate; display: inline-block; }
+h1 em::after, #route-home > section h2 em::after, #route-world h2 em::after, .menu-title em::after {
   content: '';
   position: absolute;
   z-index: -1;

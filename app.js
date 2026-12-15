@@ -575,8 +575,40 @@ function openMenu() {
   for (const element of menuInert) element.inert = true;
   $('#menu').setAttribute('aria-expanded', 'true');
   $('#menu').setAttribute('aria-label', 'Close menu');
-  requestAnimationFrame(() => $('#menu-title').focus({preventScroll: true}));
+  requestAnimationFrame(() => { $('#menu-title').focus({preventScroll: true}); sizeMenuEdge(); });
 }
+
+/* Refinement 04.6: the menu's edge pieces never touch a word, a doorway or a control. The foliage
+   rises from the lower corners as far as the composition leaves room (8px of air), and is left out
+   when the menu scrolls (short screens) or the room is too small; a piece beside the question is
+   left out when it would leave the screen. Runs on open and on resize. */
+function sizeMenuEdge() {
+  const panel = $('#navlinks');
+  if (!panel.classList.contains('open') || !matchMedia('(min-width: 901px)').matches) return;
+  const p = panel.getBoundingClientRect();
+  // Where things will rest: the opening still has them a few pixels low while this runs.
+  const lift = element => new DOMMatrixReadOnly(getComputedStyle(element).transform === 'none' ? undefined : getComputedStyle(element).transform).m42;
+  const settled = (element, moving = element) => { const r = element.getBoundingClientRect(), dy = lift(moving); return {left: r.left, right: r.right, top: r.top - dy, bottom: r.bottom - dy}; };
+  const head = $('.menu-head');
+  const blocks = [settled($('.menu-title'), head), ...$$('.way').map(way => settled(way))];
+  const clear = (x0, y0, x1, y1) => blocks.every(r => r.right + 8 <= x0 || r.left - 8 >= x1 || r.bottom + 8 <= y0 || r.top - 8 >= y1);
+  const scrolls = panel.scrollHeight > panel.clientHeight + 1;
+  for (const leaf of $$('.edge-leaves')) {
+    const ratio = +leaf.getAttribute('width') / +leaf.getAttribute('height');
+    const left = leaf.classList.contains('edge-leaves-left');
+    const fits = h => { const w = h * ratio, x0 = left ? p.left : p.right - w; return clear(x0, p.bottom - h, x0 + w, p.bottom); };
+    let h = Math.min(p.height * .34, 300);
+    while (h >= 140 && !fits(h)) h -= 6;
+    leaf.hidden = scrolls || h < 140;
+    if (!leaf.hidden) leaf.style.height = `${Math.round(h)}px`;
+  }
+  for (const piece of $$('.menu-edge-head img')) {
+    piece.hidden = false;
+    const r = settled(piece, head);
+    piece.hidden = r.left < p.left + 12 || r.right > p.right - 12 || !clear(r.left, r.top, r.right, r.bottom);
+  }
+}
+window.addEventListener('resize', () => requestAnimationFrame(sizeMenuEdge));
 
 // handover: the conversation is about to grow over the menu, so the menu stays visible beneath it
 // (taking no input) until finishMenuHandover() removes it. Never two layers to use at once.
