@@ -1,0 +1,255 @@
+/* Refinement 06 — the Atlas of Play: an illustrated world map you can play with.
+   Built by assets/atlas-map.js. One painted sheet, small paper tokens lying on the places, and the
+   Experience Card on the open South Pacific, where it covers no land.
+
+   Coordinates: every hotspot carries --x/--y, its normalised place on the full sheet (0 to 1). What
+   part of the sheet is visible is four variables on .atlas-map: --wx/--wy (offset) and --ww/--wh
+   (size). Desktop and tablet show the whole sheet; phones a closer, taller window of the same map
+   (map-*-phone-*.webp is cut with exactly these values). Nothing else may place a hotspot.
+
+   Reused: .moment.convo-card with .moment-window/-art/-title/-copy/-foot/-disc/-label (ready.css,
+   conversation.css) and the type line .beyond-type (physical.css). `.atlas-card` adds only its place
+   on the map, the association line and the three facts. Type: type-system.css. Edges: .wrap. */
+
+.atlas-head { text-align: center; }
+.atlas-head h2 { max-width: none; }
+.atlas-head p { max-width: 46ch; margin: clamp(14px, 1.5vw, 20px) auto 0; color: var(--ink); }
+
+.atlas-map {
+  --wx: 0; --wy: 0; --ww: 1; --wh: 1;
+  --token: clamp(50px, 4.3vw, 64px);
+  --dots: var(--blue);
+  --cut: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1376 726' preserveAspectRatio='none'%3E%3Cpath d='M17 5C170 1 330 6 500 3s330 3 480 1 260-3 378 1c9 1 14 6 14 15 3 120-2 230 1 345s-3 220 0 340c0 10-5 15-15 16-130 4-280-2-430 1s-300-3-470 0-300 2-441-1c-9 0-14-6-14-15-3-110 2-220-1-340S7 130 3 21C3 11 8 6 17 5Z'/%3E%3C/svg%3E");
+  position: relative;
+  margin-top: clamp(32px, 4vw, 56px);
+}
+
+/* ---------- The sheet: hand-cut, lying on the page ---------- */
+
+.atlas-stage { position: relative; aspect-ratio: 2912 / 1536; }
+.atlas-sheet,
+.atlas-shade {
+  position: absolute;
+  inset: 0;
+  -webkit-mask: var(--cut) 0 0 / 100% 100% no-repeat;
+  mask: var(--cut) 0 0 / 100% 100% no-repeat;
+}
+.atlas-sheet { background: #a9d3f0; }
+.atlas-shade {
+  inset: 40px 22px -10px;
+  -webkit-mask: none;
+  mask: none;
+  border-radius: 18px;
+  background: rgba(68, 48, 18, .34);
+  filter: blur(18px);
+}
+.atlas-sheet picture,
+.atlas-art { display: block; width: 100%; height: 100%; }
+.atlas-art { object-fit: cover; }
+
+/* The dotted path from the card to the chosen place. */
+.atlas-trail { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.atlas-trail path { fill: none; stroke: var(--dots); stroke-width: 4; stroke-linecap: round; stroke-dasharray: .1 12; }
+.atlas-trail mask path { stroke: #fff; stroke-width: 14; stroke-linecap: butt; stroke-dasharray: 1; }
+
+/* ---------- The hotspots: small paper tokens ---------- */
+
+.atlas-spots { position: absolute; inset: 0; pointer-events: none; }
+.atlas-spot {
+  position: absolute;
+  left: calc((var(--x) - var(--wx)) / var(--ww) * 100%);
+  top: calc((var(--y) - var(--wy)) / var(--wh) * 100%);
+  width: var(--token);
+  height: var(--token);
+  margin: calc(var(--token) / -2) 0 0 calc(var(--token) / -2);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  cursor: pointer;
+  pointer-events: auto;
+  -webkit-tap-highlight-color: transparent;
+}
+.atlas-spot[aria-checked=true] { z-index: 2; }
+/* The touch target never falls below 44px, whatever the token measures. */
+.atlas-spot::before { content: ''; position: absolute; inset: min(0px, calc((var(--token) - 44px) / 2)); border-radius: 50%; }
+
+.atlas-token {
+  position: absolute;
+  inset: 0;
+  display: block;
+  transition: transform .5s var(--ease-out, cubic-bezier(.16, 1, .3, 1));
+}
+.atlas-token img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: 52% 48% 47% 53% / 49% 54% 46% 51%;
+  background: #fceed1;
+  box-shadow: 0 0 0 3px #fffcf5, 0 2px 3px 2px rgba(16, 40, 61, .2), 0 10px 14px -4px rgba(16, 40, 61, .42);
+}
+.atlas-spot:nth-child(even) img { border-radius: 47% 53% 52% 48% / 53% 47% 52% 48%; }
+
+/* Chosen: the token is lifted, and a brushed sun lies under it. */
+.atlas-sun {
+  position: absolute;
+  inset: -27%;
+  width: 154%;
+  height: 154%;
+  fill: var(--sun);
+  transform: scale(.5) rotate(-40deg);
+  opacity: 0;
+  transition: transform .6s var(--ease-out, cubic-bezier(.16, 1, .3, 1)), opacity .25s ease;
+}
+.atlas-spot[aria-checked=true] .atlas-token { transform: scale(1.16); }
+.atlas-spot[aria-checked=true] .atlas-sun { transform: none; opacity: 1; }
+
+/* The name on a paper slip; the chosen one is marked in sun, as the page marks its key words. */
+.atlas-name {
+  position: absolute;
+  top: calc(100% + 7px);
+  left: 50%;
+  padding: 4px 10px 5px;
+  border-radius: 7px 9px 8px 10px;
+  background: #fffcf5;
+  box-shadow: 0 1px 2px rgba(16, 40, 61, .22);
+  white-space: nowrap;
+  transform: translateX(-50%);
+  transition: background-color .3s ease, transform .5s var(--ease-out, cubic-bezier(.16, 1, .3, 1));
+}
+.atlas-spot[aria-checked=true] .atlas-name { background: var(--sun); transform: translate(-50%, 9px); }
+
+/* A quiet hint that the others can be picked up too: one soft ring each, in turn, until the first
+   choice is made. */
+.atlas-spot:not([aria-checked=true])::after {
+  content: '';
+  position: absolute;
+  inset: -3px;
+  border: 2px solid #fffcf5;
+  border-radius: 50%;
+  opacity: 0;
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .atlas-map:not(.is-explored) .atlas-spot:not([aria-checked=true])::after { animation: atlas-cue 7.5s ease-out calc(var(--n) * 1.5s) infinite; }
+}
+@keyframes atlas-cue {
+  0% { transform: scale(1); opacity: 0; }
+  4% { opacity: .9; }
+  24%, 100% { transform: scale(1.42); opacity: 0; }
+}
+
+@media (hover: hover) {
+  .atlas-spot:not([aria-checked=true]):hover .atlas-token { transform: translateY(-3px) scale(1.06); }
+}
+.atlas-spot:active .atlas-token { transform: scale(.96); }
+.atlas-spot:focus-visible { outline: none; }
+.atlas-spot:focus-visible::before { outline: 3px solid var(--blue); outline-offset: 8px; box-shadow: 0 0 0 8px #fffcf5; }
+.atlas-spot[aria-checked=true]:focus-visible::before { outline-offset: 17px; box-shadow: 0 0 0 17px #fffcf5; }
+
+/* ---------- The Experience Card ----------
+   All cards share one grid cell, so the place they take never changes. The paper stays: the new card
+   fades in on top of the old one, which leaves once it is covered. */
+.atlas-cards {
+  position: absolute;
+  z-index: 3;
+  left: clamp(18px, 2vw, 30px);
+  bottom: -70px;
+  width: 27.2%;
+  display: grid;
+}
+.moment.atlas-card {
+  grid-area: 1 / 1;
+  display: flex;
+  opacity: 0;
+  visibility: hidden;
+  box-shadow: 0 2px 4px rgba(16, 40, 61, .12), 0 26px 40px -22px rgba(16, 40, 61, .55);
+  transition: opacity 0s linear .45s, visibility 0s linear .45s;
+}
+.moment.atlas-card.is-current {
+  z-index: 1;
+  opacity: 1;
+  visibility: visible;
+  transition: opacity .45s ease;
+}
+.atlas-card .moment-window { aspect-ratio: 1 / .37; background: #bcdcf0; }
+.atlas-card .moment-art { object-position: 50% 38%; }
+.atlas-card[data-game=lagori] .moment-art { object-position: 50% 62%; }
+.atlas-card[data-game=gonggi] .moment-art { object-position: 50% 79%; }
+.atlas-card > :not(.moment-window, .moment-foot) { padding-inline: 8px; }
+.atlas-type { margin-top: 14px; }
+.atlas-card .moment-title { margin-top: 5px; }
+.atlas-place { margin-top: 1px; color: var(--muted); }
+.atlas-card .moment-copy { margin-top: 8px; line-height: 1.5; }
+.atlas-facts { list-style: none; margin: 10px 0 12px; padding: 0; display: flex; flex-wrap: wrap; gap: 2px 13px; color: var(--ink); font-weight: var(--wght-ui); }
+.atlas-card .moment-foot { padding: 12px 8px 0; border-top: 1px solid rgba(16, 40, 61, .12); }
+
+.atlas-index { display: none; }
+.atlas-cta { justify-content: center; margin-top: clamp(104px, 8.4vw, 124px); }
+
+/* Small laptops: the map is the picture. Without its window the card stays clear of Mexico. */
+@media (min-width: 1181px) and (max-width: 1359px) {
+  .atlas-card .moment-window { display: none; }
+  .moment.atlas-card { padding-top: 10px; }
+}
+
+/* ---------- Narrower than the desktop composition: the card lies across the southern ocean ---------- */
+@media (max-width: 1180px) {
+  /* 20px: the sheet's open sea below South America, so the card hides no land. */
+  .atlas-trail { display: none; }
+  .atlas-cards { position: relative; left: auto; bottom: auto; width: min(100% - 48px, 720px); margin: -20px auto 0; }
+  .moment.atlas-card {
+    display: grid;
+    grid-template-columns: minmax(0, 42%) minmax(0, 1fr);
+    grid-template-areas: "win type" "win title" "win place" "win copy" "win facts" "win action";
+    grid-template-rows: auto auto auto auto 1fr auto;
+    column-gap: 18px;
+  }
+  .atlas-card .moment-window { aspect-ratio: auto; height: 100%; min-height: 220px; }
+  .atlas-type { grid-area: type; margin-top: 6px; }
+  .atlas-place { grid-area: place; }
+  .atlas-facts { grid-area: facts; }
+  .atlas-cta { margin-top: 40px; }
+}
+
+/* ---------- Phones: a closer, taller window of the same map, the names as a second way in ---------- */
+@media (max-width: 720px) {
+  .atlas-map { --wx: .2103; --ww: .7897; --token: 40px; margin-top: 28px; }
+  .atlas-stage { aspect-ratio: 1080 / 909; }
+  .atlas-spot .atlas-name { display: none; }
+  .atlas-index { display: flex; flex-wrap: wrap; justify-content: center; margin-top: 12px; }
+  .atlas-index-name {
+    position: relative;
+    z-index: 0;
+    min-height: 44px;
+    padding: 0 5px;
+    border: 0;
+    background: none;
+    color: var(--ink);
+    font: 600 .9375rem/1.2 var(--font-text);
+    cursor: pointer;
+  }
+  /* The page's sun marker under the chosen name. */
+  .atlas-index-name[aria-checked=true]::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: 22px 2px 11px;
+    background: var(--sun);
+    -webkit-mask: var(--marker-stroke) 0 0 / 100% 100% no-repeat;
+    mask: var(--marker-stroke) 0 0 / 100% 100% no-repeat;
+  }
+  .atlas-sun { inset: -22%; width: 144%; height: 144%; }
+  .atlas-index-name:focus-visible { outline: 3px solid var(--blue); outline-offset: -3px; border-radius: 10px; }
+  .atlas-cards { width: auto; margin: 8px 0 0; }
+  .moment.atlas-card { display: flex; }
+  .atlas-card .moment-window { aspect-ratio: 1 / .5; height: auto; min-height: 0; }
+  .atlas-type { margin-top: 12px; }
+  .atlas-cta { margin-top: 28px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .atlas-token, .atlas-sun, .atlas-name,
+  .moment.atlas-card, .moment.atlas-card.is-current { transition: none; }
+}
