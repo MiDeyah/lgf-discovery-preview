@@ -67,7 +67,7 @@ function renderSong() {
       <a class="btn" download="Faraway-A-World-of-Colours.mp3" href="${esc(href(song.download || song.path))}">↓ Song</a>
     </div>`;
 }
-let lastHash=null,routed=false;function route(force=false){if(lastHash===location.hash&&!force)return;lastHash=location.hash;const firstRoute=!routed;routed=true;let hash=location.hash.slice(1)||'home';if(hash==='main'){return}let [v,id]=hash.split('/');const known=['home','today','experience','create','train','atlas','world','characters','my'].includes(v);const homeAnchor=!known?document.getElementById(hash)?.closest('#route-home')&&document.getElementById(hash):null;if(!known||v==='experience'&&!E[id])v='home';const prevView=view;/* Refinement 13.1.1: #today/<id> is Today with an experience's detail open over it. */const todayStep=v==='today'&&prevView==='today';/* Today's place, read before the routes swap (a shorter page would clamp it). */if(prevView==='today'&&v!=='today')todayScroll=window.scrollY;if(prevView==='world'&&v!=='world')worldScroll=window.scrollY;view=v;$$('.route').forEach(r=>r.hidden=r.id!==`route-${v}`);$$('#navlinks a').forEach(a=>a.getAttribute('href')===`#${homeAnchor?hash:v}`?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));/* Refinement 13.1: the landing page keeps its anchors; every product route shows the product. An experience or the travel pack belongs to Today. */$('.nav-landing').hidden=v!=='home';$('.nav-app').hidden=v==='home';/* Header: the product has its own bar (app.css); its logo says where it leads. */document.documentElement.classList.toggle('app-mode',v!=='home');$('#site-header .brand').setAttribute('aria-label',v==='home'?"Let's Go Faraway home":"About Faraway: the Let's Go Faraway home page");const parent=productParent(v,prevView);$$('.nav-app a').forEach(a=>{const to=a.getAttribute('href').slice(1),cur=to===v?'page':to===parent?'true':null;cur?a.setAttribute('aria-current',cur):a.removeAttribute('aria-current')});if(v!=='today')setFilterPanel(false);closeMenu();if(v==='experience'){exp=id;renderExperience()}if(v==='today'&&!todayStep)renderToday();if(v!=='today')detail?.close({restoreFocus:false,instant:true});if(v==='atlas')renderAtlas();if(v==='my')renderMy();if(homeAnchor){/* Two frames later: the motion layer refreshes ScrollTrigger on hashchange, and a refresh restores the old scroll position, cancelling a scroll already under way. */lockAnchorSpy(hash);requestAnimationFrame(()=>requestAnimationFrame(()=>homeAnchor.scrollIntoView({behavior:reducedMotion()?'auto':'smooth',block:'start'})))}else if(!firstRoute&&v==='home'&&prevView==='home'&&window.scrollY>0){/* The logo on the landing page: back to its top, the same calm way as the anchors. */lockAnchorSpy(null);requestAnimationFrame(()=>requestAnimationFrame(()=>window.scrollTo({top:0,behavior:reducedMotion()?'instant':'smooth'})))}else if(todayStep){/* Opening or closing a detail: the page stays where it is. */}else if(v==='today'&&(prevView==='experience'||prevView==='train')){/* Back from an experience or the pack: the same place, the same card. */const y=todayScroll,back=todayReturn&&[...$$('#today-list a[href]')].find(a=>a.getAttribute('href')===todayReturn);/* Two frames, as for the anchors: the motion layer's refresh on hashchange would undo it. */requestAnimationFrame(()=>requestAnimationFrame(()=>{window.scrollTo({top:y,behavior:'instant'});back?.focus({preventScroll:true})}))}else if(v==='world'&&(prevView==='experience'||prevView==='train')){/* Refinement 13.3: back from the moon story or the travel pack, the same place in Our World. */const y=worldScroll;requestAnimationFrame(()=>requestAnimationFrame(()=>window.scrollTo({top:y,behavior:'instant'})))}else window.scrollTo({top:0,behavior:'instant'});updateAnchorSpy();document.title=(v==='home'?"Let's Go Faraway":v==='experience'?E[exp].title:v==='my'?'My Faraway':v==='train'?'Travel adventure':v==='world'?'Our World':v[0].toUpperCase()+v.slice(1))+" — Faraway V3";if(v==='today')syncTodayDetail(id,todayStep)}
+let lastHash=null,routed=false;function route(force=false){if(lastHash===location.hash&&!force)return;lastHash=location.hash;const firstRoute=!routed;routed=true;let hash=location.hash.slice(1)||'home';if(hash==='main'){return}let [v,id]=hash.split('/');const known=['home','today','experience','create','train','atlas','world','characters','my'].includes(v);const homeAnchor=!known?document.getElementById(hash)?.closest('#route-home')&&document.getElementById(hash):null;if(!known||v==='experience'&&!E[id])v='home';const prevView=view;/* Refinement 13.1.1: #today/<id> is Today with an experience's detail open over it. */const todayStep=v==='today'&&prevView==='today';/* 13.3.1: #world/moon is Our World with the moon story's detail open over it. */const worldStep=v==='world'&&prevView==='world';/* Today's place, read before the routes swap (a shorter page would clamp it). */if(prevView==='today'&&v!=='today')todayScroll=window.scrollY;if(prevView==='world'&&v!=='world')worldScroll=window.scrollY;view=v;$$('.route').forEach(r=>r.hidden=r.id!==`route-${v}`);$$('#navlinks a').forEach(a=>a.getAttribute('href')===`#${homeAnchor?hash:v}`?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));/* Refinement 13.1: the landing page keeps its anchors; every product route shows the product. An experience or the travel pack belongs to Today. */$('.nav-landing').hidden=v!=='home';$('.nav-app').hidden=v==='home';/* Header: the product has its own bar (app.css); its logo says where it leads. */document.documentElement.classList.toggle('app-mode',v!=='home');$('#site-header .brand').setAttribute('aria-label',v==='home'?"Let's Go Faraway home":"About Faraway: the Let's Go Faraway home page");const parent=productParent(v,prevView);$$('.nav-app a').forEach(a=>{const to=a.getAttribute('href').slice(1),cur=to===v?'page':to===parent?'true':null;cur?a.setAttribute('aria-current',cur):a.removeAttribute('aria-current')});if(v!=='today')setFilterPanel(false);closeMenu();if(v==='experience'){exp=id;renderExperience()}if(v==='today'&&!todayStep)renderToday();if(v!=='today'&&v!=='world')detail?.close({restoreFocus:false,instant:true});if(v==='atlas')renderAtlas();if(v==='my')renderMy();if(homeAnchor){/* Two frames later: the motion layer refreshes ScrollTrigger on hashchange, and a refresh restores the old scroll position, cancelling a scroll already under way. */lockAnchorSpy(hash);requestAnimationFrame(()=>requestAnimationFrame(()=>homeAnchor.scrollIntoView({behavior:reducedMotion()?'auto':'smooth',block:'start'})))}else if(!firstRoute&&v==='home'&&prevView==='home'&&window.scrollY>0){/* The logo on the landing page: back to its top, the same calm way as the anchors. */lockAnchorSpy(null);requestAnimationFrame(()=>requestAnimationFrame(()=>window.scrollTo({top:0,behavior:reducedMotion()?'instant':'smooth'})))}else if(todayStep||worldStep){/* Opening or closing a detail: the page stays where it is. */}else if(v==='today'&&(prevView==='experience'||prevView==='train')){/* Back from an experience or the pack: the same place, the same card. */const y=todayScroll,back=todayReturn&&[...$$('#today-list a[href]')].find(a=>a.getAttribute('href')===todayReturn);/* Two frames, as for the anchors: the motion layer's refresh on hashchange would undo it. */requestAnimationFrame(()=>requestAnimationFrame(()=>{window.scrollTo({top:y,behavior:'instant'});back?.focus({preventScroll:true})}))}else if(v==='world'&&(prevView==='experience'||prevView==='train')){/* Refinement 13.3: back from the moon story or the travel pack, the same place in Our World. */const y=worldScroll;requestAnimationFrame(()=>requestAnimationFrame(()=>window.scrollTo({top:y,behavior:'instant'})))}else window.scrollTo({top:0,behavior:'instant'});updateAnchorSpy();document.title=(v==='home'?"Let's Go Faraway":v==='experience'?E[exp].title:v==='my'?'My Faraway':v==='train'?'Travel adventure':v==='world'?'Our World':v[0].toUpperCase()+v.slice(1))+" — Faraway V3";if(v==='today')syncTodayDetail(id,todayStep);if(v==='world')syncWorldDetail(id,worldStep)}
 /* An experience or the travel pack belongs to the product area it was opened from (Today, Our World,
    My Faraway, the Atlas), else to Today. The choice is kept in that history entry's state, so Back and
    Forward show the same parent; the page's back link follows it. */
@@ -434,20 +434,33 @@ function syncTodayDetail(id, fromToday) {
 function closeTodayDetail() {
   if (detailBack) history.back();
   else {
-    history.replaceState(null, '', '#today');
+    history.replaceState(null, '', view === 'world' ? '#world' : '#today');
     route();
   }
   detailBack = false;
 }
 
 function atlasItems(){return mode==='sample'?samples:mode==='research'?D.atlas.activities:D.atlas.culturalReading}function atlasCard(a,source){let age=a.age||(a.ageMin?`${a.ageMin}–${a.ageMax}`:'');let time=a.time||(a.timeMin?`${a.timeMin}–${a.timeMax} min`:'');return `<article class="card"><img src="${href(art(a.art))}" alt=""><div class="body"><span class="tag">${esc(a.category)}${age?' · ages '+esc(age):''}${time?' · '+esc(time):''}</span><h3>${esc(a.name)}</h3><p>${esc(a.description)}</p><span class="small">${source==='sample'?'Original draft · review pending':source==='culture'?'Cultural reference · not a playable activity':'Research reference · activity review pending'}</span><div class="actions"><button class="btn" data-atlas-id="${esc(a.id)}" data-atlas-mode="${source}">Explore details →</button>${a.play?`<button class="textlink" data-play="${a.play}">▶ Hear rehearsal</button>`:''}</div></div></article>`}function renderAtlas(){let list=atlasItems(),sel=$('#atlas-category'),old=sel.value;sel.innerHTML='<option value="all">All categories</option>'+[...new Set(list.map(a=>a.category))].map(c=>`<option>${esc(c)}</option>`).join('');if([...sel.options].some(o=>o.value===old))sel.value=old;let q=$('#atlas-search').value.trim().toLowerCase(),cat=sel.value;let result=list.filter(a=>(cat==='all'||cat===a.category)&&[a.name,a.description,a.materials,a.category,a.region,a.de].filter(Boolean).join(' ').toLowerCase().includes(q));$('#atlas-grid').innerHTML=result.length?result.map(a=>atlasCard(a,mode)).join(''):'<div class="no-match">No matching examples. Try another search or category.</div>';$('#atlas-note').textContent=`${result.length} of ${list.length} ${mode==='sample'?'illustrative preschool examples':mode==='research'?'recovered research records':'recovered cultural reading records'}. No publication or gameplay approval inferred.`;$$('.atlas-mode').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===mode)));$('#atlas-detail').hidden=true}function showAtlas(id,m){mode=m;go('atlas');renderAtlas();let a=atlasItems().find(x=>x.id===id);if(!a)return;let d=$('#atlas-detail');d.innerHTML=`<h3>${esc(a.name)}</h3><p>${esc(a.description)}</p>${a.materials?`<p><b>Materials:</b> ${esc(a.materials)}</p>`:''}${a.rules?`<p><b>How to play (draft):</b> ${esc(a.rules)}</p>`:''}${a.adaptation?`<p><b>Adaptation / constraints:</b> ${esc(a.adaptation)}</p>`:''}${a.region||a.reportedPlaces?`<p><b>Reported context:</b> ${esc(a.region||a.reportedPlaces)}</p>`:''}<p><b>Source context:</b> ${esc(a.sourceLabel||a.source||'Research reference')}</p>${a.sources?`<ul class="small">${a.sources.map(r=>`<li><a class="textlink" href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.title)}</a>, ${esc(r.publisher)}</li>`).join('')}</ul>`:''}${a.note?`<p>${esc(a.note)}</p>`:''}<p class="note">${m==='sample'?'Original sample; caregiver and safety review pending.':m==='culture'?'Cultural reading only. Do not turn into a game without source and rights review.':'Research reference; source, cultural and play eligibility gates remain open.'}</p><div class="actions">${a.play?`<button class="btn primary" data-play="${a.play}">▶ Listen to rehearsal</button>`:''}${a.pack?'<a class="btn" href="#train">See travel pack</a>':''}<button class="btn" data-close="atlas-detail">Close detail</button></div>`;d.hidden=false;d.focus();d.scrollIntoView({block:'start'})}
-/* ---------- Refinement 13.3: Our World ----------
-   The six chapters as a trail of doorways (Story Chapter): the chapter's own illustration in a tall
-   doorway, its number on a sun stone at the door's foot, the title and one action. DOM and tab order
-   follow the chapters; on wide screens the second row runs right to left, so the dotted path
-   (drawTrail) snakes 1-2-3, turns, 4-5-6. "Explore chapter" opens the existing chapter detail. The
-   moon story is the app variant of the Experience Card, marked as a preschool sample. */
+/* ---------- Refinement 13.3 / 13.3.1: Our World ----------
+   The six chapters as doorways in reading order (Story Chapter): the chapter's own illustration in
+   a tall doorway, its number on a sun stone at the door's foot, the title with an arrow, one teaser.
+   The title is the one button; its hit area covers the whole chapter, so doorway, title and teaser
+   answer together. It opens the existing chapter detail. 1-2-3 / 4-5-6 on wide screens, two
+   columns on tablets, one on phones; DOM, tab and visual order are the same. The dotted path
+   (drawTrail) only joins neighbours in a row (phones: straight down), so it never suggests another
+   order. The moon story is the app variant of the Experience Card, marked as a preschool sample;
+   Details opens the shared Experience Detail over Our World (#world/moon). */
 const worldArt = n => `assets/world-page/chapter-${n}`;
+/* One sentence each, taken from the authored story text (data.js world.chapters[].story): no new
+   events, no endings. Editorial layer, as todayCopy is for Today. */
+const worldTeasers = {
+  'LGF-CH01': 'Finch finds a little blue door on a piece of paper, and Mallow has an idea about what opens it.',
+  'LGF-CH02': 'A postcard has slipped out of Finch’s satchel, and Mallow remembers three signs along the way.',
+  'LGF-CH03': 'In Lantern Grove, Finch and Mallow want to mark the way with paper lanterns made of colours.',
+  'LGF-CH04': 'Finch and Mallow are planning a pretend picnic on Echo Path, which loves gentle rhythms and stories.',
+  'LGF-CH05': 'Mallow keeps a shelf for memories, not valuables, and Finch wants to label three discoveries.',
+  'LGF-CH06': 'Finch spots another blue doorway in the corner of the map. There is no picture inside it yet.',
+};
 function worldStoryCard() {
   const e = E.moon;
   if (!e) return '';
@@ -458,22 +471,22 @@ function worldStoryCard() {
 ${typeLine('listen', 'Preschool audio sample · Ages 3–5')}
 <h3 class="moment-title">${esc(e.title)}</h3>
 <p class="moment-copy">A gentle moon mystery to listen to together. A story of its own, not one of the six chapters below.</p>
-<div class="app-foot"><button class="moment-foot" data-label="Listen" data-moment="moon" data-note="A preschool audio sample. A grown-up stays nearby." type="button"><span aria-hidden="true" class="moment-disc">${discIcons}</span><span class="moment-foot-text"><span class="moment-label">Listen</span><span class="app-foot-meta ts-small"><span class="moment-time">${length} min</span><span aria-hidden="true"> · </span>Stay nearby</span></span></button><a aria-label="Details: ${esc(e.title)}" class="app-details" href="#experience/moon">Details</a></div>
+<div class="app-foot"><button class="moment-foot" data-label="Listen" data-moment="moon" data-note="A preschool audio sample. A grown-up stays nearby." type="button"><span aria-hidden="true" class="moment-disc">${discIcons}</span><span class="moment-foot-text"><span class="moment-label">Listen</span><span class="app-foot-meta ts-small"><span class="moment-time">${length} min</span><span aria-hidden="true"> · </span>Stay nearby</span></span></button><a aria-label="Details: ${esc(e.title)}" class="app-details" href="${detail ? '#world/moon' : '#experience/moon'}">Details</a></div>
 </div>
 </li>`;
 }
 function renderWorld() {
   $('#world-chapters').innerHTML = D.world.chapters.map(c => `<li class="wp-chapter">
-<div aria-hidden="true" class="wp-door-wrap"><div class="wp-door"><img alt="" class="wp-door-art" decoding="async" height="1253" loading="lazy" sizes="(max-width: 720px) 120px, 30vw" src="${worldArt(c.number)}-480.webp" srcset="${worldArt(c.number)}-480.webp 480w, ${worldArt(c.number)}-800.webp 800w" width="800"/></div><span class="wp-no">${c.number}</span></div>
-<h3 class="wp-chapter-title"><span class="convo-vh">Chapter ${c.number}: </span>${esc(c.title)}</h3>
-<button aria-controls="world-detail" aria-label="Explore chapter ${c.number}: ${esc(c.title)}" class="wp-explore" data-world-id="${esc(c.id)}" type="button"><span class="wp-explore-label">Explore chapter</span><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h12.5M12.5 6.5 18 12l-5.5 5.5"/></svg></button>
+<div aria-hidden="true" class="wp-door-wrap"><div class="wp-door"><img alt="" class="wp-door-art" decoding="async" height="1253" loading="lazy" sizes="(max-width: 720px) 120px, (max-width: 1080px) 46vw, 30vw" src="${worldArt(c.number)}-480.webp" srcset="${worldArt(c.number)}-480.webp 480w, ${worldArt(c.number)}-800.webp 800w" width="800"/></div><span class="wp-no">${c.number}</span></div>
+<h3 class="wp-chapter-title"><button aria-controls="world-detail" aria-describedby="wp-teaser-${c.number}" aria-expanded="false" class="wp-open" data-world-id="${esc(c.id)}" type="button"><span class="convo-vh">Chapter ${c.number}: </span><span class="wp-open-label">${esc(c.title)}</span><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h12.5M12.5 6.5 18 12l-5.5 5.5"/></svg></button></h3>
+${worldTeasers[c.id] ? `<p class="wp-teaser" id="wp-teaser-${c.number}">${esc(worldTeasers[c.id])}</p>` : ''}
 </li>`).join('');
   $('#world-story').innerHTML = worldStoryCard();
   registerMoments($$('#route-world [data-moment]'));
   new ResizeObserver(drawTrail).observe($('.wp-trail'));
 }
-/* The path between the doors: through each sun stone, hidden behind the doors themselves; between
-   rows it turns in the page margin beside the last door. One column (phones): straight down. */
+/* The path between neighbouring doors of a row, through their sun stones and hidden behind the
+   doors themselves: a short dotted wave in each gap. Rows are not joined; one column runs down. */
 function drawTrail() {
   const trail = $('.wp-trail'), path = $('.wp-path path');
   if (!trail || !trail.offsetWidth) return;
@@ -481,33 +494,41 @@ function drawTrail() {
   const pts = $$('#world-chapters .wp-no').map(n => { const r = n.getBoundingClientRect(); return {x: r.left + r.width / 2 - box.left, y: r.top + r.height / 2 - box.top}; });
   if (pts.length < 2) return;
   const one = pts.every(p => Math.abs(p.x - pts[0].x) < 4);
-  const reach = Math.max(10, Math.min(28, (document.documentElement.clientWidth - box.width) / 4));
   const f = n => Math.round(n * 10) / 10;
-  let d = one ? `M${f(pts[0].x)} ${f(pts[0].y)}` : `M${f(-reach)} ${f(pts[0].y)} L${f(pts[0].x)} ${f(pts[0].y)}`;
+  let d = '';
   for (let i = 1; i < pts.length; i++) {
     const a = pts[i - 1], b = pts[i];
-    if (one) { d += ` L${f(b.x)} ${f(b.y)}`; continue; }
-    if (Math.abs(a.y - b.y) < 4) {
+    if (one) d += `${d ? '' : `M${f(a.x)} ${f(a.y)}`} L${f(b.x)} ${f(b.y)}`;
+    else if (Math.abs(a.y - b.y) < 4) {
       const dx = b.x - a.x;
-      d += ` C${f(a.x + dx / 3)} ${f(a.y - 7)} ${f(a.x + dx * 2 / 3)} ${f(b.y + 7)} ${f(b.x)} ${f(b.y)}`;
-    } else {
-      const right = a.x > box.width / 2, s = right ? 1 : -1, X = right ? box.width + reach : -reach, r = Math.min(reach, Math.abs(b.y - a.y) / 2);
-      d += ` L${f(X - s * r)} ${f(a.y)} Q${f(X)} ${f(a.y)} ${f(X)} ${f(a.y + r)} L${f(X)} ${f(b.y - r)} Q${f(X)} ${f(b.y)} ${f(X - s * r)} ${f(b.y)} L${f(b.x)} ${f(b.y)}`;
+      d += ` M${f(a.x)} ${f(a.y)} C${f(a.x + dx / 3)} ${f(a.y - 7)} ${f(a.x + dx * 2 / 3)} ${f(b.y + 7)} ${f(b.x)} ${f(b.y)}`;
     }
   }
-  if (!one) { const z = pts[pts.length - 1], out = z.x < box.width / 2 ? -reach : box.width + reach; d += ` L${f(out)} ${f(z.y)}`; }
-  path.setAttribute('d', d);
+  path.setAttribute('d', d.trim());
 }
 let worldReturn = null, worldScroll = 0;
 function showWorld(id, from) {
   const c = D.world.chapters.find(x => x.id === id);
   if (!c) return;
   worldReturn = from || null;
+  $$('#world-chapters [data-world-id]').forEach(b => b.setAttribute('aria-expanded', String(b.dataset.worldId === id)));
   const d = $('#world-detail');
   d.innerHTML = `<div class="eyebrow">Chapter ${c.number} · adult rehearsal</div><h3>${esc(c.title)}</h3><p>${esc(c.story)}</p><p><i>${esc(c.opening)}</i></p>${c.activities.map(a => `<details class="transcript"><summary>${esc(a.name)} · ${a.minutes} min</summary><p><b>Materials:</b> ${esc(a.materials.join(', '))}</p><p><b>Setup:</b> ${esc(a.setup)}</p><ol>${a.steps.map(s => `<li>${esc(s)}</li>`).join('')}</ol><p><b>Adaptation:</b> ${esc(a.adaptation)}</p><p><b>Safety:</b> ${esc(a.safety)}</p><p class="small">${esc(a.age)} · ${esc(a.status)}</p></details>`).join('')}<p class="note">${esc(D.world.status)}. ${esc(D.world.rights)} The planned printable kit (maps, story pages, symbols and host guides) is held until art, rights, print and supervised-play review are complete.</p><button class="btn" data-close="world-detail">Close chapter</button>`;
   d.hidden = false;
   d.focus({preventScroll: true});
   d.scrollIntoView({block: 'start', behavior: reducedMotion() ? 'auto' : 'smooth'});
+}
+/* Refinement 13.3.1: the moon story's Details opens the shared Experience Detail over Our World, as
+   Today's cards do (#world/moon). Opened from the page, Back closes it; reached directly, it closes
+   to #world. Only the moon story, the one Experience on this page. */
+function syncWorldDetail(id, fromWorld) {
+  if (!detail) return;
+  if (id === 'moon' && E.moon) {
+    const link = $('#world-story a[href="#world/moon"]');
+    if (!detail.isOpen) detailBack = fromWorld;
+    detail.open(experienceModel('moon'), {opener: link || $('#wp-title'), origin: link?.closest('.app-card')});
+    document.title = `${E.moon.title} — Faraway V3`;
+  } else if (detail.isOpen) detail.close();
 }
 const preparedFiles = window.FARAWAY_MEDIA?.files || {};
 
@@ -551,7 +572,7 @@ function renderTrain() {
     : 'The offline ZIP is unavailable in this copy.';
 }
 function renderMy(){$('#saved-list').innerHTML=data.saved.length?data.saved.map(id=>`<div class="session-item"><img src="${href(art(E[id].art))}" alt=""><div><h4>${esc(E[id].title)}</h4><span class="small">${fmt(E[id].duration)} · prepared audio</span></div><button class="btn primary" data-play="${id}">▶ Play</button><button class="btn" data-remove="${id}">Remove</button></div>`).join(''):'<p class="muted">Save an adventure to find it here next time.</p><a class="btn" href="#today" style="margin-top:12px">Find an adventure</a>';$('#intention').value=data.intention;$('#rhythm').value=data.rhythm}$('#save-intention').onclick=()=>{data.intention=$('#intention').value;data.rhythm=$('#rhythm').value;save();$('#my-status').textContent=notice()};$('#clear-intention').onclick=()=>{data.intention='';data.rhythm=rhythms[0];save();renderMy();$('#my-status').textContent='Intention cleared.'};$('#reset-local').onclick=()=>{if(confirm('Reset saved adventures, age and intention on this browser?')){data=defaults();save();renderMy();$('#my-status').textContent='Preview data reset.'}};$('#export-local').onclick=()=>{const u=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));let a=document.createElement('a');a.href=u;a.download='faraway-preview-preferences.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)};$('#import-local').onchange=async ev=>{try{const f=ev.target.files[0];if(!f||f.size>20000)throw Error();data=validate(JSON.parse(await f.text()));save();renderMy();$('#my-status').textContent='Imported. '+notice()}catch{$('#my-status').textContent='Could not import. Choose a valid Faraway preview JSON.'}ev.target.value=''};
-$('#menu').onclick=()=>$('#navlinks').classList.contains('open')?closeMenu(true):openMenu();$('#atlas-search').oninput=renderAtlas;$('#atlas-category').onchange=renderAtlas;$('#atlas-clear').onclick=()=>{$('#atlas-search').value='';$('#atlas-category').value='all';renderAtlas()};document.addEventListener('click',e=>{let b=e.target.closest('button');if(!b)return;let d=b.dataset;if(d.play){go('experience/'+d.play);start(d.play)}else if(d.introPlay)toggleAudio(d.introPlay);else if(d.age){data.age=data.age===+d.age?null:+d.age;save();renderAge()}else if(d.context){filter=d.context;renderToday()}else if(d.mode){mode=d.mode;$('#atlas-category').value='all';renderAtlas()}else if(d.atlasId)showAtlas(d.atlasId,d.atlasMode);else if(d.worldId)showWorld(d.worldId,b);else if(d.close){document.getElementById(d.close).hidden=true;/* Refinement 13.3: back to the chapter that opened it. */if(d.close==="world-detail"&&worldReturn?.isConnected)worldReturn.focus()}else if(d.remove){data.saved=data.saved.filter(id=>id!==d.remove);save();renderMy()}});
+$('#menu').onclick=()=>$('#navlinks').classList.contains('open')?closeMenu(true):openMenu();$('#atlas-search').oninput=renderAtlas;$('#atlas-category').onchange=renderAtlas;$('#atlas-clear').onclick=()=>{$('#atlas-search').value='';$('#atlas-category').value='all';renderAtlas()};document.addEventListener('click',e=>{let b=e.target.closest('button');if(!b)return;let d=b.dataset;if(d.play){go('experience/'+d.play);start(d.play)}else if(d.introPlay)toggleAudio(d.introPlay);else if(d.age){data.age=data.age===+d.age?null:+d.age;save();renderAge()}else if(d.context){filter=d.context;renderToday()}else if(d.mode){mode=d.mode;$('#atlas-category').value='all';renderAtlas()}else if(d.atlasId)showAtlas(d.atlasId,d.atlasMode);else if(d.worldId)showWorld(d.worldId,b);else if(d.close){document.getElementById(d.close).hidden=true;/* Refinement 13.3: back to the chapter that opened it. */if(d.close==="world-detail"){$$('#world-chapters [data-world-id]').forEach(x=>x.setAttribute('aria-expanded','false'));if(worldReturn?.isConnected)worldReturn.focus()}}else if(d.remove){data.saved=data.saved.filter(id=>id!==d.remove);save();renderMy()}});
 
 /* ---------- Refinement 01: header menu, hero cover, narrated discovery layer ---------- */
 function reducedMotion() {
