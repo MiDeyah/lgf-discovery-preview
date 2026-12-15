@@ -4,8 +4,9 @@
    The menu is a contents page in the warm Paper World: "What would you like to do?" and five equal
    answers (04.3: Enjoy something now, Explore our world, Discover the Atlas of Play, Create
    something, Visit My Faraway), built from the #ready moment anatomy: a paper-cut doorway, a
-   Fraunces title with a small arrow, and one short line. Each answer is one entry: its title
-   carries the link (Create: the conversation's button), stretched over the whole entry.
+   Fraunces title and one short line. Each answer is one entry: its title carries the link
+   (Create: the conversation's button), stretched over the whole entry. Hovering or focusing an
+   entry reveals "Let's go" with the arrow under its line.
    Hover and current states share one mark everywhere: a sun-yellow crayon stroke under the words. */
 
 :root {
@@ -14,10 +15,8 @@
 
 /* ---------- The crayon stroke (hover and current) ---------- */
 
-.nav-primary a,
-.way-name { position: relative; }
-.nav-primary a::after,
-.way-name::after {
+.nav-primary a { position: relative; }
+.nav-primary a::after {
   content: '';
   position: absolute;
   left: var(--line-inset, 0px);
@@ -30,12 +29,7 @@
   pointer-events: none;
 }
 .nav-primary a:hover::after,
-.nav-primary a[aria-current=page]::after,
-.way-go[aria-current=page] .way-name::after,
-.way-go:focus-visible .way-name::after { clip-path: inset(0 0 0 0); }
-@media (hover: hover) {
-  .way-go:hover .way-name::after { clip-path: inset(0 0 0 0); }
-}
+.nav-primary a[aria-current=page]::after { clip-path: inset(0 0 0 0); }
 
 /* ---------- Bar ---------- */
 
@@ -191,9 +185,61 @@ html.menu-locked { overflow: hidden; }
   font-size: var(--step-h4);
   line-height: var(--lh-h4);
 }
-.way-copy { margin-top: 6px; max-width: 30ch; color: var(--ink); }
-.way-title,
-.way-copy { text-wrap: balance; }
+/* The lines run the full width of their column (the doorway's width): `pretty` only keeps a last
+   word from standing alone, where `balance` shortened every line. Titles stay balanced: two lines
+   at most, and a filled first line would strand a word ("Explore our / world"). */
+.way-copy { margin-top: 6px; color: var(--ink); text-wrap: pretty; }
+.way-title { text-wrap: balance; }
+/* The title is the entry's name, not its call to action: its arrow (still in the markup) and its
+   stroke are gone; "Let's go" below carries both. */
+.way-title .way-arrow { display: none; }
+
+/* "Let's go": one quiet line under the description, part of the same entry. It is drawn by the
+   description itself, so it is not a second control and keeps its line's height at all times
+   (nothing moves when it shows); the empty alternative text keeps it out of what a screen reader
+   hears (title, then description, as before). The arrow and the crayon stroke are its own
+   backgrounds: the stroke draws under the words once the line has settled. */
+.way-copy::after {
+  --cta-line: 0%;
+  content: "Let\2019s go" / "";
+  display: block;
+  width: max-content;
+  margin-top: 12px;
+  padding: 0 1.04em 3px 0;
+  font-weight: var(--wght-ui);
+  line-height: var(--lh-body);
+  color: var(--ink);
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4.5 12h14M13 6.5 18.5 12 13 17.5' fill='none' stroke='%23173fb6' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 0 top .42em / .76em .76em,
+    var(--organic-line) no-repeat 0 100% / var(--cta-line) 8px;
+  opacity: 0;
+  transform: translateY(6px);
+  transition:
+    opacity .35s var(--ease-out),
+    transform .5s var(--ease-out),
+    background-size .45s var(--ease-out) .12s;
+  pointer-events: none;
+}
+.way:has(.way-go:focus-visible) .way-copy::after,
+.way:has(.way-go[aria-current=page]) .way-copy::after {
+  --cta-line: calc(100% - 1.04em);
+  opacity: 1;
+  transform: none;
+}
+@media (hover: hover) {
+  .way:hover .way-copy::after {
+    --cta-line: calc(100% - 1.04em);
+    opacity: 1;
+    transform: none;
+  }
+}
+/* No hover to reveal it on touch screens, and no :has() to follow focus in old browsers: it stays. */
+@media (hover: none) {
+  .way-copy::after { --cta-line: calc(100% - 1.04em); opacity: 1; transform: none; }
+}
+@supports not selector(:has(*)) {
+  .way-copy::after { --cta-line: calc(100% - 1.04em); opacity: 1; transform: none; }
+}
 /* No orphaned last word in the five columns ("Enjoy / something now", not "Enjoy something / now"). */
 @media (min-width: 1101px) { .way-keep { white-space: nowrap; } }
 
@@ -218,22 +264,6 @@ html.menu-locked { overflow: hidden; }
   inset: 0;
   z-index: 3;
 }
-.way-name { --line-drop: -10px; }
-
-/* The arrow sits after the last word, never alone on a line of its own. */
-.way-arrow {
-  display: inline-block;
-  width: .62em;
-  height: .62em;
-  margin-left: .26em;
-  vertical-align: -.02em;
-  fill: none;
-  stroke: var(--blue);
-  stroke-width: 2.4;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  transition: transform .35s var(--ease-out);
-}
 
 /* Keyboard focus rings the whole entry, in the doorway's own arch, drawn by a grid item. */
 .way-go:focus-visible { outline: none; }
@@ -255,10 +285,8 @@ html.menu-locked { overflow: hidden; }
 }
 
 @media (hover: hover) {
-  .way-go:hover .way-arrow { transform: translateX(3px); }
   .way:has(.way-go:hover) .way-art { transform: scale(1.03); }
 }
-.way-go:focus-visible .way-arrow { transform: translateX(3px); }
 
 /* ---------- Opening: one calm settle, never on the way out ---------- */
 
@@ -297,7 +325,7 @@ html.menu-locked { overflow: hidden; }
   }
   .way-window { grid-area: win; aspect-ratio: 1 / 1.12; max-height: none; }
   .way-title { grid-area: title; margin-top: 6px; font-size: var(--step-h3); line-height: var(--lh-h3); }
-  .way-copy { grid-area: copy; max-width: 46ch; }
+  .way-copy { grid-area: copy; }
   .way::before { grid-row: 1 / -1; border-radius: 18px; }
 }
 
@@ -332,6 +360,8 @@ html.menu-locked { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) {
   .menu-panel,
   .menu-panel.open { transition-duration: .12s; }
-  .nav-ask, .nav-ask-icon svg, .way-art, .way-arrow,
-  .nav-primary a::after, .way-name::after { transition: none; }
+  .nav-ask, .nav-ask-icon svg, .way-art,
+  .nav-primary a::after { transition: none; }
+  /* "Let's go" only turns visible: no rise, no drawing stroke. */
+  .way-copy::after { --cta-line: calc(100% - 1.04em); transform: none; transition: none; }
 }
