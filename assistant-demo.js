@@ -109,6 +109,18 @@
           : 'Try the parent-led fruit market with the words your family already speaks.');
         offerPlayback('market', '▶ Start the fruit market');
         link('Read the home-language guide', '#experience/market');
+      } else if (/dinosaur/.test(text)) {
+        // Refinement 03: the home-page example. Nothing about dinosaurs exists, so say so and offer
+        // what is ready; turning it into dinosaurs is a future, personalised step.
+        const booklet = window.FARAWAY_MEDIA.files.trainBooklet;
+        if (/quiet|call|half an hour|minutes/.test(text) && find('quiet').ok) {
+          say(question, 'There is no dinosaur story yet. Here is a quiet while that is ready now: Mallow’s Missing Moon (6 minutes) with a grown-up nearby, then two seated paper activities from the travel booklet (about 3–8 minutes each).');
+          offerPlayback('moon', '▶ Listen to Mallow');
+          if (booklet) link('Open the booklet', booklet);
+        } else {
+          say(question, 'A dinosaur version would be a new, personalised session. That is a future step: this scripted preview creates nothing new. Mallow’s quiet story is ready today.');
+          offerPlayback('moon', '▶ Listen to Mallow');
+        }
       } else if (/quiet|dinner|sleep|bedtime|story/.test(text) && find('quiet').ok) {
         say(question, 'Mallow has a short listening story with a grown-up nearby. No special materials are needed.');
         offerPlayback('moon', '▶ Listen to Mallow');

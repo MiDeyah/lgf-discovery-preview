@@ -17,7 +17,8 @@ h1 em,h2 em{color:inherit}h1 em{position:relative;isolation:isolate;display:inli
 .split>*{min-width:0}.assistant-demo .inputrow input{min-width:0;width:100%;max-width:100%}@media(max-width:360px){.assistant-demo .inputrow input{flex:1 1 100%}.assistant-demo .filterbar{gap:6px}.assistant-demo .pill{white-space:normal;max-width:100%}}
 @media (min-width:721px) and (max-width:900px){#route-home .split .media-grid{grid-template-columns:repeat(4,minmax(0,1fr));overflow-wrap:anywhere}}
 </style><link rel="stylesheet" href="assets/fonts/fonts.css"/><link rel="stylesheet" href="assets/refinement.css"/><link rel="stylesheet" href="assets/logo.css"/>
-<link rel="stylesheet" href="assets/ready.css"/><link rel="stylesheet" href="assets/type-system.css"/><link rel="stylesheet" href="assets/motion.css"/>
+<link rel="stylesheet" href="assets/ready.css"/>
+<link rel="stylesheet" href="assets/conversation.css"/><link rel="stylesheet" href="assets/type-system.css"/><link rel="stylesheet" href="assets/motion.css"/>
 <script>/* Motion guard: hide only the hero until assets/motion.js takes over; release after 2.5 s regardless. */!function(r){r.classList.add(matchMedia('(prefers-reduced-motion: reduce)').matches?'m-pending-soft':'m-pending');setTimeout(function(){r.classList.remove('m-pending','m-pending-soft')},2500)}(document.documentElement)</script></head><body><a class="skip" href="#main">Skip to content</a><span aria-hidden="true" class="scroll-sentinel" id="scroll-sentinel"></span><header class="header site-header" id="site-header"><div class="wrap nav site-nav"><a aria-label="Let's Go Faraway home" class="brand brand-mark" href="#home"><img alt="Let's Go Faraway" class="brand-logo" height="120" src="assets/logo-lets-go-faraway.webp" width="408"/></a><nav aria-label="Primary" class="nav-primary"><a href="#how-it-works">How it works</a><a href="#today">Explore</a></nav><button aria-controls="navlinks" aria-expanded="false" aria-label="Open menu" class="menu-toggle" id="menu" type="button"><span aria-hidden="true" class="menu-icon"><i></i><i></i><i></i></span></button></div><nav aria-label="Menu" class="menu-panel" id="navlinks"><div class="wrap menu-inner"><ul class="menu-list menu-list-compact"><li><a href="#how-it-works">How it works</a></li><li><a href="#today">Explore</a></li></ul><ul class="menu-list"><li><a href="#today">Today</a></li><li><a href="#world">Our world</a></li><li><a href="#atlas">Atlas of Play</a></li><li><a href="#my">My Faraway</a></li><li><a href="#create">Create</a></li></ul><p class="menu-note">A public demonstration for grown-ups. The stories, songs and activities are prepared in advance, and the assistant follows a script. It sends no requests and never uses a microphone.</p></div></nav></header><div aria-hidden="true" class="menu-scrim" id="menu-scrim"></div><main id="main" tabindex="-1">
 <div class="route" id="route-home">
 <section aria-labelledby="hero-title" class="wrap hero hero-cover" id="hero"><div class="hero-copy"><h1 id="hero-title">Growing up is<br/><em>an adventure.</em></h1><p class="lede">Your family's creative companion for stories, songs, games and little adventures. Find something that fits your moment or create something uniquely yours.</p>
@@ -94,9 +95,77 @@ h1 em,h2 em{color:inherit}h1 em{position:relative;isolation:isolate;display:inli
 <p class="ready-ask-note">A scripted preview: Faraway suggests prepared examples and doesn't create anything new yet.</p>
 </div>
 </section>
-<section aria-label="How it works" class="ribbon" id="how-it-works"><div class="wrap ribbon-inner"><div><div class="step">01 · Find or imagine</div><h3>Start with a little idea.</h3><p>Choose something ready or tell us what your family is in the mood for.</p></div><div><div class="step">02 · Make it yours</div><h3>Faraway helps prepare.</h3><p>Stories, audio, games and printables can all belong to the same adventure.</p></div><div><div class="step">03 · Go play</div><h3>Put the screen away.</h3><p>Listen, discover, make things and enjoy the moment in your own way.</p></div></div></section>
+<section aria-labelledby="talk-title" class="wrap section talk" id="how-it-works">
+<div class="section-head talk-head">
+<h2 id="talk-title">Just tell Faraway.</h2>
+<p>Tell us what's happening in your family's life. We'll help you find or create something that fits.</p>
+</div>
+<div class="talk-stage">
+<div class="talk-moment">
+<p class="talk-label ts-label">Your moment</p>
+<figure class="talk-voice">
+<div aria-hidden="true" class="talk-wave"><i style="--h:0.35"></i><i style="--h:0.6"></i><i style="--h:0.9"></i><i style="--h:0.55"></i><i style="--h:0.75"></i><i style="--h:1"></i><i style="--h:0.62"></i><i style="--h:0.4"></i><i style="--h:0.8"></i><i style="--h:0.95"></i><i style="--h:0.5"></i><i style="--h:0.7"></i><i style="--h:0.85"></i><i style="--h:0.45"></i><i style="--h:0.65"></i><i style="--h:0.9"></i><i style="--h:0.58"></i><i style="--h:0.38"></i><i style="--h:0.72"></i><i style="--h:0.88"></i><i style="--h:0.5"></i><i style="--h:0.3"></i></div>
+<blockquote class="talk-quote ts-h3"><p>“I've got a work call in five minutes. I need something quiet for my <span class="nowrap">five-year-old</span> for about half an hour. He loves dinosaurs.”</p></blockquote>
+<figcaption class="talk-who ts-small">A parent talking to Faraway. Scripted example: no live voice, nothing is recorded.</figcaption>
+</figure>
+<div class="talk-heard">
+<p class="talk-heard-label ts-small">Faraway understands</p>
+<ul class="talk-chips ts-small" aria-label="What Faraway understood">
+<li>Age 5</li><li>About 30 minutes</li><li>Loves dinosaurs</li><li>Indoors and quiet</li><li>Little preparation</li><li>A grown-up nearby</li>
+</ul>
+</div>
+<div class="talk-actions">
+<button class="moment-action" data-ask-faraway="" type="button">
+<span aria-hidden="true" class="moment-disc"><svg class="i-spark" viewBox="0 0 24 24"><path d="M12 3.5c.4 3.9 2.6 6.1 6.5 6.5-3.9.4-6.1 2.6-6.5 6.5-.4-3.9-2.6-6.1-6.5-6.5 3.9-.4 6.1-2.6 6.5-6.5Z"/><path d="M18.5 15.5c.2 1.6 1 2.4 2.5 2.5-1.5.1-2.3.9-2.5 2.5-.2-1.6-1-2.4-2.5-2.5 1.5-.1 2.3-.9 2.5-2.5Z"/></svg></span>
+<span class="moment-label">Ask Faraway</span>
+</button>
+<button class="talk-try ts-body" data-ask-faraway="" data-ask-prompt="I&#39;ve got a work call in five minutes. I need something quiet for my five-year-old for about half an hour. He loves dinosaurs." type="button">Try this example</button>
+</div>
+</div>
+<div aria-hidden="true" class="talk-arrow">
+<svg class="talk-arrow-h" fill="none" viewBox="0 0 76 40"><path d="M4 22c14-12 34-14 54-4" stroke="currentColor" stroke-dasharray="4 6" stroke-linecap="round" stroke-width="3"/><path d="M52 10l10 9-13 4" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"/></svg>
+<svg class="talk-arrow-v" fill="none" viewBox="0 0 40 56"><path d="M18 4c-8 14-6 30 2 42" stroke="currentColor" stroke-dasharray="4 6" stroke-linecap="round" stroke-width="3"/><path d="M10 38l10 11 8-12" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"/></svg>
+</div>
+<article aria-labelledby="session-title" class="talk-session" data-moment-item="" data-state="idle">
+<div class="talk-session-head">
+<p class="talk-label ts-label">Your experience</p>
+<p class="talk-flag ts-small">Ready today, from what exists</p>
+</div>
+<h3 class="ts-h3" id="session-title">A quiet while with Mallow</h3>
+<p class="talk-context ts-small">Ages 3–5 · About 15–20 minutes · One printed page or plain paper · A grown-up nearby</p>
+<ol class="talk-parts">
+<li class="talk-part" data-kind="story">
+<span aria-hidden="true" class="talk-thumb"><img alt="" decoding="async" height="546" loading="lazy" src="assets/mallow.webp" width="440"/></span>
+<div><h4 class="ts-h4">Mallow’s Missing Moon</h4><p class="ts-small">Audio story · 6 min · plays here, no screen needed</p></div>
+</li>
+<li class="talk-part" data-kind="pairs">
+<span aria-hidden="true" class="talk-thumb"><img alt="" decoding="async" height="628" loading="lazy" src="media/w07/animal-express-cover.webp" width="1280"/></span>
+<div><h4 class="ts-h4">Animal window pairs</h4><p class="ts-small">Quiet matching · 3–6 min · booklet page 3, one crayon</p></div>
+</li>
+<li class="talk-part" data-kind="draw">
+<span aria-hidden="true" class="talk-thumb"><img alt="" decoding="async" height="546" loading="lazy" src="assets/finch.webp" width="440"/></span>
+<div><h4 class="ts-h4">Draw an animal carriage</h4><p class="ts-small">Drawing · 4–8 min · booklet page 4 or plain paper</p></div>
+</li>
+</ol>
+<div class="talk-next">
+<button class="moment-action" data-label="Start with the story" data-moment="moon" type="button">
+<span aria-hidden="true" class="moment-disc"><svg class="i-play" viewBox="0 0 24 24"><path d="M8.5 6.2v11.6a.8.8 0 0 0 1.2.7l9.3-5.8a.8.8 0 0 0 0-1.4L9.7 5.5a.8.8 0 0 0-1.2.7Z"/></svg><svg class="i-pause" viewBox="0 0 24 24"><rect height="13" rx="1.2" width="3.6" x="7" y="5.5"/><rect height="13" rx="1.2" width="3.6" x="13.4" y="5.5"/></svg></span>
+<span class="moment-label">Start with the story</span>
+<span aria-hidden="true" class="moment-time"></span>
+</button>
+<a class="textlink" data-media-file="trainBooklet" rel="noopener" target="_blank">Open the booklet (PDF)</a>
+</div>
+<p class="talk-honest ts-small">There's no dinosaur story yet, so this example offers what's ready. <button data-ask-faraway="" data-ask-prompt="Can you make it about dinosaurs?" type="button">Make it about dinosaurs</button> leads to where personalising would start; this preview doesn't create anything new.</p>
+</article>
+</div>
+<ol class="talk-steps">
+<li class="talk-step"><span aria-hidden="true" class="talk-step-n">1</span><h3 class="ts-h4">Tell us your moment</h3><p>Describe what is happening, what your child enjoys or what you have in mind.</p></li>
+<li class="talk-step"><span aria-hidden="true" class="talk-step-n">2</span><h3 class="ts-h4">Find it or make it yours</h3><p>Discover something ready to enjoy, adapt an existing experience or create something personal.</p></li>
+<li class="talk-step"><span aria-hidden="true" class="talk-step-n">3</span><h3 class="ts-h4">Go play</h3><p>Listen, play, make things and enjoy the experience in real life.</p></li>
+</ol>
+</section>
 
-<section class="blueband section"><div class="wrap split"><div class="copy"><div class="eyebrow">03 / Your idea, brought to life</div><h2>Just tell <em>Faraway.</em></h2><p class="lede">A song about dinosaurs? A bedtime story in Tamil? A treasure hunt for a birthday? You don't need to learn a creative tool. Start with what you're imagining.</p><p>Speak or type to the adult assistant. It finds something ready, suggests an adaptation, or helps prepare a new experience.</p><a class="btn light" href="#create">Try the assistant concept →</a><p class="small">Voice and custom generation are being benchmarked separately. This preview uses curated example responses.</p></div><div class="assistant-demo"><span class="tag">Example conversation · not live AI</span><div class="bubble user">We're taking a five-hour train ride. My child loves animals.</div><div class="bubble">Let's make it a little expedition. I can put together stories, window spotting and a drawing sheet to take along. Would you like a ready-to-use sample?</div><div class="actions"><a class="btn primary" href="#train">See the train pack</a><a class="textlink" href="#create">Try another idea</a></div></div></div></section>
+
 <section class="wrap section"><div class="section-head"><div><div class="eyebrow">04 / Familiar faces, new adventures</div><h2>Meet your <em>little companions.</em></h2></div><p>Characters can connect the stories you hear, the games you play and the things you make.</p></div><div class="split"><div class="cast"><article class="cast-item"><img alt="Finch, the blue bird" src="assets/finch.webp"/><h3>Finch</h3><p>Curious, playful, always ready to try.</p><button class="textlink" data-play="colours">Hear Finch →</button></article><article class="cast-item"><img alt="Mallow, the lavender moth" src="assets/mallow.webp"/><h3>Mallow</h3><p>Gentle, observant, full of imagination.</p><button class="textlink" data-play="moon">Hear Mallow →</button></article></div><div class="copy"><h3>One character. So many possibilities.</h3><p>Imagine a favourite character appearing in a bedtime story, a little song, a printable picture, a treasure hunt and a birthday celebration.</p><div class="media-grid"><div><img alt="" src="assets/finch.webp"/><b>Illustrated story</b><span class="small">Listen now</span></div><div><img alt="" src="assets/star.webp"/><b>Original song</b><span class="small">In production</span></div><div><img alt="" src="assets/mallow.webp"/><b>Colouring &amp; posters</b><span class="small">Paper sample</span></div><div><img alt="" src="assets/faraway-kit-concept.webp"/><b>Party kit</b><span class="small">Design concept</span></div></div><a class="btn" href="#characters">Explore the character collection →</a></div></div></section>
 <section class="paper-band section"><div class="wrap split"><img alt="Generated design concept of a printable Faraway kit with cards, booklets and maps" src="assets/faraway-kit-concept.webp"/><div class="copy"><div class="eyebrow">05 / Made to be held</div><h2>Take imagination <em>into the room.</em></h2><p>Unfold a map. Colour a picture. Make a little theatre. Hide clues around the house. Faraway is designed to make real-world play easier, from a quick activity to a special celebration.</p><div class="actions"><a class="btn primary" href="#train">See a printable travel example</a><a class="btn" href="#world">Discover the free world</a></div><p class="small">Concept artwork. The commercial print kit is not released.</p></div></div></section>
 <section class="wrap section"><div class="section-head"><div><div class="eyebrow">06 / The Atlas of Play</div><h2>Play has <em>a thousand languages.</em></h2></div><p>Find a game for the time you have. Discover traditions and ideas from around the world, with their source and review context.</p></div><div class="cardgrid" id="home-atlas"></div><div class="actions" style="margin-top:19px"><a class="btn primary" href="#atlas">Explore the Atlas →</a><span class="small">Research candidates and illustrative preschool samples are distinct.</span></div></section>

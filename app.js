@@ -63,7 +63,7 @@ function renderSong() {
       ${transcriptParagraphs(song.transcript)}
     </details>`;
 }
-let lastHash=null;function route(force=false){if(lastHash===location.hash&&!force)return;lastHash=location.hash;let hash=location.hash.slice(1)||'home';if(hash==='main'){return}let [v,id]=hash.split('/');const known=['home','today','experience','create','train','atlas','world','characters','my'].includes(v);const homeAnchor=!known?document.getElementById(hash)?.closest('#route-home')&&document.getElementById(hash):null;if(!known||v==='experience'&&!E[id])v='home';view=v;$$('.route').forEach(r=>r.hidden=r.id!==`route-${v}`);$$('#navlinks a, .nav-primary a').forEach(a=>a.getAttribute('href')===`#${homeAnchor?hash:v}`?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));closeMenu();if(v==='experience'){exp=id;renderExperience();renderExperienceExtras()}if(v==='today')renderToday();if(v==='atlas')renderAtlas();if(v==='my')renderMy();if(homeAnchor)homeAnchor.scrollIntoView({behavior:reducedMotion()?'auto':'smooth',block:'start'});else window.scrollTo({top:0,behavior:'instant'});document.title=(v==='home'?"Let's Go Faraway":v==='experience'?E[exp].title:v==='my'?'My Faraway':v==='train'?'Travel adventure':v[0].toUpperCase()+v.slice(1))+" — Faraway V3"}
+let lastHash=null;function route(force=false){if(lastHash===location.hash&&!force)return;lastHash=location.hash;let hash=location.hash.slice(1)||'home';if(hash==='main'){return}let [v,id]=hash.split('/');const known=['home','today','experience','create','train','atlas','world','characters','my'].includes(v);const homeAnchor=!known?document.getElementById(hash)?.closest('#route-home')&&document.getElementById(hash):null;if(!known||v==='experience'&&!E[id])v='home';view=v;$$('.route').forEach(r=>r.hidden=r.id!==`route-${v}`);$$('#navlinks a, .nav-primary a').forEach(a=>a.getAttribute('href')===`#${homeAnchor?hash:v}`?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));closeMenu();if(v==='experience'){exp=id;renderExperience();renderExperienceExtras()}if(v==='today')renderToday();if(v==='atlas')renderAtlas();if(v==='my')renderMy();if(homeAnchor){/* Two frames later: the motion layer refreshes ScrollTrigger on hashchange, and a refresh restores the old scroll position, cancelling a scroll already under way. */requestAnimationFrame(()=>requestAnimationFrame(()=>homeAnchor.scrollIntoView({behavior:reducedMotion()?'auto':'smooth',block:'start'})))}else window.scrollTo({top:0,behavior:'instant'});document.title=(v==='home'?"Let's Go Faraway":v==='experience'?E[exp].title:v==='my'?'My Faraway':v==='train'?'Travel adventure':v[0].toUpperCase()+v.slice(1))+" — Faraway V3"}
 function go(v){if(location.hash==='#'+v)route(true);else{location.hash=v;route()}}window.addEventListener('hashchange',()=>route());
 
 const audioDestination = {intro: 'home', song: 'characters', atlas: 'atlas', world: 'world', create: 'create', my: 'my'};
@@ -75,6 +75,7 @@ let scrubbing = false;
 let scrubTime = 0;
 let syncMeet = () => {};
 let syncMoments = () => {};
+let lastPlayer = null;
 
 function clearAudioError() {
   if (audioError && view === 'experience' && playing === exp) $('#experience-status').textContent = '';
@@ -303,7 +304,8 @@ $('#bar-stop').onclick = () => {
   // The close button is gone with the layer; hand focus back to the player on the page that started it.
   const origin = view !== 'home' ? null
     : was === 'intro' ? $('#meet-faraway')
-    : document.querySelector(`#ready [data-moment="${was}"]`);
+    : lastPlayer?.dataset.moment === was ? lastPlayer
+    : document.querySelector(`#route-home [data-moment="${was}"]`);
   const target = origin || $('#main');
   target?.focus({preventScroll: true});
 };
@@ -591,7 +593,11 @@ function askFaraway(prompt) {
   if (prompt) {
     const example = $$('#route-create [data-prompt]').find(button => button.dataset.prompt === prompt);
     if (example && !example.disabled) example.click();
-    else if (input) input.value = prompt;
+    else if (input && !input.disabled) {
+      // No ready-made example button: ask through the same form a visitor types into.
+      input.value = prompt;
+      $('#ask-form')?.requestSubmit();
+    }
     askedWithContext = true;
   } else if (askedWithContext) {
     // Leave no earlier example behind: the general entry starts from the greeting.
@@ -623,17 +629,18 @@ new ResizeObserver(([entry]) => {
   document.documentElement.style.setProperty('--player-h', `${Math.ceil(height)}px`);
 }).observe($('#playbar'));
 
-/* ---------- Refinement 02.1: moments in #ready ---------- */
-// Quiet time, play together and home language play in place through the same <audio> element as
-// the intro, so starting one always stops the other; each moment mirrors the shared layer's state.
-const momentButtons = $$('#ready [data-moment]');
+/* ---------- Refinement 02.1 / 03: in-place players on the home page ---------- */
+// The #ready moments and the Personal Session in "Just tell Faraway." play in place through the same
+// <audio> element as the intro, so starting one always stops the other; each player mirrors the
+// shared layer's state. Two buttons may share a track (the moon story); both show its state.
+const momentButtons = $$('#route-home [data-moment]');
 if (momentButtons.length) {
   const length = seconds => seconds < 90 ? `${Math.round(seconds)} sec` : `${Math.round(seconds / 60)} min`;
   const spoken = seconds => seconds < 90 ? `${Math.round(seconds)} seconds` : `${Math.round(seconds / 60)} minutes`;
   const entries = momentButtons.map(button => {
     const id = button.dataset.moment;
     const track = tracks[id];
-    const item = button.closest('.moment');
+    const item = button.closest('.moment, [data-moment-item]') || button;
     const name = E[id]?.title || track?.title || '';
     const duration = track?.duration || 0;
     const time = button.querySelector('.moment-time');
@@ -676,8 +683,11 @@ if (momentButtons.length) {
       button.setAttribute('aria-label', words[1]);
     }
   };
-  // Focus stays on the moment: it is the player, so play, pause and resume all happen here.
-  for (const {id, button} of entries) button.addEventListener('click', () => toggleAudio(id));
+  // Focus stays on the button: it is the player, so play, pause and resume all happen here.
+  for (const {id, button} of entries) button.addEventListener('click', () => {
+    lastPlayer = button;
+    toggleAudio(id);
+  });
   syncMoments();
 }
 
