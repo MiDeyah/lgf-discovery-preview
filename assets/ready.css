@@ -217,33 +217,6 @@
   50% { transform: scale(1.025); }
 }
 
-/* ---------- The bridge to the assistant ---------- */
-
-/* A quiet closing row under the moments: words on the left, the one action beside them,
-   the honest note underneath. Same assistant entry as the audio layer and the birthday moment. */
-.ready-ask {
-  display: grid;
-  grid-template-columns: auto auto 1fr;
-  grid-template-areas:
-    "text action ."
-    "note note note";
-  align-items: center;
-  column-gap: clamp(24px, 3vw, 48px);
-  margin-top: clamp(48px, 5vw, 72px);
-  padding-top: clamp(28px, 3vw, 40px);
-  border-top: 1px solid var(--hairline);
-  color: var(--ink);
-}
-.ready-ask-text { grid-area: text; }
-.ready-ask-copy { margin-top: 4px; }
-.ready-ask-action { grid-area: action; margin: 0; }
-.ready-ask-action::after { content: none; }
-.ready-ask-note { grid-area: note; margin-top: 14px; color: var(--muted); }
-@media (hover: hover) {
-  .ready-ask-action:hover .moment-disc { transform: scale(1.06); background: #12339a; }
-  .ready-ask-action:hover .moment-label { text-decoration-color: currentColor; }
-}
-
 /* ---------- Breakpoints ---------- */
 
 /* Tablet: two by two, each moment a row with its doorway beside the words. */
@@ -282,12 +255,6 @@
   .moment-foot { --disc: 40px; column-gap: 12px; }
   .moment-action { --disc: 36px; font-size: 15px; min-height: 44px; gap: 9px; padding-right: 10px; }
   .moment-time { padding-left: 9px; }
-  .ready-ask {
-    grid-template-columns: 1fr;
-    grid-template-areas: "text" "action" "note";
-    align-items: start;
-  }
-  .ready-ask-action { margin-top: 14px; }
   /* Hero: keep Meet Faraway inside the first screen with the extra benefit line. */
   .hero.hero-cover .lede { margin-bottom: 8px; }
   .hero-benefit { margin-bottom: 20px; }

@@ -624,6 +624,14 @@ if (heroSection) {
   }).observe(heroSection);
 }
 
+// "Just tell Faraway.": the orb's slow motion runs only while the environment is on screen.
+const talkWorld = $('#how-it-works.talk-world');
+if (talkWorld) {
+  new IntersectionObserver(([entry]) => {
+    talkWorld.classList.toggle('is-offscreen', !entry.isIntersecting);
+  }).observe(talkWorld);
+}
+
 new ResizeObserver(([entry]) => {
   const height = entry.borderBoxSize?.[0]?.blockSize ?? entry.target.offsetHeight;
   document.documentElement.style.setProperty('--player-h', `${Math.ceil(height)}px`);
