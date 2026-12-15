@@ -134,51 +134,74 @@ h1 em,h2 em{color:inherit}h1 em{position:relative;isolation:isolate;display:inli
 </section>
 
 
-<!-- Refinement 05: "Beyond the screen." Physical experiences (assets/physical.css, carousel: assets/physical.js; reveal: assets/motion.js).
-     The photograph is a concept image; the download is the real, finished printable. -->
+<!-- Refinement 05 / 05.1: "Beyond the screen." Physical experiences showcase (assets/physical.css,
+     carousel: assets/physical.js; reveal: assets/motion.js). Each download is a real, finished printable. -->
 <section aria-labelledby="beyond-title" class="beyond" id="beyond">
 <svg aria-hidden="true" class="beyond-shade" focusable="false" preserveAspectRatio="none" viewBox="0 0 1440 78"><path d="M0 12H1440V38C1320 52 1200 60 1080 58S840 36 720 36 480 58 360 60 120 50 0 48V12Z"/></svg>
 <div class="wrap">
 <div class="beyond-head">
 <h2 id="beyond-title">Beyond the screen.</h2>
-<p class="ts-lede">Listen to a story, print a little adventure or make something together. Faraway brings imagination into your family's real life.</p>
+<p class="ts-lede">Turn stories into treasure hunts, discover new games and make things together. Here are a few adventures to get you started.</p>
 </div>
-<!-- Three concept photographs, turned like pages (assets/physical.js): no autoplay; arrows, dots,
-     swipe and the arrow keys. Photos 2 and 3 load lazily as the section comes near. -->
-<div aria-label="Concept photographs of Faraway paper play" aria-roledescription="carousel" class="beyond-carousel" data-carousel="" role="region">
-<figure aria-live="polite" class="beyond-photo">
-<div aria-label="1 of 3" aria-roledescription="slide" class="beyond-slide is-current" role="group">
-<picture>
-<source media="(max-width: 720px)" sizes="calc(100vw - 36px)" srcset="assets/physical/beyond-c2-portrait-720.webp 720w, assets/physical/beyond-c2-portrait-1080.webp 1080w" type="image/webp"/>
-<img alt="Concept photograph of Faraway paper play on a woven rug: a child colours Finch and Mallow while a grown-up hands over a clue card, with illustrated booklets, a treasure map, play cards, a paper crown and bunting around them." decoding="async" height="1536" loading="lazy" sizes="(min-width: 1472px) 1376px, (min-width: 1201px) calc(100vw - 96px), calc(100vw - 64px)" src="assets/physical/beyond-c2-1376.webp" srcset="assets/physical/beyond-c2-640.webp 640w, assets/physical/beyond-c2-960.webp 960w, assets/physical/beyond-c2-1376.webp 1376w, assets/physical/beyond-c2-1920.webp 1920w, assets/physical/beyond-c2-2560.webp 2560w" width="2752"/>
-</picture>
-</div>
-<div aria-label="2 of 3" aria-roledescription="slide" class="beyond-slide" role="group" aria-hidden="true" inert="">
-<picture>
-<source media="(max-width: 720px)" sizes="calc(100vw - 36px)" srcset="assets/physical/beyond-a-portrait-720.webp 720w, assets/physical/beyond-a-portrait-1080.webp 1080w" type="image/webp"/>
-<img alt="Concept photograph of Faraway paper play laid out on a pale oak table: an illustrated booklet with the blue arch on its cover, a treasure map, play cards with Finch, Mallow and a star, a colouring sheet with crayons, a yellow paper crown and bunting." decoding="async" height="1536" loading="lazy" sizes="(min-width: 1472px) 1376px, (min-width: 1201px) calc(100vw - 96px), calc(100vw - 64px)" src="assets/physical/beyond-a-1376.webp" srcset="assets/physical/beyond-a-640.webp 640w, assets/physical/beyond-a-960.webp 960w, assets/physical/beyond-a-1376.webp 1376w, assets/physical/beyond-a-1920.webp 1920w, assets/physical/beyond-a-2560.webp 2560w" width="2752"/>
-</picture>
-</div>
-<div aria-label="3 of 3" aria-roledescription="slide" class="beyond-slide" role="group" aria-hidden="true" inert="">
-<picture>
-<source media="(max-width: 720px)" sizes="calc(100vw - 36px)" srcset="assets/physical/beyond-b-portrait-720.webp 720w, assets/physical/beyond-b-portrait-1080.webp 1080w" type="image/webp"/>
-<img alt="Concept photograph of a Faraway still life on a linen-covered table by a window: a standing story card of Finch and Mallow on a woodland path, a treasure map, a yellow paper crown, crayons and bunting across the window." decoding="async" height="1536" loading="lazy" sizes="(min-width: 1472px) 1376px, (min-width: 1201px) calc(100vw - 96px), calc(100vw - 64px)" src="assets/physical/beyond-b-1376.webp" srcset="assets/physical/beyond-b-640.webp 640w, assets/physical/beyond-b-960.webp 960w, assets/physical/beyond-b-1376.webp 1376w, assets/physical/beyond-b-1920.webp 1920w, assets/physical/beyond-b-2560.webp 2560w" width="2752"/>
-</picture>
-</div>
-</figure>
-<div class="beyond-controls" hidden="">
-<button aria-label="Previous photo" class="beyond-arrow beyond-prev" type="button"><span aria-hidden="true" class="moment-disc"><svg viewBox="0 0 24 24"><path d="M5 12h12.5M12.5 6.5 18 12l-5.5 5.5" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2"/></svg></span></button>
-<div class="beyond-dots"><button aria-current="true" aria-label="Show photo 1" type="button"></button><button aria-label="Show photo 2" type="button"></button><button aria-label="Show photo 3" type="button"></button></div>
-<button aria-label="Next photo" class="beyond-arrow beyond-next" type="button"><span aria-hidden="true" class="moment-disc"><svg viewBox="0 0 24 24"><path d="M5 12h12.5M12.5 6.5 18 12l-5.5 5.5" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2"/></svg></span></button>
-</div>
-</div>
-<div class="beyond-action">
-<a class="talk-cta beyond-cta" download="faraway-woodland-treasure-hunt.pdf" href="media/printables/faraway-woodland-treasure-hunt.pdf" type="application/pdf">
-<span aria-hidden="true" class="talk-cta-disc"><svg viewBox="0 0 24 24"><path d="M12 4.5v11M7 11l5 5 5-5M5.5 19.5h13" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2"/></svg></span>
-<span>Try a printable adventure</span>
+<!-- Refinement 05.1: three experiences, turned like pages (assets/physical.js). Each slide is one
+     experience: photograph, Experience Card (the Personal Session's .moment.convo-card) and its own
+     download. No autoplay; arrows, dots, swipe and the arrow keys. -->
+<div aria-label="Three printable adventures" aria-roledescription="carousel" class="beyond-carousel" data-carousel="" role="region">
+<div aria-live="polite" class="beyond-stage">
+<article aria-label="1 of 3" aria-roledescription="slide" class="beyond-slide is-current" data-experience="woodland" role="group">
+<figure class="beyond-photo"><div class="beyond-photo-inner"><picture>
+<source media="(max-width: 720px)" sizes="calc(100vw - 36px)" srcset="assets/physical/woodland-portrait-720.webp 720w, assets/physical/woodland-portrait-1080.webp 1080w" type="image/webp"/>
+<img alt="Photograph of a printed Faraway woodland treasure hunt on a jute rug: an illustrated treasure map, cut-out clue cards and a colouring page, with leaves and acorns." decoding="async" height="1536" loading="lazy" sizes="(min-width: 1472px) 1376px, (min-width: 1201px) calc(100vw - 96px), calc(100vw - 64px)" src="assets/physical/woodland-1376.webp" srcset="assets/physical/woodland-640.webp 640w, assets/physical/woodland-960.webp 960w, assets/physical/woodland-1376.webp 1376w, assets/physical/woodland-1920.webp 1920w, assets/physical/woodland-2560.webp 2560w" width="2752"/>
+</picture></div></figure>
+<div class="moment convo-card beyond-card" data-kind="hunt">
+<p class="beyond-type ts-label"><span aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h12.5M12.5 6.5 18 12l-5.5 5.5" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2"/></svg></span>Treasure hunt</p>
+<h3 class="moment-title ts-h4">Woodland Treasure Hunt</h3>
+<p class="moment-copy">Follow the clues, discover hidden treasures and turn your home or garden into a little woodland adventure.</p>
+<p class="beyond-inside ts-small"><b>Inside:</b> Clue cards, treasure map, colouring page and a little certificate.</p>
+<a aria-label="Download the treasure hunt: Woodland Treasure Hunt, a PDF to print at home. Print and hide the clues before you start." class="moment-foot" download="faraway-woodland-treasure-hunt.pdf" href="media/printables/faraway-woodland-treasure-hunt.pdf" type="application/pdf">
+<span aria-hidden="true" class="moment-disc"><svg viewBox="0 0 24 24"><path d="M7.5 3.5h6.8l4.2 4.2v12.1a.7.7 0 0 1-.7.7H7.5a.7.7 0 0 1-.7-.7V4.2a.7.7 0 0 1 .7-.7Zm6.3.9v3.7h3.7"/></svg></span>
+<span class="moment-foot-text"><span class="moment-label">Download the treasure hunt</span><span class="moment-meta ts-small">Print and hide the clues before you start.</span></span>
 </a>
-<p class="beyond-note">Download, print and enjoy together.</p>
-<p class="beyond-facts ts-small">The Woodland Treasure Hunt: clue cards, a map, a colouring page and a certificate. A4 PDF, 6 pages, 2.4&nbsp;MB.</p>
+</div>
+</article>
+<article aria-label="2 of 3" aria-roledescription="slide" class="beyond-slide" data-experience="pairs" role="group" aria-hidden="true" inert="">
+<figure class="beyond-photo"><div class="beyond-photo-inner"><picture>
+<source media="(max-width: 720px)" sizes="calc(100vw - 36px)" srcset="assets/physical/pairs-portrait-720.webp 720w, assets/physical/pairs-portrait-1080.webp 1080w" type="image/webp"/>
+<img alt="Photograph of a printed Faraway memory game: animal window cards, some turned face up in matching pairs, others face down." decoding="async" height="1536" loading="lazy" sizes="(min-width: 1472px) 1376px, (min-width: 1201px) calc(100vw - 96px), calc(100vw - 64px)" src="assets/physical/pairs-1376.webp" srcset="assets/physical/pairs-640.webp 640w, assets/physical/pairs-960.webp 960w, assets/physical/pairs-1376.webp 1376w, assets/physical/pairs-1920.webp 1920w, assets/physical/pairs-2560.webp 2560w" width="2752"/>
+</picture></div></figure>
+<div class="moment convo-card beyond-card" data-kind="game">
+<p class="beyond-type ts-label"><span aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8.5 6.2v11.6a.8.8 0 0 0 1.2.7l9.3-5.8a.8.8 0 0 0 0-1.4L9.7 5.5a.8.8 0 0 0-1.2.7Z"/></svg></span>Matching game</p>
+<h3 class="moment-title ts-h4">Animal Window Pairs</h3>
+<p class="moment-copy">Find the matching animals and see who can collect the most pairs. A little game for curious minds.</p>
+<p class="beyond-inside ts-small"><b>Inside:</b> Illustrated animal matching cards and simple game instructions.</p>
+<a aria-label="Download the game: Animal Window Pairs, a PDF to print at home. Print and cut out the cards." class="moment-foot" download="faraway-animal-window-pairs.pdf" href="media/printables/faraway-animal-window-pairs.pdf" type="application/pdf">
+<span aria-hidden="true" class="moment-disc"><svg viewBox="0 0 24 24"><path d="M7.5 3.5h6.8l4.2 4.2v12.1a.7.7 0 0 1-.7.7H7.5a.7.7 0 0 1-.7-.7V4.2a.7.7 0 0 1 .7-.7Zm6.3.9v3.7h3.7"/></svg></span>
+<span class="moment-foot-text"><span class="moment-label">Download the game</span><span class="moment-meta ts-small">Print and cut out the cards.</span></span>
+</a>
+</div>
+</article>
+<article aria-label="3 of 3" aria-roledescription="slide" class="beyond-slide" data-experience="carriage" role="group" aria-hidden="true" inert="">
+<figure class="beyond-photo"><div class="beyond-photo-inner"><picture>
+<source media="(max-width: 720px)" sizes="calc(100vw - 36px)" srcset="assets/physical/carriage-portrait-720.webp 720w, assets/physical/carriage-portrait-1080.webp 1080w" type="image/webp"/>
+<img alt="Photograph of a printed Faraway drawing page: a blue train carriage with a half-finished crayon animal in its big window, coloured pencils around it." decoding="async" height="1536" loading="lazy" sizes="(min-width: 1472px) 1376px, (min-width: 1201px) calc(100vw - 96px), calc(100vw - 64px)" src="assets/physical/carriage-1376.webp" srcset="assets/physical/carriage-640.webp 640w, assets/physical/carriage-960.webp 960w, assets/physical/carriage-1376.webp 1376w, assets/physical/carriage-1920.webp 1920w, assets/physical/carriage-2560.webp 2560w" width="2752"/>
+</picture></div></figure>
+<div class="moment convo-card beyond-card" data-kind="make">
+<p class="beyond-type ts-label"><span aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3.5c.4 3.9 2.6 6.1 6.5 6.5-3.9.4-6.1 2.6-6.5 6.5-.4-3.9-2.6-6.1-6.5-6.5 3.9-.4 6.1-2.6 6.5-6.5Z"/><path d="M18.5 15.5c.2 1.6 1 2.4 2.5 2.5-1.5.1-2.3.9-2.5 2.5-.2-1.6-1-2.4-2.5-2.5 1.5-.1 2.3-.9 2.5-2.5Z"/></svg></span>Creative activity</p>
+<h3 class="moment-title ts-h4">Draw an Animal Carriage</h3>
+<p class="moment-copy">Imagine a carriage for your favourite animal. What would it look like, and where would it take you?</p>
+<p class="beyond-inside ts-small"><b>Inside:</b> An illustrated drawing activity with playful prompts.</p>
+<a aria-label="Download the activity: Draw an Animal Carriage, a PDF to print at home. Grab some crayons or coloured pencils." class="moment-foot" download="faraway-draw-an-animal-carriage.pdf" href="media/printables/faraway-draw-an-animal-carriage.pdf" type="application/pdf">
+<span aria-hidden="true" class="moment-disc"><svg viewBox="0 0 24 24"><path d="M7.5 3.5h6.8l4.2 4.2v12.1a.7.7 0 0 1-.7.7H7.5a.7.7 0 0 1-.7-.7V4.2a.7.7 0 0 1 .7-.7Zm6.3.9v3.7h3.7"/></svg></span>
+<span class="moment-foot-text"><span class="moment-label">Download the activity</span><span class="moment-meta ts-small">Grab some crayons or coloured pencils.</span></span>
+</a>
+</div>
+</article>
+</div>
+<div class="beyond-controls" hidden="">
+<button aria-label="Previous adventure" class="beyond-arrow beyond-prev" type="button"><span aria-hidden="true" class="moment-disc"><svg viewBox="0 0 24 24"><path d="M5 12h12.5M12.5 6.5 18 12l-5.5 5.5" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2"/></svg></span></button>
+<div class="beyond-dots"><button aria-current="true" aria-label="Show adventure 1: Woodland Treasure Hunt" type="button"></button><button aria-label="Show adventure 2: Animal Window Pairs" type="button"></button><button aria-label="Show adventure 3: Draw an Animal Carriage" type="button"></button></div>
+<button aria-label="Next adventure" class="beyond-arrow beyond-next" type="button"><span aria-hidden="true" class="moment-disc"><svg viewBox="0 0 24 24"><path d="M5 12h12.5M12.5 6.5 18 12l-5.5 5.5" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2"/></svg></span></button>
+</div>
 </div>
 </div>
 <svg aria-hidden="true" class="beyond-foot" focusable="false" preserveAspectRatio="none" viewBox="0 0 1440 34"><path d="M0 0H1440V10C1250 28 1040 34 820 26S380 4 180 12 40 22 0 20V0Z"/></svg>

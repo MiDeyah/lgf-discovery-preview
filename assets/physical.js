@@ -1,8 +1,8 @@
-/* Refinement 05 — "Beyond the screen.": the three concept photographs, turned like the pages of a
-   picture book. No autoplay. Previous/next, the dots, a horizontal swipe on touch, and the arrow
+/* Refinement 05 / 05.1 — "Beyond the screen.": three experiences (photograph, Experience Card and
+   download as one slide), turned like the pages of a picture book. No autoplay. Previous/next, the dots, a horizontal swipe on touch, and the arrow
    keys while the carousel holds focus. Only the current photo is exposed to assistive tech; the
    others are inert and aria-hidden. The crossfade lives in physical.css (instant under reduced
-   motion). Without this script the first photo simply stays and the controls stay hidden.
+   motion). Without this script the first experience simply stays and the controls stay hidden.
    Self-contained: no GSAP, no ScrollTrigger (the section's reveal belongs to assets/motion.js). */
 (() => {
   const root = document.querySelector('[data-carousel]');
@@ -37,7 +37,7 @@
   });
 
   // Swipe: a clearly horizontal touch or pen drag of 40px or more turns the page.
-  const stage = root.querySelector('.beyond-photo');
+  const stage = root.querySelector('.beyond-stage');
   let start = null;
   stage.addEventListener('pointerdown', (e) => { if (e.pointerType !== 'mouse') start = { x: e.clientX, y: e.clientY }; });
   stage.addEventListener('pointercancel', () => { start = null; });
