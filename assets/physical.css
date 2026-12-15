@@ -1,0 +1,139 @@
+/* Refinement 05 — "Beyond the screen." Physical experiences.
+   Rebuilt in place of "Made to be held", straight after the blue Conversational World:
+   digital interaction (cobalt) → creative possibilities → real-world family play (warm paper).
+
+   The transition: the warm ground slides under the cobalt's hand-cut edge (.talk-edge-out), so the
+   blue reads as a sheet of paper lying on the table, with a soft cast shadow below its edge. The
+   talk section's height and markup are untouched; its edge only gains a stacking order (below).
+   Layout: centred headline and lead, one large photo frame (three concept photos, turned like pages
+   by assets/physical.js), centred download with the real facts.
+   All type comes from type-system.css; edges from .wrap (48/32/18px, max 1376). */
+
+/* The cobalt edge lies on top of the warm ground that now runs beneath it. */
+.talk-world .talk-edge-out { position: relative; z-index: 1; pointer-events: none; }
+
+.beyond {
+  --beyond-ground: #efe4d1;
+  --edge-out: clamp(26px, 3.6vw, 58px);      /* as .talk-world, so the ground starts at the cut */
+  --edge-foot: clamp(16px, 2.2vw, 34px);
+  position: relative;
+  z-index: 0;
+  margin-top: calc(-1 * var(--edge-out));
+  padding: calc(var(--edge-out) + clamp(56px, 7.2vw, 112px)) 0 clamp(64px, 7.2vw, 116px);
+  background: var(--beyond-ground);
+}
+
+/* The cobalt sheet's shadow on the warm table: the same cut, a little lower, softly blurred. */
+.beyond-shade {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: calc(var(--edge-out) + 14px);
+  fill: rgba(68, 48, 18, .16);
+  filter: blur(7px);
+  pointer-events: none;
+}
+
+/* The warm ground ends on a gentle cut of its own above the paper below. */
+.beyond-foot {
+  position: absolute;
+  left: 0;
+  bottom: calc(-1 * var(--edge-foot) + 1px);
+  width: 100%;
+  height: var(--edge-foot);
+  fill: var(--beyond-ground);
+  pointer-events: none;
+}
+
+.beyond-head { text-align: center; }
+.beyond-head h2 { max-width: none; }
+.beyond-head p { max-width: 42ch; margin: clamp(14px, 1.5vw, 20px) auto 0; color: var(--ink); }
+
+/* One large photograph, turned like the pages of a picture book (assets/physical.js): three concept
+   photos stacked in one fixed frame, so nothing below moves between them. Only the current one is
+   shown; the others rest at opacity 0, hidden from assistive tech (inert, aria-hidden). */
+.beyond-photo {
+  position: relative;
+  margin: clamp(36px, 4.6vw, 64px) 0 0;
+  border-radius: clamp(10px, 1.1vw, 16px);
+  overflow: hidden;
+  aspect-ratio: 16 / 9;
+  background: #d8c6a8;
+  box-shadow: 0 2px 3px rgba(68, 48, 18, .08), 0 34px 60px -38px rgba(68, 48, 18, .5);
+  touch-action: pan-y;               /* horizontal swipes turn the page, vertical ones scroll */
+}
+.beyond-slide { position: absolute; inset: 0; opacity: 0; transition: opacity .7s var(--ease-out, cubic-bezier(.16, 1, .3, 1)); }
+.beyond-slide.is-current { opacity: 1; }
+.beyond-slide picture,
+.beyond-slide img { display: block; width: 100%; height: 100%; }
+.beyond-slide img { object-fit: cover; object-position: 50% 55%; }
+.beyond-carousel:focus-visible { outline: none; }
+.beyond-carousel:focus-visible .beyond-photo { outline: 3px solid var(--blue); outline-offset: 4px; }
+
+/* Quiet controls under the photo: the page's arrow disc in outline, and three dots. */
+.beyond-controls { display: flex; align-items: center; justify-content: center; gap: 6px; margin-top: 18px; }
+.beyond-controls[hidden] { display: none; }
+.beyond-arrow { --disc: 44px; display: grid; place-items: center; width: 48px; height: 48px; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--ink); cursor: pointer; }
+.beyond-arrow .moment-disc { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 1.5px rgba(16, 40, 61, .32); }
+.beyond-prev .moment-disc svg { transform: scaleX(-1); }
+.beyond-arrow:active .moment-disc { transform: scale(.92); }
+.beyond-arrow:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+@media (hover: hover) {
+  .beyond-arrow:hover .moment-disc { background: var(--blue); color: #fff; box-shadow: none; }
+}
+.beyond-dots { display: flex; }
+.beyond-dots button { position: relative; width: 28px; height: 44px; padding: 0; border: 0; background: none; cursor: pointer; }
+.beyond-dots button::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 8px;
+  height: 8px;
+  margin: -4px 0 0 -4px;
+  border-radius: 50%;
+  background: rgba(16, 40, 61, .28);
+  transition: background-color .2s ease, transform .3s var(--ease-out, ease);
+}
+.beyond-dots button[aria-current="true"]::before { background: var(--blue); transform: scale(1.35); }
+.beyond-dots button:focus-visible { outline: 3px solid var(--blue); outline-offset: -6px; border-radius: 12px; }
+@media (hover: hover) {
+  .beyond-dots button:hover::before { background: var(--ink); }
+}
+
+.beyond-action {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-top: clamp(24px, 2.8vw, 36px);
+  text-align: center;
+}
+/* The established pill (.talk-cta: disc + label), in the page's primary blue on the warm ground. */
+.beyond-cta {
+  margin-top: 0;
+  background: var(--blue);
+  color: #fff;
+  text-decoration: none;
+  box-shadow: 0 12px 24px -16px rgba(23, 63, 182, .75);
+}
+.beyond-cta .talk-cta-disc { background: var(--sun); color: var(--ink); }
+.beyond-cta .talk-cta-disc svg { fill: none; stroke: currentColor; }
+.beyond-cta:hover { background: var(--ink); }
+.beyond-cta:hover .talk-cta-disc { transform: translateY(2px); }
+.beyond-cta:focus-visible { outline: 3px solid var(--blue); outline-offset: 4px; }
+.beyond-note { margin-top: 16px; color: var(--ink); }
+.beyond-facts { margin-top: 4px; max-width: 46ch; color: var(--muted); }
+
+@media (max-width: 720px) {
+  .beyond { padding-bottom: 72px; }
+  .beyond-photo { aspect-ratio: 4 / 5; margin-top: 32px; }
+  .beyond-slide img { object-position: 50% 50%; }
+  .beyond-controls { margin-top: 12px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .beyond-cta .talk-cta-disc,
+  .beyond-slide,
+  .beyond-dots button::before { transition: none; }
+}
