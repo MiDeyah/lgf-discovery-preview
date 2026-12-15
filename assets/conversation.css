@@ -40,6 +40,8 @@
 }
 
 .talk-world .talk-head { display: block; margin: 0; }
+/* The section's eyebrow, as on the paper sections, in the sun yellow the invitation line used. */
+.talk-world .talk-eyebrow { margin-bottom: 14px; color: var(--sun); }
 .talk-world h2 { max-width: none; color: #fff; }
 .talk-world .talk-head p { max-width: 34ch; margin: clamp(12px, 1.4vw, 18px) auto 0; color: rgba(255, 255, 255, .9); }
 
@@ -47,9 +49,9 @@
 
 .talk-orb {
   /* As wide as in 03.1, but never taller than the height left once the heading, invitation,
-     button, note, arrow and the gaps (together about 262px + 24.5svh) have their room. */
-  width: max(136px, min(clamp(200px, 26vw, 340px), calc(75.5vh - var(--header-h) - 262px)));
-  width: max(136px, min(clamp(200px, 26vw, 340px), calc(75.5svh - var(--header-h) - 262px)));
+     button, arrow and the gaps (together about 222px + 24.5svh) have their room. */
+  width: max(136px, min(clamp(200px, 26vw, 340px), calc(75.5vh - var(--header-h) - 222px)));
+  width: max(136px, min(clamp(200px, 26vw, 340px), calc(75.5svh - var(--header-h) - 222px)));
   aspect-ratio: 1;
   margin: clamp(16px, 3.4svh, 52px) 0 clamp(12px, 2.6svh, 36px);
 }
@@ -85,7 +87,6 @@
 /* ---------- Invitation slot ---------- */
 
 .talk-slot { display: flex; flex-direction: column; align-items: center; }
-.talk-invite { color: var(--sun); }
 
 .talk-cta {
   display: inline-flex;
@@ -121,7 +122,6 @@
 .talk-cta:active { transform: scale(.98); }
 .talk-cta:focus-visible { outline: 3px solid #fff; outline-offset: 4px; }
 
-.talk-note { margin-top: clamp(10px, 1.6svh, 16px); color: rgba(255, 255, 255, .86); }
 
 /* A quiet hint that the page continues; it does not move. */
 .talk-onward { width: clamp(16px, 2.6svh, 24px); margin-top: clamp(14px, 3svh, 48px); color: rgba(247, 196, 59, .8); }
