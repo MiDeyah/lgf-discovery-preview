@@ -12,7 +12,7 @@
    - Nothing already on screen is ever hidden; a reveal never plays where nobody can see it.
    - Any pointer or key input finishes what is still arriving: the visitor's intent wins.
    - Audio states (Meet pill, moments, audio layer) belong to app.js and are never animated here.
-   - The hero art drifts a few percent behind the page (scrubbed parallax).
+   - The hero art and the Beyond photos drift a few percent behind the page (scrubbed parallax).
    - prefers-reduced-motion: no travel, no clip, no parallax, no hidden sections; the hero gets one soft fade.
    - The section grammar finds its blocks itself: no markup changes needed for a new section. */
 (() => {
@@ -39,6 +39,8 @@
   // Parallax amplitudes (see parallax()).
   const DRIFT = {
     hero: 7,        // % of the art's height, downwards as the hero scrolls out
+    photo: 4,       // ± % of the Beyond photo's height while its frame crosses the viewport
+    overscan: 1.1,  // photo scale inside its frame: 5% spare per edge, more than the ±4% it moves
   };
 
   const stagger = (n) => (n > 1 ? Math.min(G.each, G.cap / (n - 1)) : 0);
@@ -128,20 +130,32 @@
     gsap.fromTo([...hero.children], { opacity: 0 }, { opacity: 1, duration: 0.5, ease: 'power1.out', onStart: release, clearProps: 'opacity' });
   }
 
-  /* ---------- Parallax: the hero art drifts a little behind the page ----------
-     Calm, scroll-linked and smoothed (scrub). Transform only, on the art wrapper, a layer nobody
-     else animates (the intro owns the picture and the paper pieces inside it). Outside its range
-     nothing updates; reduced motion has no parallax at all. The Beyond photo gets its own drift
-     once its rebuilt markup offers a stable inner photo layer. */
+  /* ---------- Parallax: the key pictures drift a little behind the page ----------
+     Calm, scroll-linked and smoothed (scrub). Transforms only, on layers nobody else animates:
+     the hero's art wrapper (the intro owns the picture and the paper pieces inside it) and each
+     Beyond slide's .beyond-photo-inner (physical.js crossfades the slides; the Experience Card
+     sits beside the photo, not in it, so it never moves). The slides share one grid cell, so all
+     photo layers drift together off the first frame: a slide fading in is already in place.
+     Outside its range nothing updates; reduced motion has no parallax at all. */
 
   function parallax() {
     const art = hero && $('.hero-art', hero);
-    if (!art) return;
-    root.classList.add('m-parallax');
-    gsap.fromTo(art, { yPercent: 0 }, {
-      yPercent: DRIFT.hero, ease: 'none',
-      scrollTrigger: { trigger: hero, start: () => Math.max(0, hero.offsetTop - headerH()), end: 'bottom top', scrub: 0.6 },
-    });
+    if (art) {
+      gsap.fromTo(art, { yPercent: 0 }, {
+        yPercent: DRIFT.hero, ease: 'none',
+        scrollTrigger: { trigger: hero, start: () => Math.max(0, hero.offsetTop - headerH()), end: 'bottom top', scrub: 0.6 },
+      });
+    }
+    const photos = $$('#beyond .beyond-photo-inner');
+    const frame = photos[0]?.parentElement;
+    if (frame) {
+      gsap.set(photos, { scale: DRIFT.overscan, transformOrigin: '50% 50%' });
+      gsap.fromTo(photos, { yPercent: -DRIFT.photo }, {
+        yPercent: DRIFT.photo, ease: 'none',
+        scrollTrigger: { trigger: frame, start: 'top bottom', end: 'bottom top', scrub: 0.6 },
+      });
+    }
+    if (art || frame) root.classList.add('m-parallax');
   }
 
   /* ---------- Sections: one reveal grammar ----------
@@ -198,6 +212,9 @@
   function collect(el, out = []) {
     [...el.children].forEach((c) => {
       if (c.matches('svg, script, template, [hidden]') && !c.dataset.reveal) return;   // edges, drawings
+      // Stacked panels (a carousel's slides, the inactive ones inert) arrive as one picture:
+      // revealing them one by one would show the hidden slides over the current one.
+      if (!c.dataset.reveal && [...c.children].some((k) => k.hasAttribute('inert'))) return out.push([c, 'visual']);
       const kind = kindOf(c);
       if (kind && !(kind === 'item' && c.matches(OPEN) && !c.matches('.media-grid, .talk-onward'))) out.push([c, kind]);
       else if (c.matches(OPEN)) collect(c, out);
