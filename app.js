@@ -167,6 +167,14 @@ function updateAudio() {
   seek.disabled = !playing || !duration;
   $('#bar-time').textContent = audioError || (playing ? `${fmt(position)} / ${fmt(Math.round(duration))}${A.ended ? ' · Finished' : ''}` : '');
   $('#bar-open').hidden = !(playing && E[playing]);
+  // Narrow screens: the title itself opens the adventure, so the action row keeps one line.
+  const openTitle = $('#bar-open-title');
+  openTitle.hidden = $('#bar-open').hidden;
+  if (!openTitle.hidden) {
+    const title = $('#bar-title').textContent;
+    openTitle.firstElementChild.textContent = title;
+    openTitle.setAttribute('aria-label', `Open the adventure: ${title}`);
+  }
   syncLayer();
   syncMeet();
   syncTaste();
@@ -299,7 +307,7 @@ $('#bar-stop').onclick = () => {
   const target = origin || $('#main');
   target?.focus({preventScroll: true});
 };
-$('#bar-open').onclick = () => {
+$('#bar-open').onclick = $('#bar-open-title').onclick = () => {
   if (playing) go(E[playing] ? 'experience/' + playing : audioDestination[playing]);
 };
 $('#play-current').onclick = () => toggleAudio(exp);
