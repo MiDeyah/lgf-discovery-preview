@@ -1,0 +1,31 @@
+/* Motion layer · BauBau. Loaded after type-system.css; driven by assets/motion.js.
+   Only a pre-paint guard for the hero and hooks GSAP drives through custom properties, so the
+   layer composes with the page's own transforms, hover transitions and keyframes. */
+
+/* Pre-paint guard. The head script sets it only when motion will run and removes it after 2.5 s
+   regardless, so a failed script never leaves the hero hidden. */
+html.m-pending #hero .hero-copy > *,
+html.m-pending #hero .hero-art > *,
+html.m-pending-soft #hero > * { opacity: 0; }
+
+/* Headline lines: the split keeps the forced break the copy already has. */
+#hero h1 .m-line { display: block; }
+
+/* The sun marker under "an adventure." is uncovered from the left, like a crayon stroke.
+   A clip, not a scale, so the marker keeps its own shape and rotation from the type styles. */
+#hero h1 em::after { clip-path: inset(-10% calc((1 - var(--m-mark, 1)) * 105%) -10% -5%); }
+
+/* Bird, stamp and key already run keyframes on `transform`; these properties stack on top. */
+#hero .bird,
+#hero .hero-stamp,
+#hero .hero-key {
+  translate: 0 var(--m-y, 0px);
+  rotate: var(--m-r, 0deg);
+}
+
+/* Print: a block that never reached its trigger must still print. */
+@media print {
+  #main [style*="opacity"] { opacity: 1 !important; }
+  #main [style*="transform"],
+  #main [style*="clip-path"] { transform: none !important; clip-path: none !important; }
+}
