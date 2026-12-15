@@ -86,13 +86,26 @@ body { font-family: var(--font-text); font-size: var(--step-body); line-height: 
 h1, h2, h3, h4 { font-family: var(--font-display); font-weight: var(--wght-display); font-optical-sizing: auto; text-wrap: balance; }
 h1 em, h2 em { font-style: italic; font-weight: var(--wght-display-em); }
 
-/* The sun marker under an h1's em (box, colour, rotation: index.html). Its outline was a
-   border-radius, whose percentages left both ends of the wide band as straight vertical
-   edges. A brush-stroke mask now shapes it instead: the same hand as the nav's crayon line,
-   pressed on with a round start at the left and lifted off in a tapering tail at the right,
-   the direction motion.css draws it in. Height, position and the -2deg turn are unchanged. */
-h1 em::after {
+/* ---------- The sun marker ----------
+   One brush stroke under the phrase that carries a headline: the hero, the sub-page titles and
+   every landing section use this one rule, in em, so it scales with the type and cannot drift
+   apart. The mask gives it a round start at the left and a tapering tail at the right, the
+   direction motion.css draws it in. The phrase is inline-block: it moves to the next line as a
+   whole rather than carrying one stroke across two.
+   A ground that needs its own stroke sets --mark-* on its h2 (see "Section headings").
+   Sub-page titles keep their slimmer stroke (.pagehero, index.html). */
+h1 em, #route-home > section h2 em { position: relative; isolation: isolate; display: inline-block; }
+h1 em::after, #route-home > section h2 em::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  left: -.1em;
+  right: -.1em;
+  bottom: var(--mark-y, .03em);
+  height: var(--mark-h, .47em);
   border-radius: 0;
+  background: var(--mark-color, var(--sun));
+  transform: rotate(-2deg);
   -webkit-mask: var(--marker-stroke) 0 0 / 100% 100% no-repeat;
   mask: var(--marker-stroke) 0 0 / 100% 100% no-repeat;
 }
@@ -159,6 +172,55 @@ h1, .closing h2 { font-size: var(--step-h1); line-height: var(--lh-h1); letter-s
   font-weight: var(--wght-ui);
   text-transform: none;
 }
+
+/* ---------- Section headings (landing page) ----------
+   The eyebrow orients, the marker focuses. Each eyebrow starts at a small cut-paper doorway, the
+   arch of the logo and the hero, in two papers that suit the ground it stands on. It is a
+   background on an empty pseudo-element, so assistive technology never meets it, and it runs
+   with the text, so it stays with the first line whether the label is centred or wraps. */
+#route-home > section {
+  /* Blue arch, sun behind it: the paper and the warm ground. */
+  --eyebrow-door: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 28'%3E%3Cpath d='M1.2 27.4C.7 20.6.5 15.6 1.6 11.2 3.1 4.9 7.3.8 12.5.7c5.6-.1 9.5 4.2 10.6 10.3.8 4.6.5 10.2.2 16.1-7.3.3-14.7.4-22.1.3Z' fill='%23173fb6'/%3E%3Cpath d='M7.7 27.5c-.4-4.8-.5-8.7.2-11.7.7-3.2 2.5-5.2 4.8-5.2 2.5 0 4.1 2.1 4.7 5.2.5 3 .4 6.9.2 11.6-3.3.1-6.6.2-9.9.1Z' fill='%23f7c43b'/%3E%3C/svg%3E");
+}
+#route-home > .talk-world {
+  /* Sun arch, paper light: cobalt. */
+  --eyebrow-door: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 28'%3E%3Cpath d='M1.2 27.4C.7 20.6.5 15.6 1.6 11.2 3.1 4.9 7.3.8 12.5.7c5.6-.1 9.5 4.2 10.6 10.3.8 4.6.5 10.2.2 16.1-7.3.3-14.7.4-22.1.3Z' fill='%23f7c43b'/%3E%3Cpath d='M7.7 27.5c-.4-4.8-.5-8.7.2-11.7.7-3.2 2.5-5.2 4.8-5.2 2.5 0 4.1 2.1 4.7 5.2.5 3 .4 6.9.2 11.6-3.3.1-6.6.2-9.9.1Z' fill='%23f7f2e8'/%3E%3C/svg%3E");
+}
+#route-home > .closing {
+  /* Blue arch, paper light: the sun ground. */
+  --eyebrow-door: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 28'%3E%3Cpath d='M1.2 27.4C.7 20.6.5 15.6 1.6 11.2 3.1 4.9 7.3.8 12.5.7c5.6-.1 9.5 4.2 10.6 10.3.8 4.6.5 10.2.2 16.1-7.3.3-14.7.4-22.1.3Z' fill='%23173fb6'/%3E%3Cpath d='M7.7 27.5c-.4-4.8-.5-8.7.2-11.7.7-3.2 2.5-5.2 4.8-5.2 2.5 0 4.1 2.1 4.7 5.2.5 3 .4 6.9.2 11.6-3.3.1-6.6.2-9.9.1Z' fill='%23f7f2e8'/%3E%3C/svg%3E");
+}
+#route-home > section .eyebrow {
+  margin-bottom: 14px;
+  color: var(--ink);
+  letter-spacing: .035em;
+  text-wrap: balance;
+}
+#route-home > .talk-world .eyebrow { color: var(--sun); }
+#route-home > section .eyebrow::before {
+  content: '';
+  display: inline-block;
+  width: .86em;
+  height: 1em;
+  margin-right: .6em;
+  vertical-align: -.13em;
+  background: var(--eyebrow-door) 50% 100% / contain no-repeat;
+}
+/* The label belongs to its headline: 14px in every section. Split columns add their own 16px gap. */
+#route-home > section .split > .copy > .eyebrow { margin-bottom: -2px; }
+
+/* On cobalt the headline is white, which a full marker would swallow (1.6:1). The same stroke,
+   slimmer, runs under the baseline instead; the letters that dip into it keep a thin cut of
+   cobalt around them. */
+#route-home > .talk-world h2 { --mark-h: .2em; --mark-y: -.16em; }
+#route-home > .talk-world h2 em {
+  text-shadow: .05em 0 var(--blue), -.05em 0 var(--blue), 0 .05em var(--blue), 0 -.05em var(--blue),
+    .035em .035em var(--blue), -.035em .035em var(--blue), .035em -.035em var(--blue), -.035em -.035em var(--blue);
+}
+/* On the sun ground the stroke is paper. */
+#route-home > .closing h2 { --mark-color: var(--paper); }
+/* The first question's rule ran through the headline's descenders, and now through its stroke. */
+#route-home > .faq h2 { margin-bottom: .4em; }
 
 /* UI voice: buttons, links, summaries and form labels in one weight. */
 .btn, .pill, .textlink, .back, .transcript summary, .faq summary, .library-panel label {

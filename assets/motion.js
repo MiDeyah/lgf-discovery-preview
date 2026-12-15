@@ -8,6 +8,7 @@
 
    - Content is visible by default. GSAP applies hidden states only once it has loaded; the head
      guard hides the hero alone and releases it after 2.5 s whatever happens.
+   - The marker under a section headline's key phrase is drawn like the hero's, after its line.
    - Every reveal fires once and never reverses. Finished elements lose their inline styles.
    - Nothing already on screen is ever hidden; a reveal never plays where nobody can see it.
    - Any pointer or key input finishes what is still arriving: the visitor's intent wins.
@@ -35,6 +36,7 @@
     ease: 'power3.out',               // close to the page's own cubic-bezier(.16, 1, .3, 1)
     each: 0.08,                       // s between siblings
     cap: 0.32,                        // s, longest total stagger in a group
+    mark: { after: 0.4, dur: 0.5, ease: 'power2.inOut' },   // the sun marker: s after its line starts, as in the hero
   };
   // Parallax amplitudes (see parallax()).
   const DRIFT = {
@@ -160,9 +162,9 @@
 
   /* ---------- Sections: one reveal grammar ----------
      Every landing section below the hero is a reveal group ([data-reveal-group]). Its blocks are
-     marked [data-reveal="<kind>"] and arrive in one order: eyebrow, headline (line by line, as in
-     the hero, without the marker), lead, then the content in reading order. Blocks on screen
-     together arrive together; a block further down waits until it is itself in view.
+     marked [data-reveal="<kind>"] and arrive in one order: eyebrow, headline (line by line, then
+     the marker under its key phrase, as in the hero), lead, then the content in reading order.
+     Blocks on screen together arrive together; a block further down waits until it is itself in view.
 
      Trigger: a unit starts when its first block's top crosses REVEAL_LINE of the visible area
      below the sticky header (about 77% of the viewport), so the reader sees it happen.
@@ -313,6 +315,11 @@
         unit.titles.push(el);
         tl.set(el, { opacity: 1 }, at);
         lines.forEach((words, i) => tl.fromTo(words, { opacity: 0, y: d }, { opacity: 1, y: 0, duration: 0.7 }, at + i * 0.1));
+        // The marker waits for the line its phrase ends on. It sits on the <em>, which the split leaves alone.
+        $$('em', el).forEach((em) => {
+          const i = lines.findLastIndex((words) => words.some((w) => em.contains(w)));
+          tl.fromTo(em, { '--m-mark': 0 }, { '--m-mark': 1, duration: G.mark.dur, ease: G.mark.ease }, at + Math.max(i, 0) * 0.1 + G.mark.after);
+        });
         at += (lines.length - 1) * 0.1 + 0.2;
         return;
       }
@@ -334,7 +341,10 @@
   }
 
   function settle(unit) {
-    unit.titles.forEach(unsplit);
+    unit.titles.forEach((h) => {
+      unsplit(h);
+      $$('em', h).forEach((em) => gsap.set(em, { clearProps: '--m-mark' }));
+    });
     unit.titles = [];
     const parts = unit.blocks.flatMap(({ el, kind }) => (kind === 'door' ? doorParts(el) : [el]));
     gsap.set(parts, { clearProps: 'opacity,transform,translate,rotate,scale' });

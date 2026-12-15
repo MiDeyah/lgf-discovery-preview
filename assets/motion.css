@@ -11,9 +11,12 @@ html.m-pending-soft #hero > * { opacity: 0; }
 /* Headline lines: the split keeps the forced break the copy already has. */
 #hero h1 .m-line { display: block; }
 
-/* The sun marker under "an adventure." is uncovered from the left, like a crayon stroke.
-   A clip, not a scale, so the marker keeps its own shape and rotation from the type styles. */
-#hero h1 em::after { clip-path: inset(-10% calc((1 - var(--m-mark, 1)) * 105%) -10% -5%); }
+/* The sun marker under a headline's key phrase is uncovered from the left, like a crayon stroke:
+   in the hero's entrance, and once in each section after the phrase's line has arrived.
+   A clip, not a scale, so the marker keeps its own shape and rotation from the type styles.
+   --m-mark exists only while motion.js draws; without it the stroke is simply there. */
+#hero h1 em::after,
+#route-home > section h2 em::after { clip-path: inset(-10% calc((1 - var(--m-mark, 1)) * 105%) -10% -5%); }
 
 /* Bird, stamp and key already run keyframes on `transform`; these properties stack on top. */
 #hero .bird,
