@@ -1,0 +1,338 @@
+/* Refinement 13.3 — Our World, the Door to Faraway (#route-world).
+   Today helps a family find something to do; Our World gives them somewhere to return to. Same
+   application shell, tokens, type, discs and Experience Card as Today (app.css), set as a picture
+   book: one illustrated introduction, the two friends, the six chapters as a trail of doorways, one
+   travel sample. Loaded after app.css.
+
+   Reused, not redefined: the compact eyebrow with its doorway (app.css), the sun marker under the
+   phrase that carries a heading (type-system.css), the greeting pill with disc, label, length and
+   progress of the landing's Our World section (.world-hello, our-world.css), the Experience Card app
+   variant with its action footer (.moment.convo-card.app-card, ready.css, conversation.css,
+   app.css), the doorway radii of the ready moments, .btn.primary.
+   New: .wp-intro, .wp-portal, .wp-friend (Character Portrait), .wp-story-card (horizontal app card),
+   .wp-status, .wp-trail with .wp-chapter (Story Chapter) and the .wp-path, .wp-take. Documented in
+   _review/app/components.md. */
+
+.wp {
+  --wp-gap: clamp(72px, 8vw, 128px);
+  padding-bottom: var(--wp-gap);
+}
+.wp h2 { max-width: none; margin: 0; }
+.wp .ts-lede { color: var(--ink); }
+
+/* The landing's greeting pill, out of its picture: in the flow, always showing its length. */
+.wp .world-hello,
+.wp .world-hello[data-character] { position: static; left: auto; top: auto; transform: none; }
+.wp .world-hello-button .moment-time { display: block; }
+
+/* ---------- 1. The introduction: words and the doorway ---------- */
+.wp-intro {
+  display: grid;
+  grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
+  align-items: center;
+  gap: clamp(32px, 5vw, 96px);
+  padding-top: clamp(28px, 3.6vw, 52px);
+}
+.wp-intro h1 { max-width: 11ch; margin: 0; }
+.wp-intro .ts-lede { max-width: 34ch; margin: clamp(16px, 1.6vw, 22px) 0 0; }
+.wp-listen { margin-top: clamp(24px, 2.6vw, 36px); }
+.wp-portal { justify-self: end; width: 100%; max-width: 500px; margin: 0; }
+.wp-portal img {
+  width: 100%;
+  aspect-ratio: 1200 / 1490;
+  object-fit: cover;
+  border-radius: 50% 50% 28px 28px / 34% 34% 28px 28px;
+  background: var(--sand);
+}
+
+/* ---------- 2. Meet your new friends: two portraits, one story ---------- */
+.wp-friends { padding-top: var(--wp-gap); }
+.wp-cast {
+  list-style: none;
+  margin: clamp(28px, 3vw, 44px) 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(24px, 4vw, 64px);
+}
+/* Character Portrait: the friend steps out of a doorway in its own colour (Finch the day's sun,
+   Mallow the evening blue of her moon story), then name, one line and the greeting. */
+.wp-friend {
+  display: grid;
+  grid-template-columns: minmax(150px, 5fr) minmax(0, 6fr);
+  grid-template-areas: "door name" "door line" "door hello";
+  grid-template-rows: auto auto 1fr;
+  column-gap: clamp(20px, 2.4vw, 36px);
+  align-items: start;
+}
+.wp-friend-door {
+  grid-area: door;
+  position: relative;
+  aspect-ratio: 4 / 5;
+  /* A true half-circle top on a 4:5 door (40% of the height = half the width) and a rounded foot;
+     999px radii would scale the foot away with them. */
+  border-radius: 50% 50% 24px 24px / 40% 40% 24px 24px;
+  background: var(--sun);
+}
+.wp-friend[data-character=mallow] .wp-friend-door { background: var(--blue); }
+.wp-friend-door img {
+  position: absolute;
+  left: 50%;
+  bottom: 6%;
+  width: 92%;
+  max-width: none;
+  transform: translateX(-50%);
+  filter: drop-shadow(0 10px 12px rgba(16, 40, 61, .22));
+}
+.wp-friend[data-character=mallow] .wp-friend-door img { bottom: 9%; width: 100%; filter: drop-shadow(0 12px 14px rgba(6, 22, 80, .45)); }
+.wp-friend-name { grid-area: name; align-self: end; margin: clamp(18px, 3vw, 44px) 0 0; font-size: var(--step-h3); }
+.wp-friend-line { grid-area: line; max-width: 24ch; margin: 8px 0 0; font-size: var(--step-lede); line-height: var(--lh-lede); }
+.wp-friend .world-hello { grid-area: hello; margin-top: clamp(18px, 2vw, 26px); }
+
+/* The moon story: the app card on its side, a picture on the left, the action footer on the right. */
+.wp-story { list-style: none; margin: clamp(40px, 4.4vw, 64px) 0 0; padding: 0; }
+.moment.app-card.wp-story-card {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  /* ready.css names areas for .moment below 1080px; this variant lays out by columns instead. */
+  grid-template-areas: none;
+  grid-template-rows: auto;
+  column-gap: clamp(20px, 2.6vw, 40px);
+  align-items: stretch;
+  padding: 14px clamp(18px, 2vw, 28px) 16px 14px;
+}
+.wp-story-card > * { grid-area: auto; }
+.wp-story-card .moment-window { aspect-ratio: auto; height: 100%; min-height: 220px; border-radius: 999px 999px 12px 12px / 260px 260px 12px 12px; }
+.wp-story-card .moment-art { object-position: 50% 38%; }
+.wp-story-body { display: flex; flex-direction: column; min-width: 0; padding: 4px 0 0 !important; }
+.wp-story-card .app-type { margin-top: 10px; }
+.wp-story-card .moment-copy { max-width: 46ch; }
+
+/* ---------- 3. The six chapters: a trail of doorways ---------- */
+.wp-chapters { padding-top: var(--wp-gap); }
+.wp-head .ts-lede { max-width: 44ch; margin: clamp(12px, 1.2vw, 18px) 0 0; }
+
+/* Said once, before the trail, in plain words: what this world is and what is not ready yet. */
+.wp-status {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  width: fit-content;
+  max-width: 100%;
+  margin: clamp(24px, 2.6vw, 34px) 0 0;
+  padding: 14px 20px 14px 16px;
+  border-radius: 18px;
+  background: rgba(247, 196, 59, .26);
+  color: var(--ink);
+}
+.wp-status svg { width: 20px; height: 20px; flex: none; margin-top: 2px; fill: var(--blue); }
+.wp-status p { max-width: 70ch; margin: 0; }
+.wp-status strong { font-weight: var(--wght-ui); }
+
+.wp-trail { position: relative; margin-top: clamp(40px, 4.6vw, 72px); }
+/* The dotted path lies under the doors: seen between them, through the stones and in the turn. */
+.wp-path {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+.wp-path path {
+  fill: none;
+  stroke: var(--coral);
+  stroke-width: 3.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 0 11;
+  opacity: .75;
+}
+.wp-trail-list {
+  position: relative;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  column-gap: clamp(28px, 4.4vw, 72px);
+  row-gap: clamp(48px, 5vw, 80px);
+}
+/* Reading order is the chapter order; the second row is laid right to left so the path snakes. */
+.wp-chapter:nth-child(4) { grid-area: 2 / 3; }
+.wp-chapter:nth-child(5) { grid-area: 2 / 2; }
+.wp-chapter:nth-child(6) { grid-area: 2 / 1; }
+
+/* Story Chapter: doorway with the chapter's picture, the number on a sun stone at its foot, the
+   title, one action. The whole chapter answers the action; one tab stop. */
+.wp-chapter {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  min-width: 0;
+}
+.wp-door-wrap { position: relative; width: 100%; }
+.wp-door {
+  position: relative;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  border-radius: 50% 50% 18px 18px / 40% 40% 18px 18px;
+  background: var(--sand);
+  isolation: isolate;
+  box-shadow: 0 18px 30px -24px rgba(16, 40, 61, .5);
+}
+.wp-door-art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: cover;
+  object-position: 50% 72%;
+  transform-origin: 50% 100%;
+  transition: transform .6s var(--ease-out);
+}
+.wp-no {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border: 3px solid var(--paper);
+  border-radius: 50%;
+  background: var(--sun);
+  color: var(--ink);
+  font: var(--wght-display) 21px/1 var(--font-display);
+  font-variant-numeric: lining-nums;
+  transform: translate(-50%, 50%);
+}
+.wp-chapter-title {
+  margin: 38px 0 0;
+  font-size: var(--step-h4);
+  line-height: var(--lh-h4);
+  letter-spacing: var(--track-h4);
+}
+.wp-explore {
+  position: static;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  margin-top: 6px;
+  padding: 0 6px;
+  border: 0;
+  background: none;
+  color: var(--blue);
+  font: var(--wght-ui) 16px/1.2 var(--font-text);
+  cursor: pointer;
+}
+.wp-explore::after { content: ''; position: absolute; inset: 0; border-radius: 50% 50% 18px 18px / 30% 30% 18px 18px; }
+.wp-explore svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; transition: transform .3s var(--ease-out); }
+.wp-explore-label {
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 5px;
+  transition: text-decoration-color .2s ease;
+}
+.wp-explore:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; border-radius: 10px; }
+@media (hover: hover) {
+  .wp-chapter:hover .wp-door-art { transform: scale(1.03); }
+  .wp-chapter:hover .wp-explore-label { text-decoration-color: var(--sun); }
+  .wp-chapter:hover .wp-explore svg { transform: translateX(3px); }
+}
+.wp-chapter:has(.wp-explore:active) .wp-no { transform: translate(-50%, 50%) scale(.94); }
+
+/* The chapter detail (existing content, unchanged): below the trail, on the page's own paper. */
+.wp-detail { scroll-margin-top: 112px; margin: clamp(40px, 4vw, 56px) 0 0; padding: clamp(20px, 2.6vw, 36px); border-radius: 24px; }
+.wp-detail .eyebrow { color: var(--muted); }
+.wp-detail .eyebrow::before { display: none; }
+.wp-detail h3 { font-size: var(--step-h3); }
+.wp-detail .btn { margin-top: 8px; }
+
+/* ---------- 4. Beyond the stories: the travel sample ---------- */
+.wp-take {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  align-items: center;
+  gap: clamp(32px, 5vw, 96px);
+  padding-top: var(--wp-gap);
+}
+/* Two real pages of the booklet, laid on the table. */
+.wp-take-pages { position: relative; display: grid; grid-template-columns: 1fr; width: min(100%, 460px); justify-self: center; aspect-ratio: 1.1; }
+.wp-page {
+  grid-area: 1 / 1;
+  width: 62%;
+  border-radius: 6px;
+  background: #fff;
+  box-shadow: 0 1px 2px rgba(16, 40, 61, .12), 0 22px 36px -24px rgba(16, 40, 61, .55);
+}
+.wp-page-pairs { justify-self: end; align-self: end; transform: rotate(4deg); }
+.wp-page-cover { justify-self: start; align-self: start; transform: rotate(-3deg); z-index: 1; }
+.wp-take-text { min-width: 0; }
+.wp-take .ts-lede { max-width: 40ch; margin: clamp(14px, 1.4vw, 20px) 0 0; }
+.wp-take-note { max-width: 52ch; margin: 12px 0 0; color: var(--muted); }
+.wp-take-cta { margin-top: clamp(22px, 2.4vw, 30px); }
+
+/* ---------- Tablet ---------- */
+@media (max-width: 1080px) {
+  .wp-friend { grid-template-columns: minmax(130px, 4fr) minmax(0, 6fr); }
+  .wp .world-hello-button .moment-time { display: block; }
+}
+@media (max-width: 900px) {
+  .wp-cast { grid-template-columns: 1fr; gap: 40px; }
+  .wp-friend { grid-template-columns: minmax(150px, 220px) minmax(0, 1fr); }
+  .wp-intro { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .moment.app-card.wp-story-card { grid-template-columns: 1fr; padding: 14px 14px 16px; }
+  .wp-story-card .moment-window { height: auto; min-height: 0; aspect-ratio: 16 / 7; border-radius: 999px 999px 12px 12px / 200px 200px 12px 12px; }
+  .wp-story-body { padding: 0 8px !important; }
+}
+
+/* ---------- Phone: one column; the trail runs straight down ---------- */
+@media (max-width: 720px) {
+  .wp { --wp-gap: 64px; }
+  .wp-intro { grid-template-columns: minmax(0, 1fr); gap: 28px; }
+  /* Narrow phones: the label may take two lines rather than push past the screen. */
+  .wp .world-hello-button,
+  .wp .world-hello-button .moment-label,
+  .wp .world-hello-size { white-space: normal; }
+  .wp .world-hello-text { min-width: 0; }
+  .wp .world-hello-button .moment-time { white-space: nowrap; }
+  .wp-portal { justify-self: center; max-width: 420px; }
+  .wp-friend {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    grid-template-areas: "door name" "door line" "hello hello";
+    grid-template-rows: 1fr auto auto;
+  }
+  .wp-friend-name { margin-top: 0; }
+  .wp-friend .world-hello { margin-top: 18px; }
+
+  .wp-trail-list { grid-template-columns: 1fr; row-gap: 28px; }
+  .wp-chapter:nth-child(n) { grid-area: auto; }
+  .wp-chapter {
+    display: grid;
+    grid-template-columns: 112px minmax(0, 1fr);
+    grid-template-rows: 1fr auto auto 1fr;
+    column-gap: 22px;
+    align-items: start;
+    text-align: left;
+  }
+  .wp-door-wrap { grid-row: 1 / -1; }
+  .wp-no { width: 40px; height: 40px; font-size: 18px; }
+  .wp-chapter-title { grid-row: 2; margin: 0; }
+  .wp-explore { grid-row: 3; justify-self: start; margin: 4px 0 0 -6px; }
+  .wp-explore::after { border-radius: 16px; }
+
+  .wp-take { grid-template-columns: 1fr; gap: 36px; }
+  .wp-take-pages { grid-row: 2; width: min(100%, 360px); }
+  .wp-take-cta { width: 100%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wp-door-art, .wp-explore svg, .wp-explore-label { transition: none; }
+}
