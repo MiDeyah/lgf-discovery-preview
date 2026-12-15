@@ -13,6 +13,9 @@
   position: relative;
   margin-top: clamp(24px, 4vw, 64px);
   color: #fff;
+  /* "How it works" lands on the cobalt itself: the arch slides just above the header, so the
+     screen below it is exactly the blue field with everything in it. */
+  scroll-margin-top: calc(-1 * var(--edge-in));
 }
 
 /* The paper's edges: cobalt shapes that meet the body without a seam. */
@@ -27,12 +30,13 @@
   align-items: center;
   text-align: center;
   justify-content: center;
-  /* Like the hero: the solid cobalt always fills the visible screen below the sticky header,
-     at every size; the arch above and the cut edge below come on top of it. Content taller than
-     the screen simply grows, and nothing scales up on big screens, so there is no cap. */
+  /* Like the hero: the solid cobalt is exactly the visible screen below the sticky header, with
+     everything in it in view; the arch above and the cut edge below come on top of it. The gaps
+     follow the screen height and the orb takes what is left (see .talk-orb). Below about 560px of
+     usable height the orb rests at its smallest and the field grows instead of cramming. */
   min-height: calc(100vh - var(--header-h));
   min-height: calc(100svh - var(--header-h));
-  padding: clamp(24px, 4vh, 48px) 0 clamp(20px, 3vh, 36px);
+  padding: clamp(16px, 3.2svh, 48px) 0 clamp(12px, 2.4svh, 36px);
 }
 
 .talk-world .talk-head { display: block; margin: 0; }
@@ -42,11 +46,14 @@
 /* ---------- The orb ---------- */
 
 .talk-orb {
-  width: clamp(200px, 26vw, 340px);
+  /* As wide as in 03.1, but never taller than the height left once the heading, invitation,
+     button, note, arrow and the gaps (together about 262px + 24.5svh) have their room. */
+  width: max(136px, min(clamp(200px, 26vw, 340px), calc(75.5vh - var(--header-h) - 262px)));
+  width: max(136px, min(clamp(200px, 26vw, 340px), calc(75.5svh - var(--header-h) - 262px)));
   aspect-ratio: 1;
-  margin: clamp(28px, 4.6vh, 52px) 0 clamp(20px, 3.4vh, 36px);
+  margin: clamp(16px, 3.4svh, 52px) 0 clamp(12px, 2.6svh, 36px);
 }
-.orb-art { width: 100%; height: 100%; overflow: visible; }
+.orb-art { display: block; width: 100%; height: 100%; overflow: visible; }
 .orb-art g { transform-box: view-box; transform-origin: 180px 180px; }
 /* Paper layers: each sits a little above the one beneath, like cut card on a table. */
 .orb-ring-outer path { fill: #2449c0; filter: drop-shadow(0 6px 10px rgba(6, 22, 80, .28)); }
@@ -85,7 +92,7 @@
   align-items: center;
   gap: 12px;
   min-height: 56px;
-  margin-top: clamp(18px, 2.4vh, 26px);
+  margin-top: clamp(12px, 2svh, 26px);
   padding: 8px 26px 8px 8px;
   border: 0;
   border-radius: 999px;
@@ -114,16 +121,16 @@
 .talk-cta:active { transform: scale(.98); }
 .talk-cta:focus-visible { outline: 3px solid #fff; outline-offset: 4px; }
 
-.talk-note { margin-top: 16px; color: rgba(255, 255, 255, .86); }
+.talk-note { margin-top: clamp(10px, 1.6svh, 16px); color: rgba(255, 255, 255, .86); }
 
 /* A quiet hint that the page continues; it does not move. */
-.talk-onward { width: 24px; margin-top: clamp(26px, 4vh, 48px); color: rgba(247, 196, 59, .8); }
+.talk-onward { width: clamp(16px, 2.6svh, 24px); margin-top: clamp(14px, 3svh, 48px); color: rgba(247, 196, 59, .8); }
 .talk-onward svg { display: block; width: 100%; height: auto; }
 
 @media (max-width: 720px) {
   .talk-world { margin-top: 12px; }
-  .talk-inner { padding: 20px 0 16px; }
-  .talk-orb { margin: 26px 0 18px; }
+  .talk-inner { padding: clamp(12px, 2.4svh, 20px) 0 clamp(10px, 2svh, 16px); }
+  .talk-orb { margin: clamp(14px, 3.2svh, 26px) 0 clamp(10px, 2.2svh, 18px); }
   .talk-cta { padding-right: 22px; }
 }
 
