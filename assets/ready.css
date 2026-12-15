@@ -154,8 +154,6 @@
   .moment-title { min-height: 2.4em; }
 }
 
-/* The grown-up's part and the birthday's preview status, said once and quietly under the four. */
-.moment-note { margin-top: clamp(22px, 2.4vw, 32px); max-width: 72ch; color: var(--muted); }
 /* The whole doorway answers the one action, so each moment is a single tab stop. */
 .moment-action::after { content: ''; position: absolute; inset: 0; border-radius: 999px 999px 0 0; }
 .moment-action:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
