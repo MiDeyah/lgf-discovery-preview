@@ -3,14 +3,17 @@
    Concept: _review/motion/konzept.md (variant C).
 
    Motion in Faraway behaves like paper on a table: the world opens from the blue door, layers
-   settle, a crayon draws the sun marker. Below the hero, each section gets at most one quiet gesture.
+   settle, a crayon draws the sun marker. Below the hero, every section arrives in the same calm
+   order (eyebrow, headline by line, lead, content) once it is actually in view.
 
    - Content is visible by default. GSAP applies hidden states only once it has loaded; the head
      guard hides the hero alone and releases it after 2.5 s whatever happens.
    - Every reveal fires once and never reverses. Finished elements lose their inline styles.
+   - Nothing already on screen is ever hidden; a reveal never plays where nobody can see it.
    - Any pointer or key input finishes what is still arriving: the visitor's intent wins.
    - Audio states (Meet pill, moments, audio layer) belong to app.js and are never animated here.
-   - prefers-reduced-motion: no travel, no clip, no hidden sections; the hero gets one soft fade. */
+   - prefers-reduced-motion: no travel, no clip, no hidden sections; the hero gets one soft fade.
+   - The section grammar finds its blocks itself: no markup changes needed for a new section. */
 (() => {
   const root = document.documentElement;
   const release = () => root.classList.remove('m-pending', 'm-pending-soft');
@@ -31,7 +34,6 @@
     ease: 'power3.out',               // close to the page's own cubic-bezier(.16, 1, .3, 1)
     each: 0.08,                       // s between siblings
     cap: 0.32,                        // s, longest total stagger in a group
-    start: 'top 85%',
   };
   const stagger = (n) => (n > 1 ? Math.min(G.each, G.cap / (n - 1)) : 0);
   // Controls only fade: buttons carry their own transform transitions, and a transform on
@@ -49,7 +51,7 @@
   gsap.matchMedia().add({ motion: '(prefers-reduced-motion: no-preference)', reduce: '(prefers-reduced-motion: reduce)' }, (ctx) => {
     if (ctx.conditions.reduce) { softHero(); return; }
     heroEntrance();
-    sectionReveals();
+    return sectionReveals(ctx);
   });
 
   // Hidden routes have no size; once one is shown again, trigger positions are stale.
@@ -118,64 +120,218 @@
     gsap.fromTo([...hero.children], { opacity: 0 }, { opacity: 1, duration: 0.5, ease: 'power1.out', onStart: release, clearProps: 'opacity' });
   }
 
-  /* ---------- Sections: at most one gesture each ---------- */
+  /* ---------- Sections: one reveal grammar ----------
+     Every landing section below the hero is a reveal group ([data-reveal-group]). Its blocks are
+     marked [data-reveal="<kind>"] and arrive in one order: eyebrow, headline (line by line, as in
+     the hero, without the marker), lead, then the content in reading order. Blocks on screen
+     together arrive together; a block further down waits until it is itself in view.
 
-  function sectionReveals() {
+     Trigger: a unit starts when its first block's top crosses REVEAL_LINE of the visible area
+     below the sticky header (about 77% of the viewport), so the reader sees it happen.
+     Blocks already on screen when the page settles are never hidden: no flash on a reload or
+     a deep link. Hidden states exist only as GSAP inline styles, so a failed script hides nothing.
+
+     A new landing section needs no extra code: any `#route-home > section` is picked up.
+     Markup can pin kinds with data-reveal; otherwise they are read from the elements. */
+
+  const GROUPS = '#route-home > section:not(#hero):not(.ribbon)';
+  const REVEAL_LINE = 0.75;     // of the visible height below the header
+  const IN_SIGHT = 24;          // px a block must show below the line to arrive with it
+  const KIND = [
+    ['eyebrow', '.eyebrow'],
+    ['title', 'h2'],
+    ['door', '.moment-list > li'],
+    ['visual', 'img, picture, figure, video, .assistant-demo, .talk-orb'],
+    ['action', '.actions, .btn, a.btn, button, .talk-cta'],
+    ['item', 'article, details, h3, p, .media-grid, .talk-onward'],
+  ];
+  // Containers are opened up so their blocks reveal one by one.
+  const OPEN = 'div, ul, .section-head, .split, .copy, .cast, .cardgrid, .talk-body, .talk-inner, .talk-slot';
+  const units = [];
+  // Keyboard focus never lands on something still invisible.
+  document.addEventListener('focusin', (e) => units.forEach((u) => !u.played && u.items.some((el) => el.contains(e.target)) && play(u, true)));
+
+  function sectionReveals(ctx) {
     if (!home) return;
-    // The doorways, else the lead visual of a split, else the heading. The band of steps, the FAQ
-    // and the closing stay still, and so does copy beside a picture. Created in page order.
-    $$(':scope > section', home).forEach((section) => {
-      if (section === hero || section.matches('.faq, .closing, .ribbon')) return;
-      const doors = $('.moment-list', section);
-      const split = $('.split', section);
-      const lead = split && [...split.children].find((c) => c.matches('img, .assistant-demo'));
-      const head = $('.section-head', section);
-      if (doors) reveal(doors, buildDoorways(doors));
-      else if (lead) reveal(lead, buildVisual(lead));
-      else if (head) reveal(head, buildText(head));
+    const build = () => ctx.add(() => $$(GROUPS).forEach(buildGroup));
+    // Wait until the page has settled: Chrome restores a reload's scroll position one frame after
+    // `load`, and a hidden route has no layout yet.
+    const settled = () => requestAnimationFrame(() => requestAnimationFrame(() => {
+      if (!home.hidden) return build();
+      const shown = () => { if (home.hidden) return; window.removeEventListener('hashchange', shown); requestAnimationFrame(build); };
+      window.addEventListener('hashchange', shown);
+    }));
+    if (document.readyState === 'complete') settled(); else window.addEventListener('load', settled, { once: true });
+    return () => { units.forEach((u) => u.titles.forEach(unsplit)); units.length = 0; };
+  }
+
+  function kindOf(el) {
+    if (el.dataset.reveal) return el.dataset.reveal;
+    const hit = KIND.find(([, sel]) => el.matches(sel));
+    return hit ? hit[0] : null;
+  }
+
+  function collect(el, out = []) {
+    [...el.children].forEach((c) => {
+      if (c.matches('svg, script, template, [hidden]') && !c.dataset.reveal) return;   // edges, drawings
+      const kind = kindOf(c);
+      if (kind && !(kind === 'item' && c.matches(OPEN) && !c.matches('.media-grid, .talk-onward'))) out.push([c, kind]);
+      else if (c.matches(OPEN)) collect(c, out);
+      else out.push([c, 'item']);
     });
+    return out;
   }
 
-  function reveal(el, anim) {
-    arriving.add(anim);
-    // Input inside a block that is still arriving finishes it.
-    el.addEventListener('pointerdown', () => anim.isActive() && anim.progress(1), { capture: true });
-  }
-
-  function trigger(el) {
-    return { trigger: el, start: G.start, once: true };
-  }
-
-  function buildText(el) {
-    // A plain wrapper (eyebrow + heading) is opened up so its lines stagger too.
-    const kids = [...el.children].flatMap((c) => (c.tagName === 'DIV' && !c.className ? [...c.children] : [c]));
-    return gsap.fromTo(kids, { opacity: 0, y: travel(G.rise()) }, {
-      opacity: 1, y: 0, duration: G.dur, ease: G.ease, stagger: stagger(kids.length),
-      scrollTrigger: trigger(el), onComplete: () => gsap.set(kids, { clearProps: 'opacity,transform' }),
+  function buildGroup(section) {
+    section.setAttribute('data-reveal-group', '');
+    const blocks = collect(section);
+    // The paragraphs right after the headline are its lead.
+    let afterTitle = false;
+    blocks.forEach((b) => {
+      if (b[1] === 'title') afterTitle = true;
+      else if (afterTitle && b[1] === 'item' && b[0].matches('p:not(.small)') && !b[0].dataset.reveal) b[1] = 'lead';
+      else if (b[1] !== 'eyebrow') afterTitle = false;
+      b[0].setAttribute('data-reveal', b[1]);
     });
-  }
+    if (!blocks.length) return;
 
-  function buildVisual(el) {
-    return gsap.fromTo(el, { opacity: 0, y: G.rise() * 1.5 }, {
-      opacity: 1, y: 0, duration: G.durVisual, ease: G.ease,
-      scrollTrigger: trigger(el), onComplete: () => gsap.set(el, { clearProps: 'opacity,transform' }),
+    // Group blocks into units, anchored on the eyebrow or headline. A block joins a unit only if
+    // it is on screen when that unit starts; anything lower waits for its own turn.
+    const reach = innerHeight - line() - IN_SIGHT;
+    const box = (el) => { const r = el.getBoundingClientRect(); return { top: r.top + scrollY, bottom: r.bottom + scrollY }; };
+    const placed = blocks.map(([el, kind]) => ({ el, kind, ...box(el) }));
+    const anchor = placed.find((b) => b.kind === 'eyebrow' || b.kind === 'title') || placed[0];
+    const head = { anchor, items: [] };
+    const others = [];
+    placed.forEach((b) => {
+      if (b.bottom > anchor.top && b.top < anchor.top + reach) head.items.push(b);
+      else {
+        const cur = others.at(-1);
+        if (cur && b.top < cur.anchor.top + reach && b.bottom > cur.anchor.top) cur.items.push(b);
+        else others.push({ anchor: b, items: [b] });
+      }
     });
+    [head, ...others].filter((u) => u.items.length).sort((a, b) => a.anchor.top - b.anchor.top).forEach((u) => buildUnit(u, section));
   }
 
-  function buildDoorways(list) {
+  function visible() {
+    return innerHeight - headerH();
+  }
+  function headerH() {
+    return parseFloat(getComputedStyle(root).getPropertyValue('--header-h')) || $('#site-header')?.offsetHeight || 0;
+  }
+  function line() {
+    return Math.round(headerH() + visible() * REVEAL_LINE);
+  }
+
+  function buildUnit({ anchor, items }, section) {
+    // Reading order: eyebrow, headline, lead, then everything else as it stands in the page.
+    const rank = { eyebrow: 0, title: 1, lead: 2 };
+    const order = items.map((b, i) => ({ ...b, i })).sort((a, b) => (rank[a.kind] ?? 3) - (rank[b.kind] ?? 3) || a.i - b.i);
+    // Already on screen (or above it) once the page has settled: leave it exactly as it is.
+    const onScreen = order.some((b) => { const r = b.el.getBoundingClientRect(); return r.top < innerHeight && r.bottom > headerH(); });
+    if (onScreen || order.every((b) => b.bottom <= scrollY)) return;
+
+    const unit = { items: order.map((b) => b.el), blocks: order, titles: [], played: false, anim: null };
     const d = G.rise();
-    const items = [...list.children];
-    const every = stagger(items.length);
-    const tl = gsap.timeline({ scrollTrigger: trigger(list), defaults: { ease: G.ease } });
-    items.forEach((item, i) => {
-      // A doorway already in use (audio started before it was revealed) just stays.
-      if (item.dataset.state && item.dataset.state !== 'idle') return;
-      const win = $('.moment-window', item);
-      const words = [...item.children].filter((c) => c !== win);
-      if (win) tl.fromTo(win, { opacity: 0, y: d * 1.25 }, { opacity: 1, y: 0, duration: G.dur + 0.1 }, i * every);
-      tl.fromTo(words, { opacity: 0, y: travel(d * 0.75) }, { opacity: 1, y: 0, duration: G.dur }, i * every + 0.12);
+    order.forEach(({ el, kind }) => {
+      if (kind === 'door') return gsap.set(doorParts(el), { opacity: 0, y: (i, p) => (p.matches('.moment-window') ? d * 1.25 : travel(d * 0.75)(i, p)) });
+      if (kind === 'title') return gsap.set(el, { opacity: 0 });
+      // Controls only fade (see travel); pictures travel a little further, like the hero's.
+      const y = kind === 'action' ? 0 : kind === 'visual' ? d * 1.5 : travel(kind === 'eyebrow' || kind === 'lead' ? d * 0.75 : d)(0, el);
+      gsap.set(el, { opacity: 0, y });
     });
-    tl.eventCallback('onComplete', () => gsap.set($$('.moment > *', list), { clearProps: 'opacity,transform' }));
-    return tl;
+    units.push(unit);
+    ScrollTrigger.create({
+      trigger: anchor.el,
+      start: () => `clamp(top ${line()}px)`,
+      once: true,
+      onEnter: () => play(unit, anchor.el.getBoundingClientRect().bottom < headerH()),   // jumped past: no show offscreen
+    });
+    unit.items.forEach((el) => el.addEventListener('pointerdown', () => unit.anim?.isActive() && unit.anim.progress(1), { capture: true }));
+  }
+
+  function doorParts(li) {
+    return [...li.children];
+  }
+
+  function play(unit, instantly) {
+    if (unit.played) return;
+    unit.played = true;
+    const d = G.rise();
+    const tl = gsap.timeline({ defaults: { ease: G.ease }, onComplete: () => settle(unit) });
+    unit.anim = tl;
+    arriving.add(tl);
+    let at = 0;
+    const content = unit.blocks.filter((b) => !(b.kind in { eyebrow: 1, title: 1, lead: 1 }));
+    const every = stagger(content.length);
+    unit.blocks.forEach(({ el, kind }) => {
+      if (kind === 'eyebrow') { tl.to(el, { opacity: 1, y: 0, duration: 0.6 }, at); at += 0.08; return; }
+      if (kind === 'title') {
+        const lines = split(el);
+        unit.titles.push(el);
+        tl.set(el, { opacity: 1 }, at);
+        lines.forEach((words, i) => tl.fromTo(words, { opacity: 0, y: d }, { opacity: 1, y: 0, duration: 0.7 }, at + i * 0.1));
+        at += (lines.length - 1) * 0.1 + 0.2;
+        return;
+      }
+      if (kind === 'lead') { tl.to(el, { opacity: 1, y: 0, duration: 0.6 }, at); at += 0.08; return; }
+      // Content: a short stagger after the text, in reading order.
+      if (kind === 'door') {
+        const win = $('.moment-window', el);
+        const words = doorParts(el).filter((c) => c !== win);
+        // A doorway already in use (audio started before it was revealed) just appears.
+        if (el.dataset.state && el.dataset.state !== 'idle') tl.set(doorParts(el), { opacity: 1, y: 0 }, at);
+        else {
+          if (win) tl.to(win, { opacity: 1, y: 0, duration: G.dur + 0.1 }, at);
+          tl.to(words, { opacity: 1, y: 0, duration: G.dur }, at + 0.12);
+        }
+      } else tl.to(el, { opacity: 1, y: 0, duration: kind === 'visual' ? G.durVisual : 0.6 }, at);
+      at += every || 0.08;
+    });
+    if (instantly) tl.progress(1);
+  }
+
+  function settle(unit) {
+    unit.titles.forEach(unsplit);
+    unit.titles = [];
+    const parts = unit.blocks.flatMap(({ el, kind }) => (kind === 'door' ? doorParts(el) : [el]));
+    gsap.set(parts, { clearProps: 'opacity,transform,translate,rotate,scale' });
+    arriving.delete(unit.anim);
+  }
+
+  // Headline lines, measured as laid out at the moment of reveal, and undone right after it,
+  // so later reflows (resize, font swap) never meet stale line breaks.
+  function split(h) {
+    const walker = document.createTreeWalker(h, NodeFilter.SHOW_TEXT);
+    const texts = [];
+    while (walker.nextNode()) texts.push(walker.currentNode);
+    const words = [];
+    texts.forEach((t) => {
+      const frag = document.createDocumentFragment();
+      t.textContent.split(/(\s+)/).forEach((part) => {
+        if (!part) return;
+        if (/^\s+$/.test(part)) return frag.append(part);
+        const w = document.createElement('span');
+        w.className = 'm-w';
+        w.textContent = part;
+        words.push(w);
+        frag.append(w);
+      });
+      t.replaceWith(frag);
+    });
+    const lines = [];
+    let top = null;
+    words.forEach((w) => {
+      const y = Math.round(w.getBoundingClientRect().top);
+      if (top === null || Math.abs(y - top) > 4) { lines.push([]); top = y; }
+      lines.at(-1).push(w);
+    });
+    return lines;
+  }
+
+  function unsplit(h) {
+    $$('.m-w', h).forEach((w) => w.replaceWith(w.textContent));
+    h.normalize();
   }
 })();
