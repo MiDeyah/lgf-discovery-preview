@@ -753,8 +753,8 @@ function updateAnchorSpy() {
 const queueAnchorSpy = () => { if (!anchorFrame) anchorFrame = requestAnimationFrame(updateAnchorSpy); };
 window.addEventListener('scroll', queueAnchorSpy, {passive: true});
 window.addEventListener('resize', queueAnchorSpy);
-/* A second click on the anchor (or the logo) already in the address bar scrolls there again. */
-$$('.nav-primary a[href^="#"], .site-nav .brand').forEach(link => link.addEventListener('click', event => {
+/* A second click on the anchor (or the logo) already in the address bar scrolls there again; the footer's links too. */
+$$('.nav-primary a[href^="#"], .site-nav .brand, .site-footer a[href^="#"]').forEach(link => link.addEventListener('click', event => {
   if (link.getAttribute('href') !== (location.hash || '#home')) return;
   event.preventDefault();
   route(true);

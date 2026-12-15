@@ -186,10 +186,6 @@ h1, .closing h2 { font-size: var(--step-h1); line-height: var(--lh-h1); letter-s
   /* Sun arch, paper light: cobalt. */
   --eyebrow-door: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 28'%3E%3Cpath d='M1.2 27.4C.7 20.6.5 15.6 1.6 11.2 3.1 4.9 7.3.8 12.5.7c5.6-.1 9.5 4.2 10.6 10.3.8 4.6.5 10.2.2 16.1-7.3.3-14.7.4-22.1.3Z' fill='%23f7c43b'/%3E%3Cpath d='M7.7 27.5c-.4-4.8-.5-8.7.2-11.7.7-3.2 2.5-5.2 4.8-5.2 2.5 0 4.1 2.1 4.7 5.2.5 3 .4 6.9.2 11.6-3.3.1-6.6.2-9.9.1Z' fill='%23f7f2e8'/%3E%3C/svg%3E");
 }
-#route-home > .closing {
-  /* Blue arch, paper light: the sun ground. */
-  --eyebrow-door: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 28'%3E%3Cpath d='M1.2 27.4C.7 20.6.5 15.6 1.6 11.2 3.1 4.9 7.3.8 12.5.7c5.6-.1 9.5 4.2 10.6 10.3.8 4.6.5 10.2.2 16.1-7.3.3-14.7.4-22.1.3Z' fill='%23173fb6'/%3E%3Cpath d='M7.7 27.5c-.4-4.8-.5-8.7.2-11.7.7-3.2 2.5-5.2 4.8-5.2 2.5 0 4.1 2.1 4.7 5.2.5 3 .4 6.9.2 11.6-3.3.1-6.6.2-9.9.1Z' fill='%23f7f2e8'/%3E%3C/svg%3E");
-}
 #route-home > section .eyebrow {
   margin-bottom: 14px;
   color: var(--ink);
@@ -212,13 +208,11 @@ h1, .closing h2 { font-size: var(--step-h1); line-height: var(--lh-h1); letter-s
 /* On cobalt the headline is white, which a full marker would swallow (1.6:1). The same stroke,
    slimmer, runs under the baseline instead; the letters that dip into it keep a thin cut of
    cobalt around them. */
-#route-home > .talk-world h2 { --mark-h: .2em; --mark-y: -.16em; }
-#route-home > .talk-world h2 em {
+#route-home > :is(.talk-world, .closing) h2 { --mark-h: .2em; --mark-y: -.16em; }
+#route-home > :is(.talk-world, .closing) h2 em {
   text-shadow: .05em 0 var(--blue), -.05em 0 var(--blue), 0 .05em var(--blue), 0 -.05em var(--blue),
     .035em .035em var(--blue), -.035em .035em var(--blue), .035em -.035em var(--blue), -.035em -.035em var(--blue);
 }
-/* On the sun ground the stroke is paper. */
-#route-home > .closing h2 { --mark-color: var(--paper); }
 /* The first question's rule ran through the headline's descenders, and now through its stroke. */
 #route-home > .faq h2 { margin-bottom: .4em; }
 

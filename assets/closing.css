@@ -1,0 +1,163 @@
+/* Refinement 09 — Closing & footer.
+
+   The closing: after the paper FAQ the page passes once more under the cobalt arch of the
+   conversation world (the same edge shapes as .talk-edge-in / -out), but as a brand moment, not an
+   interface: a small paper-cut doorway with its sun star, "Let's go Faraway." at the hero's size
+   with the cobalt variant of the sun stroke (type-system.css), one lead and one action.
+   Reused: the arch and hand-cut edge paths, .talk-cta (yellow pill with ink disc, conversation.css)
+   as an <a> to #today, the h2 em marker. New: the portal mark (the eyebrow doorway grown into the
+   brand emblem: arch, door, star).
+
+   The footer: paper again, a utility layer. Brand, two link groups (the page's anchors; the menu's
+   product ways), then the preview line. Links reuse the header's sun crayon stroke (--organic-line,
+   navigation.css) on hover and focus. The shared player's inset is body.has-player's padding
+   (refinement.css), so the footer's last line always clears the bar. */
+
+/* ---------- Closing ---------- */
+
+/* The inline base sheet gives .closing an ink/sun ground and padding; the cobalt lives on the body. */
+#route-home > .closing {
+  --edge-in: clamp(44px, 6.6vw, 104px);
+  --edge-out: clamp(26px, 3.6vw, 58px);
+  position: relative;
+  margin-top: clamp(8px, 2vw, 32px);
+  padding: 0;
+  background: none;
+  color: #fff;
+  text-align: center;
+  /* The anchor lands on the cobalt, the arch just above the header (as #how-it-works). */
+  scroll-margin-top: calc(-1 * var(--edge-in));
+}
+
+.closing-edge { display: block; width: 100%; fill: var(--blue); }
+.closing-edge-in { height: var(--edge-in); margin-bottom: -1px; }
+.closing-edge-out { height: var(--edge-out); margin-top: -1px; }
+
+.closing-body { background: var(--blue); }
+.closing-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: clamp(28px, 4.4vw, 64px) 0 clamp(44px, 6vw, 88px);
+}
+
+.closing-portal { width: clamp(52px, 5vw, 68px); height: auto; margin-bottom: clamp(18px, 2.4vw, 30px); overflow: visible; }
+.closing-portal-arch { fill: var(--paper); }
+.closing-portal-door { fill: var(--sun); }
+.closing-portal-star { fill: var(--sun); }
+
+#route-home > .closing h2 { max-width: 14ch; margin: 0 auto; color: #fff; text-wrap: balance; }
+.closing .closing-lead {
+  max-width: 34ch;
+  margin: clamp(14px, 1.6vw, 22px) auto 0;
+  color: rgba(255, 255, 255, .92);
+  font-size: var(--step-lede);
+  line-height: var(--lh-lede);
+  letter-spacing: var(--track-lede);
+  text-wrap: balance;
+}
+.closing .closing-cta { margin-top: clamp(26px, 3vw, 40px); text-decoration: none; }
+.closing-cta .talk-cta-disc svg { fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.closing-cta:hover .talk-cta-disc { transform: translateX(2px); }
+
+/* ---------- Footer ---------- */
+
+/* The inline base sheet styles the bare `footer` (flex row, hairline, muted). Reset it here. */
+footer.site-footer {
+  display: block;
+  margin-top: 0;
+  padding: clamp(40px, 5vw, 72px) 0 clamp(28px, 3vw, 40px);
+  border-top: 0;
+  color: var(--ink);
+  font-size: inherit;
+  line-height: inherit;
+}
+
+.footer-main {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1fr);
+  gap: clamp(32px, 4vw, 64px);
+  align-items: start;
+}
+.footer-brand p { margin: 14px 0 0; color: var(--muted); max-width: 26ch; }
+.footer-brand .brand { display: inline-flex; min-height: 44px; align-items: center; }
+
+.site-footer .footer-title {
+  margin: 0 0 10px;
+  max-width: none;
+  font-family: var(--font-text);
+  font-size: var(--step-small);
+  line-height: var(--lh-small);
+  letter-spacing: .02em;
+  font-weight: var(--wght-ui);
+  color: var(--muted);
+}
+.footer-links { margin: 0; padding: 0; list-style: none; }
+.footer-links a,
+.footer-links button {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-weight: var(--wght-ui);
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+/* The header's sun crayon stroke, drawn under the words on hover and focus. */
+.footer-links a::after,
+.footer-links button::after,
+.footer-legal a::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 4px;
+  height: 8px;
+  background: var(--organic-line) no-repeat 0 0 / 100% 100%;
+  clip-path: inset(0 100% 0 0);
+  transition: clip-path .4s var(--ease-out);
+  pointer-events: none;
+}
+.footer-links :is(a, button):is(:hover, :focus-visible)::after,
+.footer-legal a:is(:hover, :focus-visible)::after { clip-path: inset(0 0 0 0); }
+.site-footer :is(a, button):focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; border-radius: 6px; }
+
+.footer-legal {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px 32px;
+  margin-top: clamp(32px, 4vw, 56px);
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: var(--step-small);
+  line-height: var(--lh-small);
+}
+.footer-legal p { margin: 0; }
+.footer-legal a { position: relative; display: inline-block; padding: 2px 0; color: var(--ink); text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 4px; }
+.footer-legal a:is(:hover, :focus-visible) { text-decoration-color: transparent; }
+
+@media (max-width: 860px) {
+  .footer-main { grid-template-columns: 1fr 1fr; }
+  .footer-brand { grid-column: 1 / -1; }
+}
+@media (max-width: 520px) {
+  .footer-main { grid-template-columns: 1fr; gap: 28px; }
+  .footer-legal { flex-direction: column; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .footer-links a::after, .footer-links button::after, .footer-legal a::after { transition: none; }
+  .closing-cta:hover .talk-cta-disc { transform: none; }
+}
+
+/* While the shared player is up, keyboard focus and in-page jumps stop above it, as they stop below
+   the header (html's scroll-padding-top), so the CTA and footer links are never focused under it. */
+html:has(body.has-player) { scroll-padding-bottom: var(--player-h); }
