@@ -55,28 +55,21 @@
   aspect-ratio: 1;
   margin: clamp(16px, 3.4svh, 52px) 0 clamp(12px, 2.6svh, 36px);
 }
-.orb-art { display: block; width: 100%; height: 100%; overflow: visible; }
-.orb-art g { transform-box: view-box; transform-origin: 180px 180px; }
-/* Paper layers: each sits a little above the one beneath, like cut card on a table. */
-.orb-ring-outer path { fill: #2449c0; filter: drop-shadow(0 6px 10px rgba(6, 22, 80, .28)); }
-.orb-ring-mid path { fill: #3460d6; filter: drop-shadow(0 6px 10px rgba(6, 22, 80, .3)); }
-/* A strip of paper curling round the sun. */
-.orb-band path { fill: none; stroke: var(--paper); stroke-width: 9; stroke-linecap: round; filter: drop-shadow(0 4px 6px rgba(6, 22, 80, .3)); }
-.orb-core path { fill: var(--sun); filter: drop-shadow(0 5px 8px rgba(6, 22, 80, .32)); }
-.orb-core .orb-core-cut { fill: #fbd86e; filter: none; }
-/* The hero's dashed flight path, a few sun stars and paper crumbs drifting round the outside. */
-.orb-path { fill: none; stroke: var(--sun); stroke-width: 3; stroke-linecap: round; stroke-dasharray: 2 10; opacity: .9; }
-.orb-dot { fill: var(--paper); opacity: .75; }
-.orb-star { fill: var(--sun); }
+/* Talk-section orb (trial, R11): the user's paper orb, matted off its cream ground in two layers
+   (_review/r11/tools/orb_matte.py): the petal flower and its dotted orbit, stacked in one square.
+   The artwork is not recoloured. On cobalt the outer petals sit close to the ground, so the flower
+   lies on the cobalt like cut card: one soft navy paper shadow, as the old orb's layers had. The
+   conversation clones .orb-art into its own orb (app.js), so both read as one object. */
+.orb-art { position: relative; display: block; width: 100%; height: 100%; }
+.orb-art img { position: absolute; inset: 0; width: 100%; height: 100%; }
+.orb-petals { filter: drop-shadow(0 6px 12px rgba(6, 22, 80, .42)); }
 
 @media (prefers-reduced-motion: no-preference) {
-  .orb-ring-outer { animation: orb-turn 140s linear infinite; }
-  .orb-ring-mid { animation: orb-turn 96s linear infinite reverse; }
-  .orb-core { animation: orb-breathe 9s ease-in-out infinite; }
-  .orb-band { animation: orb-turn 70s linear infinite; }
-  .orb-field { animation: orb-turn 220s linear infinite; }
+  /* The orbit drifts round; the flower breathes. Both slow, both quiet. */
+  .orb-orbit { animation: orb-turn 120s linear infinite; }
+  .orb-petals { animation: orb-breathe 9s ease-in-out infinite; }
   /* Nothing moves where nobody sees it. */
-  .talk-world.is-offscreen .orb-art g { animation-play-state: paused; }
+  .talk-world.is-offscreen .orb-art img { animation-play-state: paused; }
 }
 @keyframes orb-turn { to { transform: rotate(360deg); } }
 @keyframes orb-breathe {
@@ -440,14 +433,12 @@ html.convo-locked { overflow: hidden; }
    One orb, four states. "ready" (the default, ambient motion only) is the only one this preview
    uses; the others need a real microphone, processing or voice and stay unused until they exist.
    --orb-level (0 to 1) is meant to be driven by real input or output level, never invented. */
-.convo-orb[data-orb-state=listening] .orb-band path { stroke: var(--sun); }
-.convo-orb[data-orb-state=thinking] .orb-band path { stroke-dasharray: 4 14; }
-.convo-orb[data-orb-state=speaking] .orb-ring-mid path { fill: #4a72e0; }
+.convo-orb[data-orb-state=listening] .orb-petals { filter: drop-shadow(0 6px 12px rgba(6, 22, 80, .42)) brightness(1.06); }
+.convo-orb[data-orb-state=speaking] .orb-petals { filter: drop-shadow(0 6px 12px rgba(6, 22, 80, .42)) brightness(1.1); }
 @media (prefers-reduced-motion: no-preference) {
-  .convo-orb[data-orb-state=listening] .orb-core { animation: none; transform: scale(calc(1 + var(--orb-level, 0) * .06)); }
-  .convo-orb[data-orb-state=thinking] .orb-ring-mid { animation-duration: 14s; }
-  .convo-orb[data-orb-state=thinking] .orb-band { animation-duration: 5s; }
-  .convo-orb[data-orb-state=speaking] .orb-core { animation: none; transform: scale(calc(1 + var(--orb-level, 0) * .08)); }
+  .convo-orb[data-orb-state=listening] .orb-petals { animation: none; transform: scale(calc(1 + var(--orb-level, 0) * .06)); }
+  .convo-orb[data-orb-state=thinking] .orb-orbit { animation-duration: 12s; }
+  .convo-orb[data-orb-state=speaking] .orb-petals { animation: none; transform: scale(calc(1 + var(--orb-level, 0) * .08)); }
 }
 
 /* ---------- Minimised: a row in the shared audio layer ---------- */

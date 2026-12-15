@@ -112,10 +112,9 @@
 #ready .moment[data-tour-cue] .moment-disc { transform: scale(1.06); background: #12339a; }
 #ready .moment[data-tour-cue] .moment-label { text-decoration-color: currentColor; }
 
-.talk-orb .orb-ring-outer path,
-.talk-orb .orb-ring-mid path { transition: fill .9s ease; }
-.talk-orb[data-tour-cue] .orb-ring-outer path { fill: #2d55cc; }
-.talk-orb[data-tour-cue] .orb-ring-mid path { fill: #4a72e0; }
+/* The orb (R11 trial art): its paper flower lightens a little, the way the old rings did. */
+.talk-orb .orb-petals { transition: filter .9s ease; }
+.talk-orb[data-tour-cue] .orb-petals { filter: drop-shadow(0 6px 12px rgba(6, 22, 80, .42)) brightness(1.12); }
 .talk-cta[data-tour-cue] { background: #fbd157; }
 .talk-cta[data-tour-cue] .talk-cta-disc { transform: scale(1.06) rotate(-8deg); }
 
@@ -160,5 +159,5 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .layer-follow, .layer-follow-needle, .tour-chapter, .tour-num, .talk-orb .orb-ring-outer path, .talk-orb .orb-ring-mid path { transition: none; }
+  .layer-follow, .layer-follow-needle, .tour-chapter, .tour-num, .talk-orb .orb-petals { transition: none; }
 }
