@@ -152,7 +152,11 @@
   grid-template-columns: minmax(0, 45fr) minmax(0, 55fr);
   gap: clamp(24px, 3vw, 56px);
   align-items: center;
-  min-height: clamp(560px, calc(100svh - var(--header-h) - 24px), 860px);
+  align-content: center;
+  /* The hero always fills the visible screen below the header (header box = --header-h + 1px hairline),
+     on every screen height; content taller than the screen simply grows. */
+  min-height: calc(100vh - var(--header-h) - 1px);
+  min-height: calc(100svh - var(--header-h) - 1px);
   padding: clamp(24px, 4vh, 48px) 0 clamp(40px, 7vh, 80px);
 }
 .hero.hero-cover .hero-copy { position: relative; z-index: 2; padding: 0; }
@@ -477,9 +481,10 @@ body.has-player { padding-bottom: var(--player-h); }
 
 @media (max-width: 900px) {
   :root { --header-h: 72px; }
+  /* 48px logo + 4px brand padding + 2 × 10px = 72px, so the header really is --header-h tall. */
+  .nav.site-nav { padding: 10px 0; }
   .hero.hero-cover {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
-    min-height: 0;
     padding: 32px 0 56px;
   }
   .menu-inner { grid-template-columns: 1fr; align-items: start; }
