@@ -86,6 +86,20 @@ body { font-family: var(--font-text); font-size: var(--step-body); line-height: 
 h1, h2, h3, h4 { font-family: var(--font-display); font-weight: var(--wght-display); font-optical-sizing: auto; text-wrap: balance; }
 h1 em, h2 em { font-style: italic; font-weight: var(--wght-display-em); }
 
+/* The sun marker under an h1's em (box, colour, rotation: index.html). Its outline was a
+   border-radius, whose percentages left both ends of the wide band as straight vertical
+   edges. A brush-stroke mask now shapes it instead: the same hand as the nav's crayon line,
+   pressed on with a round start at the left and lifted off in a tapering tail at the right,
+   the direction motion.css draws it in. Height, position and the -2deg turn are unchanged. */
+h1 em::after {
+  border-radius: 0;
+  -webkit-mask: var(--marker-stroke) 0 0 / 100% 100% no-repeat;
+  mask: var(--marker-stroke) 0 0 / 100% 100% no-repeat;
+}
+:root {
+  --marker-stroke: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 10' preserveAspectRatio='none'%3E%3Cpath d='M1.4 4.6C3.2 2.6 5.6 1.5 9 1.1 30-.1 52 .9 74 .6c16-.2 28-.4 36 .3 4 .4 7.4 1.3 9.2 2.3.8.5.7 1.4-.1 1.8-2.7 1.4-6.1 2.6-11.1 3.6-16 1.3-38 .6-60 .9-16 .2-30 .4-40-.1C4.6 9.2 1.8 8.2.7 6.8.2 6 .6 5.2 1.4 4.6Z'/%3E%3C/svg%3E");
+}
+
 /* h3 is the default for h3 and h4; card and tile titles step down to h4 below. */
 h3, h4 { font-size: var(--step-h3); line-height: var(--lh-h3); letter-spacing: var(--track-h3); }
 h2 { font-size: var(--step-h2); line-height: var(--lh-h2); letter-spacing: var(--track-h2); }
