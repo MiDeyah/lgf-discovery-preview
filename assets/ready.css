@@ -1,7 +1,8 @@
-/* Refinement 02.1 — "Ready when you are": parent-first, moment-first discovery.
-   Four everyday moments, each a small paper-cut doorway that echoes the hero's blue door.
-   Three play in place through the shared audio layer; the travel pack needs preparing first.
-   Uses the page's existing type styles; the typography system lands separately. */
+/* Refinement 02.3 — "Little moments. Big occasions." (#ready, merged with "Real family life").
+   Four moments from ready-to-use to personal: listen, play, explore and prepare, adapt and create.
+   Each is a small paper-cut doorway that echoes the hero's blue door. Story and game play in place
+   through the shared audio layer; the travel pack needs preparing; the birthday opens the scripted
+   assistant with its prepared birthday example. All type comes from type-system.css. */
 
 /* ---------- Hero: description and the quiet benefit line ---------- */
 
@@ -11,10 +12,14 @@
   color: var(--ink);
 }
 
-/* ---------- Section head ---------- */
+/* ---------- Section head: left-aligned and stacked, then room before the moments ---------- */
 
-.ready-head { align-items: end; }
+.ready-moments .ready-head {
+  display: block;
+  margin-bottom: clamp(36px, 4.6vw, 64px);
+}
 .ready-head h2 { max-width: none; }
+.ready-head p { max-width: 44ch; margin-top: clamp(12px, 1.2vw, 18px); }
 /* Calm, sentence-case label instead of the tracked, numbered eyebrow. */
 .ready-moments .ready-eyebrow {
   margin-bottom: 14px;
@@ -38,7 +43,6 @@
   align-items: flex-start;
   min-width: 0;
 }
-.moment[data-kind=language] { --accent: var(--blue); }
 
 /* ---------- The doorway ---------- */
 
@@ -60,15 +64,12 @@
   user-select: none;
 }
 .moment[data-kind=quiet] .moment-window { background: var(--blue); }
-.moment[data-kind=language] .moment-window { background: var(--sun); }
+.moment[data-kind=birthday] .moment-window { background: var(--sand); }
 
 /* Quiet time: Mallow under a paper moon */
 .moment-moon { width: 70%; top: 7%; right: -4%; transform: rotate(-8deg); }
 .moment[data-kind=quiet] .moment-cast { width: 64%; left: 5%; bottom: 3%; }
 
-/* Home language: Finch mid-word, a paper star for the rhythm */
-.moment-star { width: 27%; top: 16%; right: 12%; transform: rotate(10deg); }
-.moment[data-kind=language] .moment-cast { width: 72%; left: 8%; bottom: 0; }
 
 /* Scenes are cropped so the doorway's curve reads against the paper. */
 .moment-scene {
@@ -83,6 +84,8 @@
 .moment[data-kind=together] .moment-scene { object-position: 57% 100%; }
 /* Going somewhere: the travel pack's own cover, the animal express */
 .moment[data-kind=going] .moment-scene { height: 128% !important; object-position: 86% 100%; }
+/* Birthday (temporary, for design review): the invitation card from the printable-kit concept */
+.moment[data-kind=birthday] .moment-scene { height: 100% !important; object-position: 50% 0; }
 
 .moment-cast { transition: transform .45s var(--ease-out); transform-origin: 50% 100%; }
 .moment-scene { transition: transform .6s var(--ease-out); }
@@ -143,6 +146,13 @@
 }
 /* Space between the text and the action, then every action lines up on one baseline. */
 .moment-ready { margin-bottom: 12px; }
+/* Four columns: titles hold two lines and the metadata sits on one shared line above the actions,
+   so copy, metadata and actions line up across the row whatever the text length. */
+@media (min-width: 1081px) {
+  .moment-title { min-height: 2.4em; }
+  .moment-ready { margin-top: auto; padding-top: 12px; min-height: calc(3em + 12px); }
+  .moment-action { margin-top: 0; }
+}
 /* The whole doorway answers the one action, so each moment is a single tab stop. */
 .moment-action::after { content: ''; position: absolute; inset: 0; border-radius: 999px 999px 0 0; }
 .moment-action:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
@@ -199,41 +209,38 @@
 .moment[data-state=playing] .moment-disc { background: var(--ink); }
 @media (prefers-reduced-motion: no-preference) {
   .moment[data-kind=quiet][data-state=playing] .moment-cast { animation: moment-float 3.2s ease-in-out infinite; }
-  .moment[data-kind=language][data-state=playing] .moment-cast { animation: moment-sing 1.6s ease-in-out infinite; }
 }
 @keyframes moment-float {
   0%, 100% { transform: translateY(0) rotate(0); }
   50% { transform: translateY(-7px) rotate(-2deg); }
 }
-@keyframes moment-sing {
-  0%, 100% { transform: none; }
-  40%, 60% { transform: translateY(-5px) rotate(2deg); }
-}
 
 /* ---------- The bridge to the assistant ---------- */
 
+/* A quiet closing row under the moments: words on the left, the one action beside them,
+   the honest note underneath. Same assistant entry as the audio layer and the birthday moment. */
 .ready-ask {
-  margin-top: clamp(32px, 3.4vw, 48px);
-  max-width: none;
+  display: grid;
+  grid-template-columns: auto auto 1fr;
+  grid-template-areas:
+    "text action ."
+    "note note note";
+  align-items: center;
+  column-gap: clamp(24px, 3vw, 48px);
+  margin-top: clamp(48px, 5vw, 72px);
+  padding-top: clamp(28px, 3vw, 40px);
+  border-top: 1px solid var(--hairline);
   color: var(--ink);
 }
-.ready-ask-link {
-  min-height: 44px;
-  padding: 0 2px;
-  border: 0;
-  background: none;
-  color: var(--blue);
-  font: 600 1em/1.5 var(--sans);
-  text-decoration: underline;
-  text-decoration-color: var(--sun);
-  text-decoration-thickness: 3px;
-  text-underline-offset: 5px;
-  cursor: pointer;
-  transition: text-decoration-color .2s ease;
+.ready-ask-text { grid-area: text; }
+.ready-ask-copy { margin-top: 4px; }
+.ready-ask-action { grid-area: action; margin: 0; }
+.ready-ask-action::after { content: none; }
+.ready-ask-note { grid-area: note; margin-top: 14px; color: var(--muted); }
+@media (hover: hover) {
+  .ready-ask-action:hover .moment-disc { transform: scale(1.06); background: #12339a; }
+  .ready-ask-action:hover .moment-label { text-decoration-color: currentColor; }
 }
-.ready-ask-link:hover { text-decoration-color: currentColor; }
-.ready-ask-link:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; border-radius: 4px; }
-.ready-ask-note { margin-left: 6px; color: var(--muted); }
 
 /* ---------- Breakpoints ---------- */
 
@@ -275,7 +282,12 @@
   .moment-ready { margin-top: 6px; }
   .moment-action { --disc: 36px; font-size: 15px; min-height: 44px; gap: 9px; padding-right: 10px; }
   .moment-time { padding-left: 9px; }
-  .ready-ask-note { display: block; margin: 2px 0 0; }
+  .ready-ask {
+    grid-template-columns: 1fr;
+    grid-template-areas: "text" "action" "note";
+    align-items: start;
+  }
+  .ready-ask-action { margin-top: 14px; }
   /* Hero: keep Meet Faraway inside the first screen with the extra benefit line. */
   .hero.hero-cover .lede { margin-bottom: 8px; }
   .hero-benefit { margin-bottom: 20px; }

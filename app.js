@@ -575,8 +575,12 @@ seekInput.addEventListener('change', () => {
   start(playing, !A.paused, time);
 });
 
-// The one way into the scripted assistant, shared by the audio layer and the #ready bridge.
-function askFaraway() {
+// The one way into the scripted assistant, shared by the audio layer, the #ready bridge and the
+// birthday moment. With a prompt it runs the assistant's own prepared example for that prompt
+// (the same as tapping its example on #create); without one it opens open-ended.
+const chatGreeting = $('#chat')?.innerHTML ?? '';
+let askedWithContext = false;
+function askFaraway(prompt) {
   if (playing && !A.paused) {
     ++requestVersion;
     A.pause();
@@ -584,10 +588,22 @@ function askFaraway() {
   setTranscriptOpen(false);
   go('create');
   const input = $('#ask');
+  if (prompt) {
+    const example = $$('#route-create [data-prompt]').find(button => button.dataset.prompt === prompt);
+    if (example && !example.disabled) example.click();
+    else if (input) input.value = prompt;
+    askedWithContext = true;
+  } else if (askedWithContext) {
+    // Leave no earlier example behind: the general entry starts from the greeting.
+    $('#chat').innerHTML = chatGreeting;
+    $('#ask-result').replaceChildren();
+    if (input) input.value = '';
+    askedWithContext = false;
+  }
   if (input && !input.disabled) requestAnimationFrame(() => input.focus());
 }
-$('#bar-ask').addEventListener('click', askFaraway);
-$$('[data-ask-faraway]').forEach(button => button.addEventListener('click', askFaraway));
+$('#bar-ask').addEventListener('click', () => askFaraway());
+$$('[data-ask-faraway]').forEach(button => button.addEventListener('click', () => askFaraway(button.dataset.askPrompt)));
 $('#bar-transcript-toggle').addEventListener('click', () => setTranscriptOpen($('#bar-transcript').hidden));
 
 new IntersectionObserver(([entry]) => {
