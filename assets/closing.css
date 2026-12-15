@@ -7,13 +7,11 @@
    Reused: the arch path, .talk-cta (yellow pill with ink disc, conversation.css) as an <a> to
    #today, the h2 em marker.
 
-   Refinement 11: the small portal mark became the scene itself. Below the action the Faraway door
-   stands open on a cobalt hill at dusk, a sunny valley beyond it and a path leading in, so the page
-   ends where the hero began: an invitation to step through. The picture's sky is the section's own
-   cobalt (colour-matched in _review/r11/tools/blend_ground.py) and its top is feathered into it, so
-   text and scene are one ground. The footer's paper lies over the scene's foot along the old
-   cobalt edge (the same scissors, now cut from paper), with the soft cast shadow the Beyond ground
-   and Our World use.
+   Refinement 11: the small portal mark became the door itself, cut out of the R11 scene
+   (_review/r11/tools/closing_object.py): the Faraway door standing open on a little lit mound, a
+   sunny valley beyond it, the path leading in and Mallow flying towards the light. It lies on the
+   cobalt below the action as one object, at a modest size, with no blending gradient or overlay.
+   The footer's paper meets the cobalt along the old edge (the same scissors, now cut from paper).
 
    The footer: paper again, a utility layer. Brand, two link groups (the page's anchors; the menu's
    product ways), then the preview line. Links reuse the header's sun crayon stroke (--organic-line,
@@ -49,53 +47,26 @@
   padding: clamp(36px, 5vw, 72px) 0 0;
 }
 
-/* ---------- The door: the picture the page ends on ---------- */
+/* ---------- The door: an object lying on the cobalt ---------- */
 
-.closing-scene { position: relative; overflow: hidden; margin: clamp(12px, 2vw, 28px) 0 0; }
-.closing-scene picture { display: block; max-width: 2100px; margin: 0 auto; }
+/* The figure stays full width so the footer's paper edge spans the section; the door sits centred. */
+.closing-scene { position: relative; margin: clamp(20px, 3vw, 40px) 0 0; padding-bottom: calc(var(--edge-out) + clamp(20px, 3vw, 44px)); }
+.closing-scene picture { display: block; width: clamp(220px, 24vw, 360px); margin: 0 auto; }
 .closing-art {
   display: block;
   width: 100%;
   height: auto;
-  /* 2:1: a little meadow is cut from the foot, never the star; the door's top stays clear of the
-     feather that melts the sky into the section. */
-  aspect-ratio: 2 / 1;
-  object-fit: cover;
-  object-position: 50% 0;
-  -webkit-mask: linear-gradient(to bottom, transparent 0, #000 6%);
-  mask: linear-gradient(to bottom, transparent 0, #000 6%);
-}
-/* Past 2100px the scene stops growing; its sides melt into the cobalt as its sky does. */
-@media (min-width: 2101px) {
-  .closing-art {
-    -webkit-mask: linear-gradient(to bottom, transparent 0, #000 6%), linear-gradient(to right, transparent, #000 9%, #000 91%, transparent);
-    -webkit-mask-composite: source-in;
-    mask: linear-gradient(to bottom, transparent 0, #000 6%), linear-gradient(to right, transparent, #000 9%, #000 91%, transparent);
-    mask-composite: intersect;
-  }
+  aspect-ratio: 1257 / 1312;
+  /* The cut paper lifts a little off the cobalt, as the orb's flower does. */
+  filter: drop-shadow(0 6px 10px rgba(6, 22, 80, .28));
 }
 .closing-scene .closing-edge { position: absolute; left: 0; width: 100%; height: var(--edge-out); pointer-events: none; }
 .closing-scene .closing-edge-foot { bottom: -1px; fill: var(--paper); }
-.closing-scene .closing-edge-shade { bottom: 5px; height: calc(var(--edge-out) + 6px); fill: rgba(10, 22, 70, .35); filter: blur(7px); }
+.closing-scene .closing-edge-shade { display: none; }
 
 @media (max-width: 600px) {
-  .closing-art { height: auto; aspect-ratio: 1; object-position: 50% 0; }
-  .closing-scene { margin-top: 12px; }
+  .closing-scene picture { width: min(64vw, 280px); }
 }
-
-#route-home > .closing h2 { max-width: 14ch; margin: 0 auto; color: #fff; text-wrap: balance; }
-.closing .closing-lead {
-  max-width: 34ch;
-  margin: clamp(14px, 1.6vw, 22px) auto 0;
-  color: rgba(255, 255, 255, .92);
-  font-size: var(--step-lede);
-  line-height: var(--lh-lede);
-  letter-spacing: var(--track-lede);
-  text-wrap: balance;
-}
-.closing .closing-cta { margin-top: clamp(26px, 3vw, 40px); text-decoration: none; }
-.closing-cta .talk-cta-disc svg { fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
-.closing-cta:hover .talk-cta-disc { transform: translateX(2px); }
 
 /* ---------- Footer ---------- */
 

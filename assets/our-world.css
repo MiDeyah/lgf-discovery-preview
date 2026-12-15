@@ -1,7 +1,8 @@
 /* Refinement 07 — Our World: one storybook spread with Finch and Mallow, after the Atlas of Play.
-   Refinement 11 — the spread leaves its sheet: an open landscape that runs edge to edge and grows out
-   of the page. Beyond the screen is a photograph on a table, the Atlas a map sheet; Our World is the
-   page itself, so the three read as different chapters of one book.
+   Refinement 11 — the spread leaves its sheet: an open landscape that grows out of the page, on the
+   grid (.wrap's width: the 48/32/18px margins and 1376px of grid.css), aligned with the logo and the
+   text above, never to the viewport's edges. Beyond the screen is a photograph on a table, the Atlas
+   a map sheet; Our World is the open picture itself, so the three read as different chapters.
 
    The picture's sky is the page's own paper (the art is colour-matched to --paper in
    _review/r11/tools/blend_ground.py), and its top edge is feathered into the page, so the heading,
@@ -17,6 +18,9 @@
    same scene (world-land-phone-*.webp), with the two controls below it. */
 
 #route-home > .our-world {
+  /* The picture's width is the grid's; its height follows (2752 x 1536). */
+  --land-w: min(100vw - 2 * var(--grid-margin, 48px), var(--grid-max, 1376px));
+  --land: calc(var(--land-w) * 1536 / 2752);
   /* The sky the heading stands in: how far the picture rises behind the head (a share of its height). */
   --sky: .36;
   --edge: clamp(18px, 2.6vw, 40px);
@@ -29,10 +33,18 @@
 
 /* ---------- The landscape: edge to edge, out of the page ---------- */
 
-.world-scene { position: relative; margin: 0; margin-top: calc(-1 * var(--sky) * var(--land, 56.25vw)); }
+.world-scene {
+  position: relative;
+  width: min(100% - 2 * var(--grid-margin, 48px), var(--grid-max, 1376px));
+  margin: calc(-1 * var(--sky) * var(--land)) auto 0;
+}
 .world-land {
   position: relative;
   aspect-ratio: 2752 / 1536;
+  /* No card frame: the sky stays open; only the landscape's two lower corners take the page's
+     picture radius (Beyond's photo), so the grid edge ends on a soft corner, not a sharp cut. */
+  border-radius: 0 0 clamp(10px, 1.1vw, 16px) clamp(10px, 1.1vw, 16px);
+  overflow: hidden;
   /* The sky dissolves into the page it is painted in. */
   -webkit-mask: linear-gradient(to bottom, transparent 0, #000 calc(var(--sky) * 62%));
   mask: linear-gradient(to bottom, transparent 0, #000 calc(var(--sky) * 62%));
@@ -147,7 +159,7 @@
 /* ---------- Phone: the 4:5 page, controls below it ---------- */
 
 @media (max-width: 600px) {
-  #route-home > .our-world { --sky: .17; --land: 124.17vw; }
+  #route-home > .our-world { --sky: .17; --land: calc((100vw - 2 * var(--grid-margin, 18px)) * 1788 / 1440); }
   .world-land { aspect-ratio: 1440 / 1788; }
   .world-voice { width: 30px; }
   .world-voice[data-voice=finch] { --x: 42%; --y: 49%; }
@@ -156,8 +168,7 @@
     position: static;
     display: grid;
     gap: 10px;
-    width: min(100% - 36px, 1280px);
-    margin: 18px auto 0;
+    margin: 18px 0 0;
     pointer-events: auto;
   }
   .world-hello,
