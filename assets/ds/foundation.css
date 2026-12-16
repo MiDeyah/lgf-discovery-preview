@@ -1,0 +1,20 @@
+/* Faraway design system — foundation: the few rules on bare elements and the content column every part
+   relies on. Moved out of base.css as they were (Refinement 15), so another application can load them without the preview's
+   older page parts. [hidden] matters: the conversation, the layers and the filters are laid out with
+   display and would show through without it. Loaded after ds/tokens.css, before everything else. */
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:100px}
+body{margin:0;color:var(--ink);background:var(--paper)}
+button,input,select,textarea{font:inherit}
+button,a{color:inherit}
+button{cursor:pointer}
+a{ text-underline-offset:4px}
+img{max-width:100%;display:block;height:auto}
+h1,h2,h3,h4,p{margin:0}
+p{max-width:67ch}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline: 3px solid var(--focus-ring);outline-offset:3px}
+.wrap{width:min(100% - 96px,1376px);margin:auto}
+@media(max-width:1200px){.wrap{width:calc(100% - 64px)}}
+@media(max-width:720px){.wrap{width:calc(100% - 36px)}}
+[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}

@@ -1,7 +1,7 @@
 /* Refinement 13.4 — My Faraway, the family's personal collection (#route-my, class .my).
    The Today shell (app.css): .app-intro with the eyebrow's doorway and the sun stroke, the narration
    pill of Our World and the Atlas (our-world.css), Today's Experience Card in .app-grid, .fw-chip and
-   the Filters toggle's look for Settings. New and documented in _review/app/components.md: the
+   the Filters toggle's look for Settings. New and documented in docs/design-system.md: the
    collection empty state (.my-empty), the removal feedback (.my-feedback), the intention summary
    (.my-intention), the storage line (.my-local) and the Settings sheet (.xd--sheet, .ms, .mi) on the
    Experience Detail's layer. Loaded after atlas-page.css. */

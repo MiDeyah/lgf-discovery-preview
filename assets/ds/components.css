@@ -79,6 +79,30 @@
 .fw-icon-button svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
 .fw-icon-button:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 3px; }
 
+/* ---------- Button: .btn, .btn.primary ----------
+   .btn.primary is the one thing to do on paper; one to a view. .btn alone is its quieter neighbour on
+   the older pages. From base.css, unchanged (Refinement 15). */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-height: 48px;
+  padding: 12px 22px;
+  border: 1px solid var(--ink);
+  border-radius: var(--radius-pill);
+  background: transparent;
+  line-height: 1.2;
+  text-decoration: none;
+  transition: transform .16s ease, background .16s ease;
+}
+.btn.primary { border-color: var(--blue); background: var(--blue); color: white; }
+.btn:hover { transform: translateY(-2px); }
+.btn.primary:hover { border-color: var(--ink); background: var(--ink); }
+.btn:not(.primary):not(.light):hover { background: var(--white); }
+.btn:disabled { opacity: .6; cursor: not-allowed; }
+@media (max-width: 720px) { .btn { min-height: 46px; padding: 11px 16px; } }
+
 /* ---------- Conversational call to action: .fw-cta ----------
    The sun pill with its ink disc. Conversational World only: it starts a conversation or closes the
    landing page; on paper the primary action is cobalt (.btn.primary, the action disc). */

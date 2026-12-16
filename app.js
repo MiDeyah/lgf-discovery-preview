@@ -376,7 +376,7 @@ function closeTodayDetail() {
 const atlasGameIds = (D.atlas.map?.games || []).filter(id => D.atlas.activities.some(a => a.id === id && a.map));
 const atlasCats = {all: 'All', move: 'Move', imagine: 'Imagine', make: 'Make', together: 'Play together'};
 const atlasCatNames = {move: 'moving', imagine: 'imagining', make: 'making', together: 'playing together'};
-/* How the quick kinds map onto the data (documented in _review/app/components.md): Move = category
+/* How the quick kinds map onto the data (see docs/design-system.md): Move = category
    Movement; Imagine = Storytelling; Make = Making; Play together = a game that needs two or more
    players (groupMin), or an example Today already files under Play together. Gonggi (Skill, one or
    more players) and Window discoveries (Discovery) fit none: they are under All only. */

@@ -9,7 +9,7 @@
    its action footer, disc, progress line and playing state (ready.css, conversation.css), the type
    line of .beyond-type / .atlas-type (physical.css, atlas-map.css). New: .app-intro, .app-ask,
    .app-filter, .app-grid, .app-card (+ .app-type, .app-foot, .app-details), .app-empty.
-   Documented in _review/app/components.md. */
+   Documented in docs/design-system.md. */
 
 /* ---------- Application header ----------
    One bar for the whole site. On the landing page it carries the page's anchors (scroll spy);

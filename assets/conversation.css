@@ -57,7 +57,7 @@
   margin: clamp(16px, 3.4svh, 52px) 0 clamp(12px, 2.6svh, 36px);
 }
 /* Talk-section orb (trial, R11): the user's paper orb, matted off its cream ground in two layers
-   (_review/r11/tools/orb_matte.py): the petal flower and its dotted orbit, stacked in one square.
+   (image tool not in this repository): the petal flower and its dotted orbit, stacked in one square.
    The artwork is not recoloured. On cobalt the outer petals sit close to the ground, so the flower
    lies on the cobalt like cut card: one soft navy paper shadow, as the old orb's layers had. The
    conversation clones .orb-art into its own orb (app.js), so both read as one object. */

@@ -1,6 +1,5 @@
 /* Motion layer
    GSAP 3.15.1 core + ScrollTrigger, served locally from assets/vendor/gsap (no third-party request).
-   Concept: _review/motion/konzept.md (variant C).
 
    Motion in Faraway behaves like paper on a table: the world opens from the blue door, layers
    settle, a crayon draws the sun marker. Below the hero, every section arrives in the same calm

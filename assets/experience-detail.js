@@ -37,10 +37,11 @@
                 guide: {summary, intro, parts: [{title, text}]}},  materials, printables, guides
       transcript: {summary, note, chapters: [{start, speaker, text, pause}]},
       about: {summary, text: [paragraphs], note},                  background for grown-ups
-     Atlas slots (Refinement 13.2), used by Atlas of Play entries only:
+     Slots made for the Atlas (Refinement 13.2); any experience may use them:
       art: {icon: '<svg inner>'}                                   a quiet category picture when no art exists
       place: 'Played in Ghana'                                     regional or cultural association
-      notice: {label, text}                                        status disclosure (draft, research only)
+      notice: {label, text}                                        status disclosure (draft, research only); in the
+                                                                   detail only: for the stage repeat it in primary.note
       howto: {heading, note, steps: [..]} | {heading, note, text: [paragraphs]}
       story: {summary, text: [paragraphs]}                         folded: the story behind the game
       sources: {summary, text: [paragraphs], items: [{title, publisher, url}], note}   folded
@@ -133,7 +134,7 @@
     parts.push('<div class="xs">');
     parts.push(`<div class="xs-bar">${model.type ? ui.typeLine(model.type) : '<span></span>'}<button aria-label="Minimise player, keep playing" class="fw-chip fw-chip--icon xd-tool xs-minimise" data-xs="minimise" type="button">${icon.down}<span class="xd-tool-label">Minimise</span></button></div>`);
     parts.push('<div class="xs-main">');
-    parts.push(`<div aria-hidden="true" class="xs-art moment-window">${model.art?.src ? `<img alt="" class="moment-art" decoding="async" src="${esc(model.art.src)}"/>` : ''}</div>`);
+    if (model.art?.src) parts.push(`<div aria-hidden="true" class="xs-art moment-window"><img alt="" class="moment-art" decoding="async" src="${esc(model.art.src)}"/></div>`);
     parts.push(`<h2 class="xs-title ts-h3" id="${id}-title">${esc(model.title)}</h2>`);
     if (p.note) parts.push(`<p class="xs-guide">${esc(p.note)}</p>`);
     parts.push(`<div class="xs-player"><button class="xs-play" data-xs="toggle" type="button"><span aria-hidden="true" class="xs-disc">${icon.play}${icon.replay}</span><span aria-hidden="true" class="xs-play-label">${esc(p.label || 'Play')}</span></button><div class="xs-track"><input aria-label="Position in ${esc(model.title)}" class="xs-seek" data-xs="seek" max="1000" min="0" step="1" type="range" value="0"/><p aria-hidden="true" class="xs-time ts-small"><span data-xs-elapsed="">0:00</span><span data-xs-total="">${esc(p.time || '')}</span></p></div></div>`);

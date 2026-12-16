@@ -6,7 +6,7 @@
      0.45 s), so the page moves during the pause and the next chapter's first words meet its section;
    - chapter.speech: first and last word of the chapter (same measurement);
    - cue.at: the word the cue belongs to (ElevenLabs alignment of the take, + 0.6 s lead-in).
-   Re-measure after any new take: see _review/narrated/components.md ("Updating the tour").
+   Re-measure after any new take: every time below belongs to this one recording.
 
    section: a stable landing-page id. focus (optional): the part the narration names, which the
    page keeps fully in view where the section is taller than the screen. Nothing here depends on
