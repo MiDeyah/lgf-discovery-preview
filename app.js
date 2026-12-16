@@ -219,7 +219,8 @@ function renderExperience() {
   detail.render(experienceModel(exp), {mount: $('#experience-page')});
 }
 
-for (const event of ['timeupdate', 'seeked', 'play', 'pause', 'ended']) {
+// 14.3: 'playing' and 'waiting' too, so the stage can tell loading from playing.
+for (const event of ['timeupdate', 'seeked', 'play', 'pause', 'ended', 'playing', 'waiting']) {
   A.addEventListener(event, updateAudio);
 }
 // A clip ends at its own end: the shared player pauses there and reports it finished.
@@ -279,8 +280,10 @@ $('#bar-stop').onclick = () => {
   const target = origin || $('#main');
   target?.focus({preventScroll: true});
 };
-$('#bar-open').onclick = $('#bar-open-title').onclick = () => {
+$('#bar-open').onclick = $('#bar-open-title').onclick = event => {
   if (!playing) return;
+  // 14.3: a prepared experience comes back as its quiet stage, where it is, as it is.
+  if (todayCopy[playing] && detail) { openStage(playing, event.currentTarget); return; }
   // On Today the adventure opens in place, as its card's Details does; elsewhere its page.
   if (view === 'today' && todayCopy[playing]) location.hash = 'today/' + playing;
   else if (view === 'atlas' && todayCopy[playing]) location.hash = 'atlas/' + playing;
@@ -1581,6 +1584,7 @@ if (window.createExperienceDetail) detail = window.createExperienceDetail({
   hooks: {
     onRender: container => {
       registerMoments([...container.querySelectorAll('[data-moment]')]);
+      stageFromPlay(container);
       // 13.2: "Show on the map" closes the detail and chooses that game on the Atlas's map.
       container.querySelector('[data-xd-action^="show:"]')?.addEventListener('click', event => {
         event.preventDefault();
@@ -1588,7 +1592,17 @@ if (window.createExperienceDetail) detail = window.createExperienceDetail({
         closeTodayDetail();
       });
     },
-    onClose: closeTodayDetail,
+    onClose: reason => {
+      // A stage opened in place (from the player or a page) closes in place; one on a detail route
+      // goes back the way it came, like the detail itself.
+      if (stageInPlace) { stageInPlace = false; detail.close(); }
+      else closeTodayDetail();
+    },
+    onToggle: m => { lastPlayer = null; toggleAudio(m.trackId); },
+    onStop: m => {
+      if (playing === m.trackId) stopAudio();
+      detail.isOpen && (stageInPlace ? (stageInPlace = false, detail.close()) : closeTodayDetail());
+    },
     onSave: m => {
       data.saved = data.saved.includes(m.id) ? data.saved.filter(id => id !== m.id) : [...data.saved, m.id];
       save();
@@ -1596,9 +1610,43 @@ if (window.createExperienceDetail) detail = window.createExperienceDetail({
     },
     onRestart: m => start(m.trackId, true, 0),
     onSeek: (m, seconds) => start(m.trackId, false, seconds),
-    playhead: m => ({active: playing === m.trackId && !finished(), position: clipTime(), error: playing === m.trackId ? audioError : ''}),
+    playhead: m => {
+      const mine = playing === m.trackId;
+      // 14.3: the stage's state, read from the one audio element: loading until it really plays.
+      const state = !mine ? 'idle' : audioError ? (A.error ? 'error' : 'blocked') : finished() ? 'ended'
+        : A.paused ? 'paused' : A.readyState < HTMLMediaElement.HAVE_FUTURE_DATA || A.seeking ? 'loading' : 'playing';
+      return {active: mine && !finished(), position: mine ? clipTime() : 0, duration: mine ? trackLength() : tracks[m.trackId]?.duration || 0,
+        error: mine ? audioError : '', state};
+    },
   },
 });
+/* ---------- Refinement 14.3: the quiet stage ----------
+   One playback view for the prepared experiences (Today's colours, moon and market), on the same
+   Experience Detail layer: assets/experience-detail.js, mode 'stage'. The detail's Play, once it
+   really starts the track, turns the detail into the stage; the player's "Open adventure" brings the
+   stage back where it is. Cards and quick listens keep playing in place. Nothing here plays by itself. */
+let stageInPlace = false;
+// A route change closes an in-place stage (route() closes the layer); the next layer is the route's own.
+window.addEventListener('hashchange', () => { stageInPlace = false; });
+function openStage(id, opener) {
+  if (!detail || !todayCopy[id]) return;
+  if (detail.isOpen && detail.model?.trackId === id) { detail.setMode('stage'); return; }
+  stageInPlace = true;
+  detail.open(experienceModel(id), {mode: 'stage', opener, origin: opener});
+}
+function stageFromPlay(container) {
+  const button = container.querySelector('.xd-play[data-moment]');
+  const id = button?.dataset.moment;
+  if (!id || !todayCopy[id]) return;
+  let idle = false;
+  // Capture runs before the shared player's own click (registerMoments): was it idle before?
+  button.addEventListener('click', () => { idle = playing !== id || finished(); }, {capture: true});
+  button.addEventListener('click', () => {
+    if (!idle || playing !== id) return;
+    if (container === detail.element.querySelector('.xd-panel')) detail.setMode('stage');
+    else openStage(id, button);
+  });
+}
 renderIntros();renderSong();renderWorld();renderTrain();registerMoments($$('#route-atlas [data-moment], #route-my .my-listen [data-moment]'));
 bindPreparedFiles();
 let conversation = null;

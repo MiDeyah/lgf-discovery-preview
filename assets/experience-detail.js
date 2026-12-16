@@ -17,7 +17,16 @@
    detail.close({restoreFocus = true, instant = false})
    detail.render(model, {mount, level = 1}) inline: the same content in `mount`, h1 title.
    detail.sync()                         playback-dependent parts (current part, restart, status).
-   detail.isOpen, detail.model
+   detail.isOpen, detail.model, detail.mode
+
+   Refinement 14.3 — the quiet stage: the same layer in a second mode, for listening or playing
+   along. detail.open(model, {mode: 'stage'}) or detail.setMode('stage'|'detail') on the open layer.
+   No new audio, layer or route: the host's shared player stays the only source of truth, read
+   through playhead() and driven through the hooks below. Docs: docs/experience-playback.md.
+             onToggle(model)             play, pause, resume or replay the model's track.
+             onStop(model)               stop playback (the shared player's own stop) and leave.
+             onClose('minimise')         back to browsing; playback goes on.
+             playhead(model) also gives {state: idle|loading|playing|paused|ended|blocked|error, duration}.
 
    Model (every part but id, title and actions is optional; omit a part and its section is gone):
      {id, trackId, kind, title, description,
@@ -55,6 +64,14 @@
     restart: '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5.5 12a6.5 6.5 0 1 0 2-4.7M5 4.5v3.6h3.6"/></svg>',
     file: '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M7.5 3.5h6.8l4.2 4.2v12.1a.7.7 0 0 1-.7.7H7.5a.7.7 0 0 1-.7-.7V4.2a.7.7 0 0 1 .7-.7Zm6.3.9v3.7h3.7"/></svg>',
     chevron: '<svg aria-hidden="true" class="xd-chevron" viewBox="0 0 24 24"><path d="m7 9.5 5 5 5-5"/></svg>',
+    down: '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6.5 9.5 12 15l5.5-5.5"/></svg>',
+    stop: '<svg aria-hidden="true" viewBox="0 0 24 24"><rect height="11" rx="2" width="11" x="6.5" y="6.5"/></svg>',
+    replay: '<svg class="i-replay" viewBox="0 0 24 24"><path d="M5.5 12a6.5 6.5 0 1 0 2-4.7M5 4.5v3.6h3.6" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2"/></svg>',
+  };
+  // The layer's own scripted motion only. CSS animations and transitions inside it (a breathing
+  // picture, a hover) are not ours to cancel: a cancelled CSS animation stays gone (14.2 finding).
+  const cancelScripted = root => {
+    for (const a of root.getAnimations({subtree: true})) if (!(a instanceof CSSAnimation) && !(a instanceof CSSTransition)) a.cancel();
   };
   let uid = 0;
 
@@ -95,13 +112,53 @@
       parts.push('<div class="xd-more">');
       if (model.transcript?.chapters?.length) {
         const t = model.transcript;
-        parts.push(disclosure(`${id}-transcript`, t.summary || 'Read the transcript', `${t.note ? `<p class="xd-note ts-small">${esc(t.note)}</p>` : ''}<ol class="xd-parts">${t.chapters.map((c, i) => `<li class="xd-part" data-part="${i}"><button class="xd-seek ts-small" data-xd-seek="${i}" type="button" aria-label="Go to part ${i + 1} at ${fmt(c.start)}">${fmt(c.start)}</button><div><p class="xd-speaker ts-label">${esc(c.speaker)}</p><p>${esc(c.text)}</p>${c.pause ? `<p class="xd-pause ts-small">Optional pause: ${esc(c.pause)} s</p>` : ''}</div></li>`).join('')}</ol>`, 'transcript'));
+        parts.push(transcriptHTML(id, t));
       }
       if (model.about) parts.push(disclosure(`${id}-about`, model.about.summary, `${model.about.text.map(t => `<p>${esc(t)}</p>`).join('')}${model.about.note ? `<p class="xd-note ts-small">${esc(model.about.note)}</p>` : ''}`));
       parts.push('</div>');
     }
     parts.push('</div>');
     return {id, body: parts.join(''), foot: footHTML(model)};
+  }
+
+  function transcriptHTML(id, t) {
+    return disclosure(`${id}-transcript`, t.summary || 'Read the transcript', `${t.note ? `<p class="xd-note ts-small">${esc(t.note)}</p>` : ''}<ol class="xd-parts">${t.chapters.map((c, i) => `<li class="xd-part" data-part="${i}"><button class="xd-seek ts-small" data-xd-seek="${i}" type="button" aria-label="Go to part ${i + 1} at ${fmt(c.start)}">${fmt(c.start)}</button><div><p class="xd-speaker ts-label">${esc(c.speaker)}</p><p>${esc(c.text)}</p>${c.pause ? `<p class="xd-pause ts-small">Optional pause: ${esc(c.pause)} s</p>` : ''}</div></li>`).join('')}</ol>`, 'transcript');
+  }
+
+  /* ---------- Refinement 14.3: the quiet stage ----------
+     What is needed while it plays, and nothing more: the experience's own picture in its doorway,
+     its kind, title and the grown-up's line, one player (play/pause, time, position), Start again,
+     Save, Stop, and, folded away, what to know before starting, the language guide and the
+     transcript. No visualiser, no autoplaying next, nothing that asks to be watched. */
+  function stageHTML(model) {
+    const id = `xd-${++uid}`;
+    const p = model.actions?.primary || {};
+    const a = model.actions || {};
+    const parts = [];
+    parts.push('<div class="xs">');
+    parts.push(`<div class="xs-bar">${model.type ? `<p class="app-type ts-label"><svg aria-hidden="true" viewBox="0 0 24 24">${model.type.icon || ''}</svg>${esc(model.type.label)}</p>` : '<span></span>'}<button aria-label="Minimise player, keep playing" class="xd-tool xs-minimise" data-xs="minimise" type="button">${icon.down}<span class="xd-tool-label">Minimise</span></button></div>`);
+    parts.push('<div class="xs-main">');
+    parts.push(`<div aria-hidden="true" class="xs-art moment-window">${model.art?.src ? `<img alt="" class="moment-art" decoding="async" src="${esc(model.art.src)}"/>` : ''}</div>`);
+    parts.push(`<h2 class="xs-title ts-h3" id="${id}-title">${esc(model.title)}</h2>`);
+    if (p.note) parts.push(`<p class="xs-guide">${esc(p.note)}</p>`);
+    parts.push(`<div class="xs-player"><button class="xs-play" data-xs="toggle" type="button"><span aria-hidden="true" class="xs-disc">${icon.play}${icon.replay}</span><span aria-hidden="true" class="xs-play-label">${esc(p.label || 'Play')}</span></button><div class="xs-track"><input aria-label="Position in ${esc(model.title)}" class="xs-seek" data-xs="seek" max="1000" min="0" step="1" type="range" value="0"/><p aria-hidden="true" class="xs-time ts-small"><span data-xs-elapsed="">0:00</span><span data-xs-total="">${esc(p.time || '')}</span></p></div></div>`);
+    parts.push('<p aria-live="polite" class="xs-status xd-status" role="status"></p>');
+    const tools = [];
+    if (a.restart) tools.push(`<button class="xd-tool xd-restart" data-xd-restart="" hidden type="button">${icon.restart}<span class="xd-tool-label">Start again</span></button>`);
+    if (a.save) tools.push(`<button aria-pressed="${a.save.saved ? 'true' : 'false'}" class="xd-tool xd-save" data-xd-save="" type="button">${icon.heart}<span class="xd-tool-label">${a.save.saved ? 'Saved' : 'Save'}</span></button>`);
+    tools.push(`<button class="xd-tool xs-back" data-xs="minimise" hidden type="button">${icon.go.replace('class="i-go"', 'aria-hidden="true"')}<span class="xd-tool-label">Back to browsing</span></button>`);
+    tools.push(`<button aria-label="Stop playback" class="xd-tool xs-stop" data-xs="stop" type="button">${icon.stop}<span class="xd-tool-label">Stop</span></button>`);
+    parts.push(`<div class="xs-tools">${tools.join('')}</div>`);
+    const more = [];
+    if (model.before) more.push(disclosure(`${id}-before`, model.before.heading, model.before.text.map(t => `<p>${esc(t)}</p>`).join('')));
+    if (model.related?.guide) {
+      const g = model.related.guide;
+      more.push(disclosure(`${id}-guide`, g.summary, `${g.intro ? `<p>${esc(g.intro)}</p>` : ''}${g.parts.map(part => `<h3 class="xd-part-title">${esc(part.title)}</h3><p>${esc(part.text)}</p>`).join('')}`));
+    }
+    if (model.transcript?.chapters?.length) more.push(transcriptHTML(id, model.transcript));
+    if (more.length) parts.push(`<div class="xd-more xs-more">${more.join('')}</div>`);
+    parts.push('</div></div>');
+    return {id, body: parts.join('')};
   }
 
   function disclosure(id, summary, body, kind = '') {
@@ -146,7 +203,7 @@
       return r.bottom > 0 && r.top < innerHeight;
     })();
     function motion(opening, origin) {
-      for (const a of layer.getAnimations({subtree: true})) a.cancel();
+      cancelScripted(layer);
       const backdrop = layer.querySelector('.xd-backdrop');
       if (reduced()) {
         const fade = opening ? [{opacity: 0}, {opacity: 1}] : [{opacity: 1}, {opacity: 0}];
@@ -165,7 +222,9 @@
     }
     // Tab and Shift+Tab stay inside the panel.
     function trap(event) {
-      const stops = [...panel.querySelectorAll(FOCUSABLE)].filter(element => element.getClientRects().length && !element.closest('[hidden]'));
+      // A closed disclosure's content still has boxes in Chrome; only its summary can take focus (14.3).
+      const folded = element => { const d = element.closest('details'); return d && !d.open && !element.closest('summary'); };
+      const stops = [...panel.querySelectorAll(FOCUSABLE)].filter(element => element.getClientRects().length && !element.closest('[hidden]') && !folded(element));
       if (!stops.length) return;
       const first = stops[0];
       const last = stops[stops.length - 1];
@@ -186,17 +245,27 @@
     let opener = null;
     let origin = null;
     let inline = null; // {container, model} of the page rendering
+    let mode = 'detail'; // 14.3: 'stage' is the quiet playback view on the same layer
 
     layer.innerHTML = `<div class="xd-backdrop" data-xd-close=""></div><div aria-modal="true" class="xd-panel" data-moment-item="" data-state="idle" role="dialog" tabindex="-1"><button aria-label="Close details" class="xd-close" data-xd-close="" type="button">${icon.close}</button><div class="xd-scroll"></div><div class="xd-foot"></div></div>`;
     const panel = layer.querySelector('.xd-panel');
     const scroller = layer.querySelector('.xd-scroll');
     const foot = layer.querySelector('.xd-foot');
 
+    // The stage covers the page and the shared player's bar (it has its own controls).
+    function setStage(on) {
+      if (on) { layer.dataset.mode = 'stage'; panel.dataset.mode = 'stage'; }
+      else { delete layer.dataset.mode; delete panel.dataset.mode; }
+      document.documentElement.classList.toggle('xd-stage', on);
+    }
+
     function fill(container, body, footer, m) {
-      const html = contentHTML(m, container === panel ? 2 : 1);
+      const staged = container === panel && mode === 'stage';
+      const html = staged ? stageHTML(m) : contentHTML(m, container === panel ? 2 : 1);
       body.innerHTML = html.body;
-      footer.innerHTML = html.foot;
-      if (container === panel) panel.setAttribute('aria-labelledby', `${html.id}-title`);
+      footer.innerHTML = staged ? '' : html.foot;
+      if (container === panel) { panel.setAttribute('aria-labelledby', `${html.id}-title`); setStage(staged); }
+      delete container.dataset.playback;
       container.dataset.kind = m.kind || '';
       container.dataset.state = 'idle';
       bind(container, m);
@@ -210,6 +279,27 @@
         if (chapter) hooks.onSeek?.(m, chapter.start);
       }));
       container.querySelector('[data-xd-restart]')?.addEventListener('click', () => hooks.onRestart?.(m));
+      // The stage's own controls (14.3).
+      container.querySelectorAll('[data-xs=minimise]').forEach(button => button.addEventListener('click', () => hooks.onClose?.('minimise')));
+      container.querySelector('[data-xs=stop]')?.addEventListener('click', () => hooks.onStop?.(m));
+      container.querySelector('[data-xs=toggle]')?.addEventListener('click', event => {
+        if (event.currentTarget.getAttribute('aria-disabled') === 'true') return;
+        hooks.onToggle?.(m);
+      });
+      const seek = container.querySelector('[data-xs=seek]');
+      if (seek) {
+        // While the position is dragged, the readout follows the thumb; the playhead moves on release.
+        seek.addEventListener('input', () => {
+          seek.dataset.dragging = '';
+          const total = +container.dataset.duration || 0;
+          container.querySelector('[data-xs-elapsed]').textContent = fmt(seek.value / 1000 * total);
+        });
+        seek.addEventListener('change', () => {
+          delete seek.dataset.dragging;
+          const total = +container.dataset.duration || 0;
+          if (total) hooks.onSeek?.(m, seek.value / 1000 * total);
+        });
+      }
       const save = container.querySelector('[data-xd-save]');
       save?.addEventListener('click', () => {
         const saved = Boolean(hooks.onSave?.(m));
@@ -232,8 +322,46 @@
       });
       const restart = container.querySelector('.xd-restart');
       if (restart) restart.hidden = !head.active;
+      if (container.dataset.mode === 'stage') { syncStage(container, m, head); return; }
       const status = container.querySelector('.xd-status');
       if (status && head.error && status.textContent !== head.error) status.textContent = head.error;
+    }
+    // The stage mirrors the shared player exactly: what it shows is what the audio element reports.
+    const WORDS = {idle: null, loading: 'Loading', playing: 'Pause', paused: 'Resume', ended: 'Replay', blocked: 'Play', error: 'Try again'};
+    const SAY = {
+      ended: 'Finished. Replay it, or go back to browsing.',
+      blocked: 'Press play to try again.',
+      error: 'Audio unavailable in this copy.',
+    };
+    function syncStage(container, m, head) {
+      const s = head.state || 'idle';
+      const total = head.duration || 0;
+      const position = s === 'ended' ? total : Math.min(head.position || 0, total || Infinity);
+      container.dataset.duration = String(total);
+      const was = container.dataset.playback;
+      container.dataset.playback = s;
+      const play = container.querySelector('[data-xs=toggle]');
+      const word = WORDS[s] || m.actions?.primary?.label || 'Play';
+      play.querySelector('.xs-play-label').textContent = s === 'loading' ? 'Loading…' : word;
+      play.setAttribute('aria-label', `${word} ${m.title}`);
+      if (s === 'loading') play.setAttribute('aria-disabled', 'true'); else play.removeAttribute('aria-disabled');
+      const seek = container.querySelector('[data-xs=seek]');
+      seek.disabled = !total || s === 'idle' || s === 'error';
+      if (!('dragging' in seek.dataset)) {
+        seek.value = String(total ? Math.round(Math.min(1, position / total) * 1000) : 0);
+        container.querySelector('[data-xs-elapsed]').textContent = fmt(position);
+      }
+      seek.style.setProperty('--p', `${total ? Math.min(100, position / total * 100) : 0}%`);
+      seek.setAttribute('aria-valuetext', `${fmt(position)} of ${fmt(Math.round(total))}`);
+      if (total) container.querySelector('[data-xs-total]').textContent = fmt(Math.round(total));
+      const over = s === 'ended' || s === 'error';
+      container.querySelector('.xs-back').hidden = !over;
+      container.querySelector('.xs-stop').hidden = s === 'ended' || s === 'idle';
+      // Spoken once per change of state, never per second.
+      if (s !== was) {
+        const status = container.querySelector('.xs-status');
+        status.textContent = s === 'error' || s === 'blocked' ? (head.error || SAY[s]) : SAY[s] || '';
+      }
     }
     function sync() {
       if (state !== 'closed') syncOne(panel, model);
@@ -248,20 +376,40 @@
 
     function open(next, options = {}) {
       const again = state === 'open';
+      const switching = again && options.mode && options.mode !== mode;
+      mode = options.mode || (again ? mode : 'detail');
       model = next;
       if (!again) {
         opener = options.opener || document.activeElement;
         origin = options.origin || opener;
       }
       fill(panel, scroller, foot, model);
-      if (again) { scroller.scrollTop = 0; return Promise.resolve(); }
+      if (again) { scroller.scrollTop = 0; if (switching) arrive(); return Promise.resolve(); }
       state = 'open';
       layer.hidden = false;
       // Every detail starts at its picture (a hidden scroller can keep an old offset).
       scroller.scrollTop = 0;
       lock();
-      panel.focus({preventScroll: true});
-      return motion(true).then(() => { for (const a of layer.getAnimations({subtree: true})) a.cancel(); });
+      sync(); // the first render ran while closed: show the real playback state now (a paused track gets no events)
+      if (mode === 'stage') panel.querySelector('[data-xs=toggle]')?.focus({preventScroll: true});
+      else panel.focus({preventScroll: true});
+      return motion(true).then(() => cancelScripted(layer));
+    }
+
+    // 14.3: the open layer changes mode in place (the detail's Play becomes the stage).
+    function setMode(next) {
+      if (state !== 'open' || next === mode || !model) return;
+      mode = next;
+      fill(panel, scroller, foot, model);
+      scroller.scrollTop = 0;
+      arrive();
+    }
+    // Focus lands on the stage's player (Space pauses), or on the detail panel; a short fade, never
+    // in the way of the controls or the sound.
+    function arrive() {
+      if (mode === 'stage') panel.querySelector('[data-xs=toggle]')?.focus({preventScroll: true});
+      else panel.focus({preventScroll: true});
+      if (!reduced()) scroller.animate([{opacity: 0}, {opacity: 1}], {duration: 220, easing: 'ease-out'});
     }
 
     function close({restoreFocus = true, instant = false} = {}) {
@@ -273,10 +421,12 @@
         if (state !== 'closing') return;
         state = 'closed';
         layer.hidden = true;
-        for (const a of layer.getAnimations({subtree: true})) a.cancel();
+        cancelScripted(layer);
         scroller.innerHTML = '';
         foot.innerHTML = '';
         model = null;
+        mode = 'detail';
+        setStage(false);
       };
       if (back) back.focus({preventScroll: true});
       if (instant) { done(); return Promise.resolve(); }
@@ -311,8 +461,10 @@
       close,
       render,
       sync,
+      setMode,
       get isOpen() { return state === 'open'; },
       get model() { return model; },
+      get mode() { return state === 'open' ? mode : null; },
       element: layer,
     });
   };
@@ -365,7 +517,7 @@
       layer.hidden = false;
       ui.lock();
       focusView(view, id);
-      return ui.motion(true, origin).then(() => { for (const a of layer.getAnimations({subtree: true})) a.cancel(); });
+      return ui.motion(true, origin).then(() => cancelScripted(layer));
     }
     function show(view) {
       const id = fill(view);
@@ -382,7 +534,7 @@
         if (state !== 'closing') return;
         state = 'closed';
         layer.hidden = true;
-        for (const a of layer.getAnimations({subtree: true})) a.cancel();
+        cancelScripted(layer);
         head.innerHTML = '';
         body.innerHTML = '';
         foot.innerHTML = '';

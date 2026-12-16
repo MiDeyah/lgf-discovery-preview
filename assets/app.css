@@ -545,6 +545,145 @@ html.xd-locked { overflow: hidden; }
 .xd-save[aria-pressed=true] { border-color: var(--ink); }
 .xd-save[aria-pressed=true] .xd-heart { fill: var(--coral); stroke: var(--coral); }
 
+/* ---------- Refinement 14.3: the quiet stage (docs/experience-playback.md) ----------
+   The Experience Detail layer in its second mode, while an experience plays. Paper World, not the
+   conversation's cobalt: this is a story or a game in the room, not a conversation with Faraway. The
+   experience's own picture in its doorway sets the mood; one calm player and a few quiet tools sit
+   below it. It fills the screen so a grown-up can put the device down, but it never moves for
+   attention: no visualiser, no breathing picture, no idle loop. Minimise keeps playing; Stop stops. */
+.xd[data-mode=stage] { padding: 0; place-items: stretch; }
+.xd[data-mode=stage] .xd-backdrop { background: var(--paper); }
+.xd-panel[data-mode=stage] {
+  width: 100%;
+  height: 100dvh;
+  max-height: none;
+  grid-template-rows: minmax(0, 1fr);
+  border-radius: 0;
+  background: var(--paper);
+  box-shadow: none;
+  transform-origin: 50% 100%;
+}
+.xd-panel[data-mode=stage] .xd-close,
+.xd-panel[data-mode=stage] .xd-foot { display: none; }
+.xd-panel[data-mode=stage] .xd-scroll { padding: 0; }
+.xs { min-height: 100%; display: grid; grid-template-rows: auto minmax(0, 1fr); }
+.xs-bar {
+  width: min(100% - 64px, 1180px);
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: calc(16px + env(safe-area-inset-top, 0px)) 0 8px;
+}
+.xs-bar .app-type { margin: 0; }
+.xs-main {
+  width: min(100% - 64px, 620px);
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(4px, 2vh, 24px) 0 calc(clamp(28px, 5vh, 56px) + env(safe-area-inset-bottom, 0px));
+  text-align: center;
+}
+/* The doorway at the picture's own 16:9: wide enough to read, short enough to leave the player on screen. */
+.xs-art.moment-window {
+  flex: none;
+  width: clamp(240px, calc((100dvh - 430px) * 16 / 9), 100%);
+  aspect-ratio: 16 / 9;
+  background: var(--sand);
+}
+.xs-art .moment-art { object-position: 50% 60%; }
+.xd-panel[data-kind=listen] .xs-art .moment-art { object-position: 50% 35%; }
+.xs-title { margin: clamp(14px, 2.6vh, 28px) 0 0; }
+.xs-guide { max-width: 44ch; margin: 8px 0 0; color: var(--muted); text-wrap: pretty; }
+
+/* One player: the disc and its word, then the position and the time. */
+.xs-player {
+  width: 100%;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  column-gap: 18px;
+  margin-top: clamp(16px, 3vh, 30px);
+  padding: 12px 22px 12px 12px;
+  border-radius: 999px;
+  background: var(--white);
+  box-shadow: 0 1px 2px rgba(16, 40, 61, .06), 0 16px 28px -22px rgba(16, 40, 61, .5);
+  text-align: left;
+}
+.xs-play {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 132px;
+  padding: 0 6px 0 0;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--blue);
+  font: var(--wght-ui) 17px/1.2 var(--font-text);
+  cursor: pointer;
+}
+.xs-play:focus-visible { outline: 3px solid var(--blue); outline-offset: 4px; }
+.xs-play[aria-disabled=true] { cursor: progress; }
+.xs-disc {
+  width: 64px;
+  height: 64px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--blue);
+  color: #fff;
+  transition: background-color .2s ease, transform .15s ease;
+}
+.xs-disc svg { grid-area: 1 / 1; width: 28px; height: 28px; fill: currentColor; transition: opacity .15s ease, transform .15s ease; }
+.xs-disc .i-pause, .xs-disc .i-replay { opacity: 0; transform: scale(.6); }
+[data-playback=playing] .xs-disc { background: var(--ink); }
+[data-playback=playing] .xs-disc .i-play,
+[data-playback=ended] .xs-disc .i-play { opacity: 0; transform: scale(.6); }
+[data-playback=playing] .xs-disc .i-pause,
+[data-playback=ended] .xs-disc .i-replay { opacity: 1; transform: none; }
+[data-playback=loading] .xs-disc { background: rgba(23, 63, 182, .55); }
+@media (hover: hover) {
+  .xs-play:not([aria-disabled=true]):hover .xs-disc { transform: scale(1.05); }
+  .xs-play:hover .xs-play-label { text-decoration: underline; text-decoration-color: var(--sun); text-decoration-thickness: 2px; text-underline-offset: 4px; }
+}
+.xs-play:active .xs-disc { transform: scale(.95); }
+.xs-track { min-width: 0; }
+.xs-seek { display: block; width: 100%; height: 32px; margin: 0; accent-color: var(--blue); cursor: pointer; }
+.xs-seek:disabled { cursor: default; opacity: .5; }
+.xs-seek:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; border-radius: 8px; }
+.xs-time { display: flex; justify-content: space-between; margin: -2px 2px 0; color: var(--muted); font-variant-numeric: tabular-nums; }
+.xs-status { min-height: 1.5em; margin: 12px 0 0; color: var(--muted); }
+.xs-status:empty { min-height: 0; margin: 0; }
+.xs-tools { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 16px; }
+.xs-tools .xd-tool svg[aria-hidden] { width: 20px; height: 20px; }
+.xs-stop svg { fill: currentColor; stroke: none; }
+.xs-more { width: 100%; margin-top: clamp(22px, 4vh, 36px); text-align: left; }
+.xs-more .xd-disclosure-body { max-width: none; }
+
+/* Phones: the player on two rows, the tools keep their words, everything scrolls on a short screen. */
+@media (max-width: 560px) {
+  .xs-bar, .xs-main { width: calc(100% - 36px); }
+  .xs-art.moment-window { width: 100%; aspect-ratio: 16 / 10; }
+  .xs-player { grid-template-columns: minmax(0, 1fr); row-gap: 6px; padding: 12px 16px 10px 12px; border-radius: 28px; }
+  .xs-disc { width: 56px; height: 56px; }
+}
+/* The detail's phone tools are icon-only; on the stage they keep their words (Minimise, Stop). */
+@media (max-width: 720px) {
+  .xd-panel[data-mode=stage] .xd-tool { width: auto; padding: 0 14px 0 11px; }
+  .xd-panel[data-mode=stage] .xd-tool-label { position: static; width: auto; height: auto; overflow: visible; clip-path: none; }
+}
+@media (max-height: 560px) {
+  .xs-art.moment-window { width: min(100%, 320px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .xs-disc, .xs-disc svg { transition: none; }
+}
+
 /* ---------- The direct link: the same detail on its own page ---------- */
 /* One reading column, centred, the width of the overlay. */
 .xd-page.wrap { width: min(100% - 96px, 860px); padding: clamp(24px, 3vw, 40px) 0 clamp(72px, 7vw, 112px); }
