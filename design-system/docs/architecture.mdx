@@ -1,0 +1,50 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta title="Start here/Architecture" />
+
+# Architecture
+
+The preview is static: HTML, CSS and classic scripts, no build. The system keeps that.
+
+| File | What it holds |
+| --- | --- |
+| `assets/ds/tokens.css` | every shared value: primitives, then semantics for the two worlds |
+| `assets/base.css` | reset, the content column, base buttons, older page parts |
+| `assets/ds/components.css` | choice pill, text action, icon button, conversational call to action, action disc, listen pill |
+| `assets/ds/ui.js` | markup for parts several surfaces build: `FarawayUI` |
+| `assets/ds/moments.js` | play controls in place, mirroring the one shared player |
+| `assets/ds/orb.js` | the orb’s five states and its level |
+| `assets/ds/layer.js` | what every modal needs: page lock, Tab trap, cancelling only one’s own motion |
+| `assets/experiences.js` | the prepared experiences’ copy and preparation over the real data |
+| page sheets | composition of each page; they place shared parts, they do not redraw them |
+
+## Use a part
+
+Load the files in `index.html`’s order, then:
+
+```js
+// A card, filled from the real data
+const experiences = createFarawayExperiences({data: FARAWAY, media: FARAWAY_MEDIA, isSaved});
+list.innerHTML = experiences.card('moon', 'today');
+
+// Its play control, over your player
+const moments = createFarawayMoments({describe, read, toggle});
+moments.register(list.querySelectorAll('[data-moment]'));
+player.onChange(moments.sync);
+```
+
+```html
+<!-- A listen pill: FarawayUI.mount() fills it in -->
+<div data-fw-listen="atlas" data-label="Meet the Atlas" data-note="A short narrated introduction" class="fw-listen"></div>
+
+<!-- The world everything inside belongs to -->
+<section data-world="conversation">…</section>
+```
+
+## Add or change
+
+1. Look for an existing part first. Two pages needing the same thing is a reason to share it; one is not.
+2. Use semantic tokens (`--action`, `--text-muted`, `--border-control`). A new value goes into `tokens.css`, then `npm run tokens`.
+3. Put shared CSS into `ds/components.css` and shared markup into `ds/ui.js`. A page sheet may place or size a part.
+4. Write the story from the production part. If you are copying markup into a story, the part is not shared yet.
+5. Run `npm run test:storybook` and the product’s own checks (`docs/design-system-consolidation.md`).

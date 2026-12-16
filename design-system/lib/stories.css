@@ -1,0 +1,21 @@
+/* Story context only: the ground a part stands on and how specimens are laid out. It never styles a
+   component. Everything is .sb-*, and nothing in the product uses it. */
+.sb-world { background: var(--surface-page); color: var(--text); padding: 28px; }
+.sb-world--flush { padding: 0; }
+.sb-row { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 20px; }
+.sb-stack { display: grid; gap: 28px; justify-items: start; }
+.sb-specimen { display: grid; gap: 8px; justify-items: start; min-width: 0; }
+.sb-specimen > .sb-name { font: 600 13px/1.4 var(--font-text); color: var(--text-muted); }
+.sb-narrow { width: 284px; max-width: 100%; }
+.sb-note { max-width: 68ch; margin: 0 0 20px; font-size: 14px; line-height: 1.5; color: var(--text-muted); }
+.sb-world > h2.ts-h4 { margin-bottom: 14px; }
+.sb-swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 16px; }
+.sb-swatch { display: grid; gap: 6px; font: 13px/1.4 var(--font-text); }
+.sb-swatch i { display: block; height: 72px; border-radius: 12px; border: 1px solid var(--border-hairline); }
+.sb-swatch code, .sb-table code { font: 12.5px/1.4 ui-monospace, Menlo, monospace; }
+.sb-table { border-collapse: collapse; font: 14px/1.5 var(--font-text); width: 100%; }
+.sb-table th, .sb-table td { padding: 8px 14px 8px 0; border-bottom: 1px solid var(--border-hairline); text-align: left; vertical-align: top; }
+.sb-frame { display: block; width: 100%; max-width: 100%; height: 900px; border: 0; background: var(--paper); }
+.sb-frame-box { display: grid; justify-items: center; }
+.sb-grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 24px; list-style: none; margin: 0; padding: 0; }
+.sb-grid-2 > li { list-style: none; }

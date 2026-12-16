@@ -2,6 +2,8 @@
 
 **Discover → Understand → Experience → Revisit.** Today, the Atlas, Our World and My Faraway cover finding an experience. The Experience Detail (13.1.1) covers understanding and preparing for it. This refinement covers the time while a prepared audio experience is playing: a calm, full-screen view that helps the family begin, then gets out of the way. You can pause it, put the device down, minimise it and come back to it.
 
+> Since Refinement 12 `cancelScripted`, the page lock and the Tab trap are shared by every layer: `assets/ds/layer.js` (`cancelOwned`, `pageLock`, `trapTab`). `experienceModel` is `experiences.model()` in `assets/experiences.js`. The stage has its stories under Audio & Voice.
+
 Baseline: `faraway/refinement-02` at `3c0042d` plus the uncommitted 14.2 orb changes (verified: their regression suite passes, see `docs/conversational-orb.md`).
 
 ## What it is, and how it reuses what exists

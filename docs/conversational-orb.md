@@ -2,6 +2,8 @@
 
 The orb is Faraway's world in one object, not a face or a character. This refinement keeps the approved paper-cut artwork exactly as it was. It makes the orb behave consistently on every surface, fixes the one place where it did not move at all, and states a small, testable contract that a real voice turn can use later. The public preview stays honest: it is always `ready`. Nothing listens, thinks, speaks or records.
 
+> Since Refinement 12 the states and the level live in their own module, `assets/ds/orb.js` (`createFarawayOrb`), used by the conversation and by Storybook (Audio & Voice). The contract below is unchanged; `ORB_STATES`, `setOrbState` and `setOrbLevel` in this report are its earlier place in `conversation.js`.
+
 Baseline: `faraway/refinement-02` at `3c0042d` (after the 14.1 audit), clean working tree. Read together with `docs/final-ux-regression-audit.md`.
 
 ## What was already right (kept, verified)

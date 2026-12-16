@@ -1,0 +1,26 @@
+{
+  "name": "faraway-design-system",
+  "private": true,
+  "description": "Faraway design system: Storybook over the production UI of the Discovery Preview. The product itself is static and needs none of this.",
+  "type": "module",
+  "engines": {
+    "node": ">=22.12",
+    "npm": ">=10"
+  },
+  "scripts": {
+    "storybook": "storybook dev -p 6006",
+    "build-storybook": "storybook build -o storybook-static",
+    "serve-storybook": "node design-system/tools/serve.mjs storybook-static 6007",
+    "test:storybook": "node design-system/tools/test.mjs",
+    "tokens": "node design-system/tools/tokens.mjs",
+    "tokens:check": "node design-system/tools/tokens.mjs --check"
+  },
+  "devDependencies": {
+    "@storybook/addon-a11y": "11.0.6",
+    "@storybook/addon-docs": "11.0.6",
+    "@storybook/html-vite": "11.0.6",
+    "remark-gfm": "4.0.1",
+    "storybook": "11.0.6",
+    "vite": "8.4.4"
+  }
+}

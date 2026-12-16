@@ -1,0 +1,24 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta title="Start here/Choosing a pattern" />
+
+# Choosing a pattern
+
+| Situation | Use | Not |
+| --- | --- | --- |
+| The one thing to do, on paper | `.btn.primary` | two primaries side by side |
+| Start or continue a conversation | `.fw-cta`, on cobalt | the sun pill on paper |
+| Choose one of a few | `.fw-chip` with `aria-pressed`; native radios in a form | a select for four options |
+| A quiet tool beside an action | `.fw-chip--icon` | an icon alone |
+| Words that do something | `.fw-text-action` | a pill for every link |
+| Two views of the same thing | segmented control | tabs that change the content’s meaning |
+| A short introduction or a hello | listen pill | the playback stage |
+| A story, game or song to play | Experience Card, then Detail, then the stage | autoplay, a new player |
+| What it is, what to prepare, how to start | Experience Detail | a page of its own |
+| Settings, one question | Settings sheet, on the same layer | a second dialog on top |
+| A draft, a review, a limit | a plain sentence beside it | a badge by colour |
+| Something to print | physical output card with a photograph | an illustration of a product that does not exist |
+
+**One layer at a time.** Menu, detail (with its stage and the Settings sheet) and conversation each lock the page behind them. Opening one from another hands over; they never stack.
+
+**Four ways a recording plays.** A listen pill plays a short clip where it stands. A card plays the full experience where it stands and says what it takes. The Detail shows the preparation and then becomes the stage. The persistent player carries whatever plays across pages and brings the stage back. All four show the state of one audio element.

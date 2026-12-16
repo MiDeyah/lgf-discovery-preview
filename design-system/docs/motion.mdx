@@ -1,0 +1,26 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta title="Motion/Rules" />
+
+# Motion
+
+Motion explains where something came from, or answers a press. It never asks for attention.
+
+- **One curve** for what arrives (`--ease-out`), shorter on the way out. No bounce.
+- **Sections** arrive once as they are reached (`motion.js`). Their content is there without it.
+- **The sun marker** is drawn once after its line has arrived. The **crayon line** is drawn on hover and focus.
+- **Layers grow from what opened them**: the detail from its card, the conversation from the orb, and back again.
+- **The tour** moves the page only while Follow along is on. Scrolling, an anchor or a choice lets go at once; the voice goes on.
+- **The orb** breathes over 9 seconds and turns in 120. The **stage** does neither: no visualiser, no breathing picture.
+
+## Who owns what
+
+A part cancels only the motion it started: `FarawayLayer.cancelOwned(root)`. Cancelling everything inside an element also kills its CSS animations for good; that once froze the orb. Opening and closing move the container, states move the layers inside it, so two transforms never compete.
+
+## When nobody looks
+
+Ambient motion pauses off screen, behind a layer and in a background tab. It is paused, not removed, so it goes on from the same frame.
+
+## Reduced motion
+
+Nothing travels, breathes or turns. Colours, focus and state still change. The tour jumps instead of gliding, layers fade briefly.
