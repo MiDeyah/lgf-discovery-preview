@@ -1,8 +1,11 @@
 import { Meta } from '@storybook/addon-docs/blocks';
+import release from 'virtual:faraway-release';
 
 <Meta title="Start here/Introduction" />
 
 # Faraway design system
+
+Version {release.version}, {release.words}. Source: <a href={release.source}>{release.commit ? release.commit.slice(0, 7) : 'repository'}</a>.
 
 Faraway helps a family find something to do together, start it, and put the device down. This is the system its screens are built from: tokens, parts, patterns and the rules that keep them Faraway.
 
@@ -18,6 +21,9 @@ It was drawn from the Discovery Preview as it stands (Refinement 12, December 20
 | play something | Audio & Voice: a listen pill, a card or the stage; never a new player |
 | write a label | Brand voice |
 | know what is real and what is a draft | Start here / Status |
+| take it into another application, or give it to a coding agent | `docs/design-system-adoption.md` and `AGENTS.md` in the source |
+
+Online this is the build published last, so it can be older than the code. The line at the top says which version and commit it shows; a fixed version is the Git tag.
 
 ## The short rules
 

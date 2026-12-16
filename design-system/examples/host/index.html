@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Host example · Faraway design system</title>
+<link rel="stylesheet" href="faraway.css">
+<style>
+  /* The host's own frame. Unlayered: it wins over the design system where both speak. */
+  .host { width: min(100% - 40px, 1080px); margin: 0 auto; padding: 40px 0 80px; }
+  .host h1 { margin: 12px 0 8px; font-size: var(--step-h2); line-height: var(--lh-h2); }
+  .host-list { margin-top: 36px; }
+  .host-tools { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 24px; }
+</style>
+</head>
+<body>
+<div id="app">
+  <main class="host">
+    <p class="ts-label">A host application, for integration tests</p>
+    <h1>Something to do together</h1>
+    <p class="ts-lede">Its own router, player and data around the production parts. The adventures are invented and the recordings are test tones.</p>
+    <div class="host-tools"><button class="fw-chip" id="ask" type="button" disabled>Ask Faraway</button><button class="fw-chip" id="toggle" type="button">Unmount</button></div>
+    <h2 class="ts-h3 host-list">Ready now</h2>
+    <div id="faraway"></div>
+  </main>
+  <div hidden id="orb"><div class="orb-art"><img alt="" class="orb-orbit" height="400" src="../../../assets/talk/orb-orbit-400.webp" width="400"><img alt="" class="orb-petals" height="400" src="../../../assets/talk/orb-petals-400.webp" width="400"></div></div>
+</div>
+<script type="module" src="host.js"></script>
+</body>
+</html>

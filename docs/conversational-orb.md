@@ -73,24 +73,24 @@ conversation.setOrbLevel(v)   // listening/speaking only; NaN, Infinity, non-num
 
 ## Developer fixture (not part of the site)
 
-`_review/orb/fixture.html` is git-excluded and never published. Serve the project with the `faraway-range` configuration (`.claude/launch.json`) and open:
+`tests/fixtures/orb.html` is for the checks; the site never links to it. Serve the project with `npm run preview` and open:
 
 ```
-http://localhost:8010/_review/orb/fixture.html
-http://localhost:8010/_review/orb/fixture.html#state=speaking&level=0.6&layout=result&nopanel
+http://127.0.0.1:8010/tests/fixtures/orb.html
+http://127.0.0.1:8010/tests/fixtures/orb.html#state=speaking&level=0.6&layout=result&nopanel
 ```
 
 It builds the real conversation from `assets/conversation.js` with a silent stand-in assistant. It reads the page's own `<style>` and stylesheets from `index.html` and clones the real orb artwork. So it shows the production orb, not a mock. Its panel, labelled "Developer only. Every level here is simulated.", sets any state, drags a level, runs a clearly synthetic envelope, sends invalid levels and fires 60 rapid changes. Use DevTools' rendering panel to emulate reduced motion.
 
 ## Tests
 
-Headless Chrome via the existing CDP harness (`_review/app/tools/`), against `http://localhost:8010/`. Viewports 1440 × 900, 390 × 844 (touch) and 320 × 640 (touch), each with normal and reduced motion (no reduced-motion run at 320 in `check-orb.mjs`).
+Headless Chrome via the existing CDP harness (now in `tests/`), against `http://localhost:8010/`. Viewports 1440 × 900, 390 × 844 (touch) and 320 × 640 (touch), each with normal and reduced motion (no reduced-motion run at 320 in `check-orb.mjs`).
 
 | Check | Result |
 |---|---|
 | `check-orb-states.mjs` (new): each of the five states in isolation (play state of both layers, flower scale), level clamping, clearing and ignoring, unknown state, thinking→ready interrupted half-way, paused→ready from the held frame, 120 changes at frame rate, console | **51 ok, 0 FAIL** |
 | `check-orb.mjs` (new): landing, Today and Atlas orbs on and off screen; conversation open from Today (its orb moving, panel behind it resting); typed reply and Train-trip result stay `ready` with no level; workspace stays `ready` and the orb is clear of canvas, replies and field; 5 minimise/resume cycles (same history, one artwork, no stacked animations, docked row claims nothing); menu open/closed; background tab; tour played then conversation still `ready`; no microphone, no off-site requests, console | **115 ok, 0 FAIL** (before the change: 94 ok, 21 FAIL) |
-| Existing regression suite, re-run after the change | Today `check` 128, `check-detail` 84, `check-header` 123, `check-menu` 124, `check-atlas` 243, `check-my` 151: **all 0 FAIL**. `check-audit` (12 routes × 5 widths, history, tour, conversation, resilience, Our World, links): 597 ok. The same 23 triaged flags as after 14.1 (favicon, legacy heading levels and back links, tour chapter 5 offset, overlay h1) and nothing new. |
+| Existing regression suite, re-run after the change | Today `check` 64 (first reported as 128, each line was printed twice), `check-detail` 84, `check-header` 123, `check-menu` 124, `check-atlas` 243, `check-my` 151: **all 0 FAIL**. `check-audit` (12 routes × 5 widths, history, tour, conversation, resilience, Our World, links): 597 ok. The same 23 triaged flags as after 14.1 (favicon, legacy heading levels and back links, tour chapter 5 offset, overlay h1) and nothing new. |
 
 **Not tested:** Safari/WebKit, Firefox, real devices, screen readers. Motion was checked by animation state and computed values, not by recording frame timing on a device.
 
@@ -110,4 +110,4 @@ Headless Chrome via the existing CDP harness (`_review/app/tools/`), against `ht
 - `app.js`: one observer for all orb surfaces; `is-backgrounded` from `visibilitychange`.
 - `index.html`: the docked row shows the petal artwork instead of the old SVG.
 - `docs/conversational-orb.md` and `docs/conversational-orb/` (this report, three small images).
-- Test tooling (git-excluded): `_review/orb/fixture.html`, `_review/app/tools/check-orb.mjs`, `_review/app/tools/check-orb-states.mjs`. Evidence in `.claude/review/refinement-14-2/`.
+- Test tooling (in the repository since Refinement 15): `tests/fixtures/orb.html`, `tests/product/orb.mjs`, `tests/product/orb-states.mjs`. Evidence in `.claude/review/refinement-14-2/`.

@@ -1,8 +1,8 @@
-# Faraway design system
+# Faraway Design System
 
 The shared language of Faraway's screens: tokens, parts, patterns and the rules around them. It was drawn from the Discovery Preview as it stands (baseline `df32f6a`, 16 December 2026) and from nothing else. The product and Storybook load the same files. Storybook is where you look at the system and try it; the system itself is in `assets/ds/`.
 
-How it came about, what moved and what was tested: [design-system-consolidation.md](design-system-consolidation.md).
+Version and contents: [release.json](../design-system/release.json), [changelog](../design-system/CHANGELOG.md). How it came about: [design-system-consolidation.md](design-system-consolidation.md). Rules for coding agents: [AGENTS.md](../AGENTS.md).
 
 ## Open it
 
@@ -29,8 +29,9 @@ The product needs none of this. It is still static files served from the reposit
 | File | Holds | Loaded |
 | --- | --- | --- |
 | `assets/ds/tokens.css` | every shared value, in two levels, for two worlds | first |
-| `assets/base.css` | reset, `.wrap`, `.btn`, parts of the older pages (was the `<style>` in `index.html`) | second |
-| `assets/ds/components.css` | `.fw-chip`, `.fw-text-action`, `.fw-icon-button`, `.fw-cta`, the action disc, `.fw-listen` | third |
+| `assets/ds/foundation.css` | rules on bare elements, the content column `.wrap`, `[hidden]`, reduced motion | second |
+| `assets/base.css` | parts of the older pages (was the `<style>` in `index.html`) | third |
+| `assets/ds/components.css` | `.fw-chip`, `.fw-text-action`, `.fw-icon-button`, `.btn`, `.fw-cta`, the action disc, `.fw-listen` | fourth |
 | `assets/type-system.css` and the page sheets | type styles; composition of each page | after, in `index.html`'s order |
 | `assets/ds/layer.js` | `FarawayLayer`: page lock, Tab trap, `cancelOwned`, `reduced` | before every module that opens a layer |
 | `assets/ds/ui.js` | `FarawayUI`: markup of shared parts, icons, `esc` | |
@@ -88,21 +89,39 @@ Not tokenised on purpose: shadows and radii used once, the map's blues, the grou
 
 Each module's header comment is its reference: inputs, callbacks, what it owns.
 
-### A new screen
+### A new screen, from start to end
 
+The example is the story *Page templates / A new screen*. It uses two experiences that exist and is not a page of the product.
+
+1. **Job and world.** A parent has fifteen quiet minutes and wants something ready. Finding and playing: Paper World, the default, so no `data-world`.
+2. **Parts.** *Choosing a pattern* says: a story or game to play is an Experience Card, then the detail, then the stage. An application page is `.app-route` (it gives the eyebrow its doorway), its heading `.app-intro`, the grid `.app-grid`. Cards are `h3`, so the list gets an `h2`; `experienceCard({level})` changes that. Nothing new is needed.
+3. **Compose.**
 ```html
-<section class="wrap app-intro">
-  <p class="eyebrow ts-label">Today</p>
-  <h1>What shall we <em>do today?</em></h1>
-  <p class="ts-lede">Find something that fits your family's moment.</p>
-</section>
-<ul class="app-grid" id="list"></ul>
+<main class="app-route">
+  <section class="wrap app-intro">
+    <p class="eyebrow ts-label">Example</p>
+    <h1>A quiet <em>quarter of an hour.</em></h1>
+    <p class="ts-lede">Two things to do side by side, without much to prepare.</p>
+  </section>
+  <section class="wrap app-discover" aria-labelledby="ready-now">
+    <h2 class="ts-h3" id="ready-now">Ready now</h2>
+    <ul class="app-grid" id="list"></ul>
+  </section>
+</main>
 ```
+4. **Bind the data.** The cards come from the real catalogue, so length, the grown-up's part and the safety note are right.
 ```js
 const experiences = createFarawayExperiences({data: FARAWAY, media: FARAWAY_MEDIA, isSaved});
-list.innerHTML = ['colours', 'moon'].map(id => experiences.card(id, 'today')).join('');
-moments.register(list.querySelectorAll('[data-moment]'));
+list.innerHTML = ['moon', 'market'].map(id => experiences.card(id)).join('');
 ```
+5. **Keep ownership.** The controls mirror the one player and own nothing.
+```js
+const moments = createFarawayMoments({describe, read, toggle}); // the product has one already
+moments.register(list.querySelectorAll('[data-moment]'));       // after drawing
+moments.sync();                                                  // after every change of the player
+```
+6. **Look and try.** 320, 390, 768 and 1440 px; Tab from the first link to the last; reduced motion; the second card takes the sound from the first.
+7. **Story and checks.** The story draws the same markup with the same calls, and its `play` function presses both cards. Then `npm run build-storybook`, `npm run test:storybook`, `npm run test:product`.
 
 ## Contracts not to break
 
@@ -129,23 +148,63 @@ Stories live in `design-system/stories/`, guides in `design-system/docs/`, the h
 
 `npm run test:storybook` serves the static build and opens each story at 1280 and 390px in a real Chrome (`CHROME=` to point at one, `only=` to filter, `at=http://localhost:6006/` for a running `npm run storybook`). It checks that the story renders and its interactions pass, that nothing is logged as an error, that no file is missing, that no sound starts and no microphone is asked for, that nothing leaves the computer, and that nothing is cut off sideways. Docs pages must render with their tables. Finally it walks through the heavy stories three times and expects no listener, layer or lock left behind.
 
-The product's own checks are described in the consolidation report.
+`npm run test:product` drives the product itself, suite by suite, and an example host around the same parts. What each suite covers, how to run one, and what no machine here can check: [tests/README.md](../tests/README.md).
 
-## For Vikas: taking this into another application
+## Versions and governance
 
-**Take as it is.** `tokens.css` (or `tokens.json`), the fonts, the artwork, the type styles, the accessible semantics and names, the contracts above, `layer.js`, `orb.js`. They know nothing about the preview.
+**What counts.** The production files (`assets/ds/`, the modules and sheets named in `design-system/release.json`) are the system. `tokens.json` is generated from them, Storybook shows them, the documents explain them. If two disagree, the production file is right and the other is a bug. No earlier design system has a say.
 
-**Take with your own data.** `ui.js`, `moments.js`, `experience-detail.js`, `conversation.js`, `atlas-map.js`. They take data and callbacks. `describe/read/toggle` and the detail's `playhead()` are the seams to your player; `assistant` is the seam to your conversation.
+**Releases.** The version stands once, in `design-system/release.json`, with the tag's name and the list of files that belong to it. The release itself is the Git tag `design-system-vX.Y.Z`; a tag is never moved. `package.json` has no version on purpose: it only holds tools.
 
-**Leave here.** `app.js` (hash routes, one page, localStorage), `assistant-demo.js` (the scripted examples), `motion.js` and `tour.js` as they are (tied to the landing page), `.btn` and the older pages.
+| Change | Version | For example |
+| --- | --- | --- |
+| A fix nobody has to react to | patch, 1.0.1 | a focus ring that was cut off |
+| Something new beside what exists | minor, 1.1.0 | a new part, a new optional field, a new token |
+| Something a host must change for | major, 2.0.0 | a token, class, field or callback renamed or removed; a state that means something else |
 
-**Where you will want an adapter.**
+A major version needs a migration recipe in the [changelog](../design-system/CHANGELOG.md): old, new, how to find every use. Where possible, announce the end one minor version earlier and keep the old name working until then.
 
-- *A component framework.* The renderers return HTML strings. Either wrap a module in one component that mounts and destroys it, or rebuild the markup with the same classes and names and keep the stories as the reference. Start with the pill and the card.
-- *Names.* Tokens are short (`--ink`). If your app has its own, prefix them when you generate from `tokens.json`.
-- *Global listeners.* The conversation listens for `hashchange` to step aside on navigation: replace it with your router's event and call `destroy()` on unmount.
-- *Scoping.* `base.css` styles bare elements. Take `tokens.css` and `components.css`, and only the rules of `base.css` you need.
+**Where does a need go?**
 
-**Order that works.** Tokens and fonts, then the pill, chip and text action, then the card with your player behind `moments.js`, then the detail with its stage, and the conversation last. Each is useful on its own.
+| You need | Do |
+| --- | --- |
+| what a part already does | reuse it |
+| the same part, a little different, for a reason that will come up again | a variant (`--modifier`, an optional field) in the shared part |
+| the same new thing in a second place | a new shared part |
+| one composition on one page | keep it in that page's sheet. Not everything has to be shared |
 
-Not included and not implied: live voice, generation, accounts, sync, durable projects, media release. Sound with a locked screen or in the background must be checked on real phones in your host.
+A fault in a part is repaired in the part, once, not on the page where it was seen. A shared change is complete with production code, story, documentation, tests and a line in the changelog.
+
+**Who looks at it (a proposal, not yet agreed between the founders).** Both founders look at changes to the brand, to an interaction pattern or to an experience principle. Everything else goes through the checks and an ordinary code review.
+
+**Decisions.** A deliberate exception gets two or three sentences where the next person will look: the module's header, the sheet, or "Exceptions kept on purpose" in the [consolidation report](design-system-consolidation.md). What, why, until when. The open questions listed there are questions, not permission to redesign.
+
+### Make a release
+
+1. Raise `version` and `tag` in `design-system/release.json`, write the changelog entry, commit.
+2. Run `npm ci`, the checks above and `npm run release:check` in a fresh clone. It prints the tag command when everything is ready.
+3. With the owner's yes: tag, push the branch and the tag, publish Storybook.
+
+### Publish Storybook
+
+Storybook is online at https://mideyah.github.io/faraway-storybook/, from a repository of its own (`MiDeyah/faraway-storybook`) that holds only the generated build. This keeps it away from the product's address, routes and audio, which GitHub Pages serves from this repository. It was chosen over a `/storybook/` folder here, which would have put 78 MB of generated files into the product's history.
+
+The address always shows **the build published last**. Its first page names version and commit, as does `faraway-release.json` beside it. A fixed version is the Git tag, built locally.
+
+```bash
+npm ci && npm run build-storybook && npm run test:storybook && npm run release:storybook
+```
+
+`release:storybook` refuses a build that does not belong to the committed state. Then replace everything in a clone of `faraway-storybook` with the content of `storybook-static/`, commit and push. This step publishes: it needs the owner's yes each time. Afterwards:
+
+```bash
+at=https://mideyah.github.io/faraway-storybook/ npm run test:storybook
+```
+
+The site is public. `noindex` asks search engines to stay away; it protects nothing. It carries the same pictures and recordings as the public preview, among them material whose approval is not on record ([developer-handover.md](developer-handover.md), "Artwork and recordings").
+
+If it is offline: `npm run storybook`, or `npm run build-storybook && npm run serve-storybook` for the static build.
+
+## In another application
+
+[design-system-adoption.md](design-system-adoption.md): how to pin a version, what to take, the adapter with its tested example, the order, and the limits. For Vikas, start there.

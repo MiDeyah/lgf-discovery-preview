@@ -28,7 +28,7 @@ Audit date: 16 December 2026. Scope: the Faraway Discovery Preview as published 
 
 ## 2. Test matrix
 
-Totals: **853 baseline checks passed with no failures** in the existing scripts. On the final run, `check-audit.mjs` passed 620 checks locally and 122 against the live site. I triaged every flag by hand. One was a defect (P2-1, fixed). The first runs also had flags caused by faults in my new script's selectors, which I corrected in the script. The 23 flags left in the final run are all accounted for: 7 favicon (P3-1), 3 heading skips (P3-2), 9 back-link sizes (P3-3), 1 tour-chapter-5 offset (P3-4), and 3 "no h1" on overlay routes, where the dialog carries its own h2 (not a defect).
+Totals: **853 baseline checks passed with no failures** in the existing scripts. (Correction, Refinement 15: 789. The Today script printed its 64 checks twice. All suites are now in `tests/`.) On the final run, `check-audit.mjs` passed 620 checks locally and 122 against the live site. I triaged every flag by hand. One was a defect (P2-1, fixed). The first runs also had flags caused by faults in my new script's selectors, which I corrected in the script. The 23 flags left in the final run are all accounted for: 7 favicon (P3-1), 3 heading skips (P3-2), 9 back-link sizes (P3-3), 1 tour-chapter-5 offset (P3-4), and 3 "no h1" on overlay routes, where the dialog carries its own h2 (not a defect).
 
 | Area | Result | Evidence |
 |---|---|---|

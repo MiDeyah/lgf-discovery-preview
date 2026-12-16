@@ -1,0 +1,50 @@
+{
+  "name": "Faraway Design System",
+  "version": "1.0.0",
+  "tag": "design-system-v1.0.0",
+  "repository": "https://github.com/MiDeyah/lgf-discovery-preview",
+  "storybook": "https://mideyah.github.io/faraway-storybook/",
+  "parts": [
+    {
+      "use": "adopt",
+      "what": "Tokens, foundation, shared components, fonts and type styles",
+      "files": ["assets/ds/tokens.css", "assets/ds/foundation.css", "assets/ds/components.css", "assets/type-system.css", "assets/fonts/", "design-system/tokens.json"]
+    },
+    {
+      "use": "adopt",
+      "what": "Modules without knowledge of the preview: layers, shared markup, play controls, orb states",
+      "files": ["assets/ds/layer.js", "assets/ds/ui.js", "assets/ds/moments.js", "assets/ds/orb.js"]
+    },
+    {
+      "use": "adapt",
+      "what": "Larger patterns: give them your data, player, router and assistant",
+      "files": ["assets/experience-detail.js", "assets/conversation.js", "assets/atlas-map.js"]
+    },
+    {
+      "use": "adapt",
+      "what": "Their styles. The sheets are named after the pages they grew on and also hold page composition",
+      "files": ["assets/ready.css", "assets/conversation.css", "assets/app.css", "assets/atlas-map.css", "assets/atlas-page.css"]
+    },
+    {
+      "use": "artwork",
+      "what": "The orb's two layers, the logo and the emblem. Faraway's own; no licence to third parties, and not yet in asset-manifest.json",
+      "files": ["assets/talk/", "assets/logo-lets-go-faraway.webp", "assets/icons/"]
+    },
+    {
+      "use": "example",
+      "what": "A tested host: its own router and player around the parts above",
+      "files": ["design-system/examples/host/"]
+    },
+    {
+      "use": "reference",
+      "what": "The preview's page, to read and not to load: the markup of header, menu, player and page layouts, and what the stories cut out with fragment()",
+      "files": ["index.html"]
+    },
+    {
+      "use": "reference",
+      "what": "Rules, guides, contracts and stories, for people and coding agents. The stories run only in the source repository",
+      "files": ["AGENTS.md", "design-system/release.json", "design-system/CHANGELOG.md", "design-system/adoption/", "design-system/docs/", "design-system/stories/", "design-system/lib/harness.js", "design-system/tools/release.mjs", "docs/design-system.md", "docs/design-system-adoption.md", "docs/design-system-consolidation.md", "docs/design-system/", "docs/developer-handover.md", "tests/README.md", "docs/conversational-orb.md", "docs/experience-playback.md", "assets/experiences.js"]
+    }
+  ],
+  "previewOnly": ["app.js", "data.js", "media-catalog.js", "assistant-demo.js", "assistant-harness.js", "media/", "assets/base.css", "assets/motion.js", "assets/motion.css", "assets/tour.js", "assets/tour-manifest.js", "assets/tour.css", "every other file in assets/"]
+}

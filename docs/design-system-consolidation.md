@@ -79,7 +79,7 @@ The existing suites, on a frozen copy of `df32f6a` and on the result. Headless C
 
 | Suite | Before | After |
 | --- | --- | --- |
-| Today | 128 ok | 128 ok |
+| Today | 64 ok ² | 64 ok ² |
 | Header | 123 ok | 123 ok |
 | Menu | 124 ok | 124 ok ¹ |
 | Atlas | 243 ok | 243 ok |
@@ -92,11 +92,13 @@ The existing suites, on a frozen copy of `df32f6a` and on the result. Headless C
 
 ¹ The last full run reported one miss here (123 ok): at 1920px a focused menu entry had not lifted yet when it was measured, while other browsers were running on the same machine. Two reruns on the same files on a quieter machine gave 124 ok each, as did the run before it. Read as timing in the check; worth an eye if it returns.
 
+² Corrected in Refinement 15: first reported as 128, because the script printed each result twice.
+
 Two test expectations changed, with reasons. The audit's "one h1" accepts a page that is inert behind an open dialog with its own heading (three flags that were never defects). Its chapter check looks for "not approved for play", the new wording. One selector and the orb fixture follow the renamed pill and the new modules.
 
 **Pictures.** 120 captures of pages and states at five widths, before and after. 104 are pixel-identical. The 16 that differ show only the corrections above: the status wording, the search hint, two last lines.
 
-**WebKit** (Playwright's build of Safari's engine, not Safari itself): 30 of 30 checks at 1440 and 390, covering eight pages, detail, stage with sound running, conversation, dock and menu. **axe** (WCAG 2.2 A and AA rules) found no violations on eight pages and an open detail, before or after. That is an automated scan, not a statement of conformity.
+**WebKit** (Playwright's build of Safari's engine, not Safari itself): 30 of 30 checks at 1440 and 390, covering eight pages, detail, stage with sound running, conversation, dock and menu. **axe** found no violations on eight pages and an open detail, before or after. (Corrected in Refinement 15: this scan left out the WCAG 2.1 A rules; the complete set finds one fault on the Characters page, see [developer-handover.md](developer-handover.md).) That is an automated scan, not a statement of conformity.
 
 ### Storybook
 
@@ -110,7 +112,7 @@ Two test expectations changed, with reasons. The audit's "one h1" accepts a page
 npm run build-storybook && npm run test:storybook
 ```
 
-The product suites are review tooling and stay out of git (`_review/app/tools/`, pictures in `.claude/review/refinement-12/`). They need the range server `node _review/narrated/tools/range-server.mjs 8010` and run as `node _review/app/tools/check-….mjs <outDir> http://localhost:8010/`. `_review/ds/tools/visual.mjs` takes the pictures.
+The product suites were private review tools at the time. Since Refinement 15 they are in the repository: `npm run test:product`, [tests/README.md](../tests/README.md).
 
 ### Not tested
 
@@ -127,15 +129,15 @@ Safari and iOS on real devices, Firefox, VoiceOver or NVDA, text-only zoom, soun
 
 Every simulated state says so. The build weighs 78 MB, nearly all of it the product's media, and is not in git. About 120 packages are installed for development; React is among them for Storybook's own interface, no story uses it.
 
-If this branch is pushed, GitHub Pages also serves `design-system/`, `.storybook/` and `package.json` as plain source files, as it does `docs/` today. They hold nothing private, and no Storybook is published.
+If this branch is pushed, GitHub Pages also serves `design-system/`, `.storybook/` and `package.json` as plain source files, as it does `docs/` today. They hold nothing private.
 
 ## Open questions
 
 1. One border for the conversation's controls, and one warm white instead of two?
 2. One drawn seek control for the player and the stage?
 3. When do Create, Travel pack and Characters move to the application's parts? Most of `base.css` goes with them.
-4. Should the product suites move from `_review/` into the repository, so Vikas can run them?
-5. Where may a Storybook be published, if at all?
+4. ~~Should the product suites move into the repository?~~ Done in Refinement 15.
+5. ~~Where may a Storybook be published?~~ https://mideyah.github.io/faraway-storybook/, since 16 December 2026.
 6. Safe areas on a real iPhone, and a Safari and VoiceOver pass before any release.
 
 ## Readiness for Refinement 15

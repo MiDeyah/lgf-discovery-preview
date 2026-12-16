@@ -9,8 +9,9 @@ The preview is static: HTML, CSS and classic scripts, no build. The system keeps
 | File | What it holds |
 | --- | --- |
 | `assets/ds/tokens.css` | every shared value: primitives, then semantics for the two worlds |
-| `assets/base.css` | reset, the content column, base buttons, older page parts |
-| `assets/ds/components.css` | choice pill, text action, icon button, conversational call to action, action disc, listen pill |
+| `assets/ds/foundation.css` | rules on bare elements, the content column, `[hidden]`, reduced motion |
+| `assets/base.css` | older page parts |
+| `assets/ds/components.css` | choice pill, text action, icon button, button, conversational call to action, action disc, listen pill |
 | `assets/ds/ui.js` | markup for parts several surfaces build: `FarawayUI` |
 | `assets/ds/moments.js` | play controls in place, mirroring the one shared player |
 | `assets/ds/orb.js` | the orb’s five states and its level |
@@ -47,4 +48,4 @@ player.onChange(moments.sync);
 2. Use semantic tokens (`--action`, `--text-muted`, `--border-control`). A new value goes into `tokens.css`, then `npm run tokens`.
 3. Put shared CSS into `ds/components.css` and shared markup into `ds/ui.js`. A page sheet may place or size a part.
 4. Write the story from the production part. If you are copying markup into a story, the part is not shared yet.
-5. Run `npm run test:storybook` and the product’s own checks (`docs/design-system-consolidation.md`).
+5. Run `npm run test:storybook` and the product’s own checks (`npm run test:product`).

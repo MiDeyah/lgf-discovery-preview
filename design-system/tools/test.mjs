@@ -86,7 +86,7 @@ for (const page of docs) {
   await send('Page.navigate', { url: `${BASE}iframe.html?viewMode=docs&id=${page.id}` });
   let words = 0;
   for (let i = 0; i < 60 && words < 200; i++) { await sleep(100); words = await run(`document.querySelector('#storybook-docs')?.textContent.trim().length ?? 0`).catch(() => 0); }
-  const raw = await run(`/\\|\\s*---/.test(document.querySelector('#storybook-docs')?.textContent ?? '')`);
+  const raw = await run(`/\\|\\s*---/.test(document.querySelector('#storybook-docs')?.textContent ?? '') || [...document.querySelectorAll('#storybook-docs p')].some((p) => p.textContent.trim().startsWith('|'))`);
   ok(`${page.id} docs page renders, tables and all`, words >= 200 && !raw, raw ? 'a table came out as text' : `${words} characters`);
   ok(`${page.id} docs page console clean`, !errors.length && !missing.length, [...errors, ...missing].slice(0, 2).join(' | ').slice(0, 300));
 }

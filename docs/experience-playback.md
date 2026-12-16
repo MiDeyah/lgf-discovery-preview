@@ -66,7 +66,7 @@ Only the three prepared audio experiences: **The Forest of Lost Colours** (Play 
 
 ## Tests
 
-Headless Chrome via the existing CDP harness (`_review/app/tools/`), against `http://localhost:8010/` (Range-capable server, so seeking is real).
+Headless Chrome via the existing CDP harness (now in `tests/`), against `http://localhost:8010/` (Range-capable server, so seeking is real).
 
 `check-stage.mjs` (new): **140 ok, 0 FAIL**. It runs at 1440 × 900, 390 × 844 touch, 320 × 640 touch, 1280 × 640 (short) and 390 reduced motion. It checks:
 
@@ -86,7 +86,7 @@ Coordination and other flows (1440): tour → experience with Resume tour still 
 
 Existing suites after the change:
 
-- Today `check` 128, `check-header` 123, `check-menu` 124, `check-atlas` 243, `check-my` 151, 14.2 `check-orb` 115 and `check-orb-states` 51: **all 0 FAIL**.
+- Today `check` 64 (first reported as 128, each line was printed twice), `check-header` 123, `check-menu` 124, `check-atlas` 243, `check-my` 151, 14.2 `check-orb` 115 and `check-orb-states` 51: **all 0 FAIL**.
 - `check-audit`: 597 ok. The same 23 triaged flags as after 14.1 and 14.2, nothing new.
 - `check-detail`: 84 ok, 0 FAIL, after adapting two expectations to the new contract. The detail's Play now leads to the stage, so the script minimises the stage, not the detail's ✕. The inline page's Play now opens the stage over the page. Every detail-footer check (Pause/Resume, transcript jumps, Start again, Save, downloads) still runs, on the detail reopened through Details while the track plays. The first, unadapted run aborted at exactly that step (38 ok, then a script error), as expected.
 
@@ -94,7 +94,7 @@ Existing suites after the change:
 
 ## For Refinement 12 (Design System & Storybook)
 
-- **Experience Stage** = `createExperienceDetail` in mode `stage`. Inputs: the experience model (`title`, `type`, `art`, `actions.primary.{label, note, time}`, `actions.save`, `before`, `related.guide`, `transcript`) and `playhead() → {state, position, duration, error, active}`. Hooks: `onToggle`, `onSeek`, `onRestart`, `onSave`, `onStop`, `onClose('minimise')`. Stories: one per state (idle, loading, playing, paused, ended, blocked, error) × the two variants (play together, quiet listening), at phone and desktop widths, normal and reduced motion. A fixture like 14.2's (`_review/orb/fixture.html`) could drive it with a fake `playhead`.
+- **Experience Stage** = `createExperienceDetail` in mode `stage`. Inputs: the experience model (`title`, `type`, `art`, `actions.primary.{label, note, time}`, `actions.save`, `before`, `related.guide`, `transcript`) and `playhead() → {state, position, duration, error, active}`. Hooks: `onToggle`, `onSeek`, `onRestart`, `onSave`, `onStop`, `onClose('minimise')`. Stories: one per state (idle, loading, playing, paused, ended, blocked, error) × the two variants (play together, quiet listening), at phone and desktop widths, normal and reduced motion. A fixture like 14.2's (`tests/fixtures/orb.html`) could drive it with a fake `playhead`.
 - **Tokens used:** `--paper`, `--white`, `--ink`, `--blue`, `--muted`, `--sand`, `--sun` (focus underline), `--hairline`; the `.moment-window` doorway; `.app-type`; `.ts-h3`; `.xd-tool`; `.xd-disclosure`; `.xd-part`.
 - **Backlog:**
   1. Share the play/pause disc between the card footer, the detail footer, the stage and the persistent bar. There are four similar implementations.
@@ -108,4 +108,4 @@ Existing suites after the change:
 - `assets/app.css`: the stage's styles (Refinement 14.3 block).
 - `app.js`: `openStage`, `stageFromPlay`, the `stageInPlace` flag; the extended `playhead()` hook with `onToggle` and `onStop`; Open adventure reopens the stage; `playing`/`waiting` events.
 - `docs/experience-playback.md` and `docs/experience-playback/` (this report, three small images).
-- Test tooling (git-excluded): `_review/app/tools/check-stage.mjs`. Evidence in `.claude/review/refinement-14-3/`.
+- Test tooling (in the repository since Refinement 15): `tests/product/stage.mjs`. Evidence in `.claude/review/refinement-14-3/`.

@@ -1,0 +1,15 @@
+/* The design system's styles for cards, detail, stage and conversation, in the order index.html has
+   them. In a cascade layer, so the host's own unlayered styles win where they mean to, whatever the
+   specificity. The other side of it: an unlayered reset such as `button { background: none }` also
+   wins; put the host's reset into a layer before this one. */
+@layer reset, faraway;
+@import url("../../../assets/fonts/fonts.css");
+@import url("../../../assets/ds/tokens.css") layer(faraway);
+@import url("../../../assets/ds/foundation.css") layer(faraway);
+@import url("../../../assets/ds/components.css") layer(faraway);
+@import url("../../../assets/ready.css") layer(faraway);
+@import url("../../../assets/conversation.css") layer(faraway);
+@import url("../../../assets/type-system.css") layer(faraway);
+@import url("../../../assets/atlas-map.css") layer(faraway);
+@import url("../../../assets/app.css") layer(faraway);
+@import url("../../../assets/atlas-page.css") layer(faraway);
