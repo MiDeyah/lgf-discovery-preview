@@ -1,0 +1,332 @@
+/* Refinement 13.2 — Atlas of Play, the application page (#route-atlas, class .ap).
+   The application shell of Today (app.css) with the landing's illustrated map at its centre. Nothing
+   here is a new system: the intro is .app-intro with Our World's greeting pill (our-world.css), the
+   controls are .app-pill / .app-filter, Browse is the Today Experience Card (.app-card) and the map is
+   assets/atlas-map.css with an app card body. New: the Map/Browse switch (.ap-views), the search
+   field (.ap-search), the result line, the Atlas card details (.ap-card), the research records
+   (.ap-records) and the Atlas slots of the Experience Detail (.xd-place, .xd-notice, .xd-howto,
+   .xd-sources, .xd-art--icon). Loaded after world-page.css. */
+
+/* ---------- Introduction: compact, with the narration pill ---------- */
+.ap .world-hello { position: static; left: auto; top: auto; transform: none; max-width: 100%; }
+.ap .world-hello-button { max-width: 100%; }
+.ap .world-hello-button .moment-time { display: block; white-space: nowrap; }
+.ap-listen { margin-top: clamp(20px, 2.2vw, 28px); display: inline-block; }
+
+/* ---------- Discovery: heading and the view switch ---------- */
+.ap-discover { padding: clamp(32px, 3.4vw, 52px) 0 clamp(56px, 6vw, 88px); }
+.ap-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px 24px;
+}
+.ap-head h2 { max-width: none; margin: 0; }
+
+/* Map / Browse: one pill with two halves; the chosen half is cobalt, like a chosen .app-pill. */
+.ap-views {
+  display: inline-flex;
+  padding: 3px;
+  border: 1.5px solid rgba(16, 40, 61, .22);
+  border-radius: 999px;
+  background: var(--white);
+}
+.ap-view {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 18px 0 15px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink);
+  font: var(--wght-ui) 15px/1.2 var(--font-text);
+  cursor: pointer;
+  transition: background-color .2s ease, color .2s ease, transform .15s ease;
+}
+.ap-view svg { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linejoin: round; stroke-linecap: round; }
+.ap-view:hover { background: rgba(16, 40, 61, .06); }
+.ap-view:active { transform: scale(.98); }
+.ap-view[aria-pressed=true] { background: var(--blue); color: #fff; }
+.ap-view:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
+
+/* ---------- Search, filters, kinds, result ---------- */
+.ap-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: clamp(18px, 2vw, 26px);
+}
+.ap-search {
+  position: relative;
+  flex: 1;
+  max-width: 560px;
+  display: block;
+}
+.ap-search svg {
+  position: absolute;
+  top: 50%;
+  left: 16px;
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2;
+  stroke-linecap: round;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+.ap-search input {
+  width: 100%;
+  min-height: 48px;
+  padding: 0 16px 0 46px;
+  border: 1.5px solid rgba(16, 40, 61, .22);
+  border-radius: 999px;
+  background: var(--white);
+  color: var(--ink);
+  font: 400 16px/1.3 var(--font-text);
+  transition: border-color .2s ease;
+}
+.ap-search input::placeholder { color: var(--muted); opacity: 1; }
+.ap-search input:hover { border-color: rgba(16, 40, 61, .5); }
+.ap-search input:focus { outline: 3px solid var(--blue); outline-offset: 2px; border-color: var(--ink); }
+.ap-search input::-webkit-search-cancel-button { cursor: pointer; }
+.ap-filter-second { margin-top: 18px; }
+.ap-filter-panel { width: min(360px, calc(100vw - 36px)); }
+.ap-filter-panel .app-pill { min-width: 44px; padding: 0 14px; }
+
+.ap-kinds {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 20px;
+  margin: 14px 0 12px;
+}
+.ap-result {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0 14px;
+  min-height: 44px;
+}
+.ap-count { margin: 0; color: var(--muted); }
+.ap-clear,
+.ap-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 2px;
+  border: 0;
+  background: none;
+  color: var(--blue);
+  font: var(--wght-ui) var(--step-small)/1.3 var(--font-text);
+  text-decoration: underline;
+  text-decoration-color: rgba(23, 63, 182, .35);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 5px;
+  cursor: pointer;
+  transition: text-decoration-color .2s ease;
+}
+.ap-clear[hidden] { display: none; }
+.ap-clear:hover,
+.ap-link:hover { text-decoration-color: var(--sun); }
+.ap-clear:focus-visible,
+.ap-link:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; border-radius: 6px; }
+
+/* ---------- Map view: the landing's map, an app card on it ---------- */
+.ap-pane[hidden] { display: none; }
+.atlas-map--app { margin-top: 6px; }
+.atlas-map--app.is-empty .atlas-cards,
+.atlas-map--app.is-empty .atlas-trail { display: none; }
+.ap-map-card .atlas-facts { margin-bottom: 10px; }
+.ap-foot-meta { color: var(--muted); }
+.ap-map-card .moment-foot { text-decoration: none; }
+.ap-offmap {
+  max-width: none;
+  margin: clamp(18px, 2vw, 24px) 0 0;
+  color: var(--ink);
+  font-size: var(--step-small);
+  text-align: center;
+  text-wrap: balance;
+}
+.ap-offmap[hidden] { display: none; }
+.ap-empty { margin-top: 18px; }
+/* No game on the map matches: the map rests, quieter, and says so on the sheet itself. */
+.ap-pane { position: relative; }
+.ap-map-empty {
+  position: absolute;
+  z-index: 4;
+  inset: 6px 0 auto;
+  aspect-ratio: 2912 / 1536;
+  display: grid;
+  place-items: center;
+  padding: 18px;
+  pointer-events: none;
+}
+.ap-map-empty[hidden] { display: none; }
+.ap-map-empty .app-empty { width: min(100%, 460px); margin: 0; background: var(--white); box-shadow: 0 2px 4px rgba(16, 40, 61, .1), 0 26px 40px -22px rgba(16, 40, 61, .5); pointer-events: auto; }
+.atlas-map--app.is-empty .atlas-art { filter: saturate(.55) brightness(1.04); opacity: .8; }
+.ap-empty-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 6px; }
+.ap-empty-actions a.app-pill { text-decoration: none; }
+/* Desktop: the card lies over the South Pacific and hangs below the sheet, as on the landing page. */
+@media (min-width: 1181px) {
+  .atlas-map--app { margin-bottom: clamp(96px, 7.6vw, 116px); }
+  .atlas-map--app.is-empty { margin-bottom: 0; }
+  .atlas-map--app + .ap-empty { margin-top: 24px; }
+}
+
+/* ---------- Browse: the Today Experience Card with the Atlas's details ---------- */
+.ap-grid { margin-top: 6px; }
+@media (min-width: 1181px) { .ap-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.ap-card .moment-window { aspect-ratio: 16 / 9; }
+.ap-card[data-kind=game] .moment-art { object-position: 50% 45%; }
+.ap-card[data-entry=lagori] .moment-art { object-position: 50% 62%; }
+.ap-card[data-entry=gonggi] .moment-art { object-position: 50% 75%; }
+.ap-card-icon { display: grid; place-items: center; }
+.ap-card-icon svg { width: 56px; height: 56px; fill: var(--blue); opacity: .85; }
+.ap-place { margin: 1px 0 0; color: var(--muted); }
+.ap-card .moment-copy { margin: 8px 0 0; }
+.ap-card .atlas-facts { margin: 10px 0 16px; }
+.ap-card .app-foot .moment-foot { text-decoration: none; }
+
+/* ---------- About the Atlas: the research records and cultural reading ---------- */
+.ap-about {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: clamp(28px, 4vw, 72px);
+  align-items: start;
+  padding: clamp(64px, 7vw, 104px) 0 clamp(72px, 7vw, 112px);
+}
+.ap-about-text { position: sticky; top: calc(var(--header-h, 68px) + 28px); }
+.ap-about-text h2 { max-width: none; margin: 0; }
+.ap-about-text p { max-width: 46ch; margin: 14px 0 0; color: var(--ink); }
+.ap-download { margin-top: 18px !important; }
+.ap-download a { display: inline-flex; align-items: center; min-height: 44px; }
+.ap-sources h3 { margin: 4px 0 0; font-size: 1.25rem; line-height: var(--lh-h4); }
+.ap-source-tabs { margin-top: 14px; }
+.ap-source-note { margin: 12px 0 0; color: var(--muted); }
+.ap-records { list-style: none; margin: 8px 0 0; padding: 0; border-top: 1px solid var(--hairline); }
+.ap-record {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 11px 0;
+  border-bottom: 1px solid var(--hairline);
+}
+.ap-record-text { min-width: 0; }
+.ap-record-name { margin: 0; font: var(--wght-ui) var(--step-body)/1.35 var(--font-text); }
+.ap-record-name span { color: var(--muted); font-weight: 400; }
+.ap-record p { margin: 2px 0 0; color: var(--muted); }
+.ap-record .ap-record-status { color: var(--ink); }
+.ap-record-open {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  color: var(--blue);
+  font-weight: var(--wght-ui);
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 5px;
+  transition: text-decoration-color .2s ease;
+}
+.ap-record-open svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; transition: transform .25s var(--ease-out); }
+/* The whole row is the link's target. */
+.ap-record-open::after { content: ''; position: absolute; inset: 0; }
+.ap-record:hover .ap-record-open { text-decoration-color: var(--sun); }
+.ap-record:hover .ap-record-open svg { transform: translateX(3px); }
+.ap-record-open:focus-visible { outline: none; }
+.ap-record:has(.ap-record-open:focus-visible) { outline: 3px solid var(--blue); outline-offset: 2px; border-radius: 8px; }
+
+/* ---------- The Experience Detail's Atlas slots ---------- */
+.xd-place {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin: 10px 0 0;
+  color: var(--ink);
+  font-weight: var(--wght-ui);
+}
+.xd-place svg { width: 18px; height: 18px; flex: none; margin-top: 3px; fill: var(--blue); }
+.xd-notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 14px 0 0;
+  padding: 12px 16px;
+  border-radius: 16px;
+  background: rgba(247, 196, 59, .26);
+  font-size: var(--step-small);
+  line-height: 1.5;
+}
+.xd-notice svg { width: 18px; height: 18px; flex: none; margin-top: 2px; fill: var(--blue); }
+.xd-howto { margin-top: 28px; }
+.xd-howto > .xd-note { margin: 4px 0 0; }
+.xd-howto > p:not(.xd-note) { margin: 10px 0 0; }
+.xd-steps { margin: 12px 0 0; padding: 0; list-style: none; counter-reset: xd-step; display: grid; gap: 10px; max-width: 64ch; }
+.xd-steps li { position: relative; padding-left: 40px; counter-increment: xd-step; }
+.xd-steps li::before {
+  content: counter(xd-step);
+  position: absolute;
+  top: -1px;
+  left: 0;
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--sand);
+  color: var(--ink);
+  font: var(--wght-ui) 14px/1 var(--font-text);
+  font-variant-numeric: tabular-nums;
+}
+.xd-provenance { margin-top: 28px; }
+.xd-sources { list-style: none; margin: 4px 0 10px; padding: 0; display: grid; gap: 12px; }
+.xd-sources li { display: grid; gap: 1px; }
+.xd-sources a { color: var(--blue); font-weight: var(--wght-ui); text-decoration: underline; text-decoration-color: rgba(23, 63, 182, .35); text-decoration-thickness: 1.5px; text-underline-offset: 4px; overflow-wrap: anywhere; }
+.xd-sources a:hover { text-decoration-color: var(--sun); }
+.xd-sources a:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; border-radius: 4px; }
+/* No picture of its own (a research record): a quiet sand doorway with the record's icon. */
+.xd-art--icon.moment-window { display: grid; place-items: center; aspect-ratio: 16 / 3.4; }
+.xd-art-icon { width: clamp(44px, 6vw, 64px); height: clamp(44px, 6vw, 64px); fill: var(--blue); opacity: .85; }
+
+/* ---------- Tablet and phone ---------- */
+@media (max-width: 900px) {
+  .ap-about { grid-template-columns: 1fr; }
+  .ap-about-text { position: static; }
+}
+@media (max-width: 900px) {
+  .ap-result { justify-content: flex-start; }
+}
+@media (max-width: 720px) {
+  .ap-map-empty { aspect-ratio: 1080 / 909; padding: 10px; }
+  .ap-map-empty .app-empty { padding: 20px 16px; }
+  .ap-head { align-items: flex-start; flex-direction: column; }
+  .ap-views { align-self: stretch; }
+  .ap-view { flex: 1; justify-content: center; }
+  .ap-controls { gap: 8px; }
+  .ap-search { max-width: none; }
+  .ap-search input { padding-right: 12px; }
+  .ap-listen { display: block; }
+  .ap .world-hello-button { width: 100%; }
+  .ap-record { align-items: flex-start; flex-direction: column; gap: 4px; }
+  .ap-record-open { min-height: 36px; }
+}
+@media (max-width: 420px) {
+  .ap-filter .app-filter-word { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .ap-filter .app-filter-toggle { padding: 0 13px; }
+  .ap-search svg { left: 14px; }
+  .ap-search input { padding: 0 8px 0 40px; font-size: 15px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ap-view, .ap-search input, .ap-clear, .ap-link, .ap-record-open, .ap-record-open svg { transition: none; }
+}

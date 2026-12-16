@@ -67,7 +67,7 @@ function renderSong() {
       <a class="btn" download="Faraway-A-World-of-Colours.mp3" href="${esc(href(song.download || song.path))}">↓ Song</a>
     </div>`;
 }
-let lastHash=null,routed=false;function route(force=false){if(lastHash===location.hash&&!force)return;lastHash=location.hash;const firstRoute=!routed;routed=true;let hash=location.hash.slice(1)||'home';if(hash==='main'){return}let [v,id]=hash.split('/');const known=['home','today','experience','create','train','atlas','world','characters','my'].includes(v);const homeAnchor=!known?document.getElementById(hash)?.closest('#route-home')&&document.getElementById(hash):null;if(!known||v==='experience'&&!E[id])v='home';const prevView=view;/* Refinement 13.1.1: #today/<id> is Today with an experience's detail open over it. */const todayStep=v==='today'&&prevView==='today';/* 13.3.1: #world/moon is Our World with the moon story's detail open over it. */const worldStep=v==='world'&&prevView==='world';/* Today's place, read before the routes swap (a shorter page would clamp it). */if(prevView==='today'&&v!=='today')todayScroll=window.scrollY;if(prevView==='world'&&v!=='world')worldScroll=window.scrollY;view=v;$$('.route').forEach(r=>r.hidden=r.id!==`route-${v}`);$$('#navlinks a').forEach(a=>a.getAttribute('href')===`#${homeAnchor?hash:v}`?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));/* Refinement 13.1: the landing page keeps its anchors; every product route shows the product. An experience or the travel pack belongs to Today. */$('.nav-landing').hidden=v!=='home';$('.nav-app').hidden=v==='home';/* Header: the product has its own bar (app.css); its logo says where it leads. */document.documentElement.classList.toggle('app-mode',v!=='home');$('#site-header .brand').setAttribute('aria-label',v==='home'?"Let's Go Faraway home":"About Faraway: the Let's Go Faraway home page");const parent=productParent(v,prevView);$$('.nav-app a').forEach(a=>{const to=a.getAttribute('href').slice(1),cur=to===v?'page':to===parent?'true':null;cur?a.setAttribute('aria-current',cur):a.removeAttribute('aria-current')});if(v!=='today')setFilterPanel(false);closeMenu();if(v==='experience'){exp=id;renderExperience()}if(v==='today'&&!todayStep)renderToday();if(v!=='today'&&v!=='world')detail?.close({restoreFocus:false,instant:true});if(v==='atlas')renderAtlas();if(v==='my')renderMy();if(homeAnchor){/* Two frames later: the motion layer refreshes ScrollTrigger on hashchange, and a refresh restores the old scroll position, cancelling a scroll already under way. */lockAnchorSpy(hash);requestAnimationFrame(()=>requestAnimationFrame(()=>homeAnchor.scrollIntoView({behavior:reducedMotion()?'auto':'smooth',block:'start'})))}else if(!firstRoute&&v==='home'&&prevView==='home'&&window.scrollY>0){/* The logo on the landing page: back to its top, the same calm way as the anchors. */lockAnchorSpy(null);requestAnimationFrame(()=>requestAnimationFrame(()=>window.scrollTo({top:0,behavior:reducedMotion()?'instant':'smooth'})))}else if(todayStep||worldStep){/* Opening or closing a detail: the page stays where it is. */}else if(v==='today'&&(prevView==='experience'||prevView==='train')){/* Back from an experience or the pack: the same place, the same card. */const y=todayScroll,back=todayReturn&&[...$$('#today-list a[href]')].find(a=>a.getAttribute('href')===todayReturn);/* Two frames, as for the anchors: the motion layer's refresh on hashchange would undo it. */requestAnimationFrame(()=>requestAnimationFrame(()=>{window.scrollTo({top:y,behavior:'instant'});back?.focus({preventScroll:true})}))}else if(v==='world'&&(prevView==='experience'||prevView==='train')){/* Refinement 13.3: back from the moon story or the travel pack, the same place in Our World. */const y=worldScroll;requestAnimationFrame(()=>requestAnimationFrame(()=>window.scrollTo({top:y,behavior:'instant'})))}else window.scrollTo({top:0,behavior:'instant'});updateAnchorSpy();document.title=(v==='home'?"Let's Go Faraway":v==='experience'?E[exp].title:v==='my'?'My Faraway':v==='train'?'Travel adventure':v==='world'?'Our World':v[0].toUpperCase()+v.slice(1))+" — Faraway V3";if(v==='today')syncTodayDetail(id,todayStep);if(v==='world')syncWorldDetail(id,worldStep)}
+let lastHash=null,routed=false;function route(force=false){if(lastHash===location.hash&&!force)return;lastHash=location.hash;const firstRoute=!routed;routed=true;let hash=location.hash.slice(1)||'home';if(hash==='main'){return}let [v,id]=hash.split('/');const known=['home','today','experience','create','train','atlas','world','characters','my'].includes(v);const homeAnchor=!known?document.getElementById(hash)?.closest('#route-home')&&document.getElementById(hash):null;if(!known||v==='experience'&&!E[id])v='home';const prevView=view;/* Refinement 13.1.1: #today/<id> is Today with an experience's detail open over it. */const todayStep=v==='today'&&prevView==='today';/* 13.3.1: #world/moon is Our World with the moon story's detail open over it. */const worldStep=v==='world'&&prevView==='world';/* 13.2: #atlas/<id> is the Atlas with an entry's detail open over it. */const atlasStep=v==='atlas'&&prevView==='atlas';/* Today's place, read before the routes swap (a shorter page would clamp it). */if(prevView==='today'&&v!=='today')todayScroll=window.scrollY;if(prevView==='world'&&v!=='world')worldScroll=window.scrollY;if(prevView==='atlas'&&v!=='atlas')atlasScroll=window.scrollY;view=v;$$('.route').forEach(r=>r.hidden=r.id!==`route-${v}`);$$('#navlinks a').forEach(a=>a.getAttribute('href')===`#${homeAnchor?hash:v}`?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));/* Refinement 13.1: the landing page keeps its anchors; every product route shows the product. An experience or the travel pack belongs to Today. */$('.nav-landing').hidden=v!=='home';$('.nav-app').hidden=v==='home';/* Header: the product has its own bar (app.css); its logo says where it leads. */document.documentElement.classList.toggle('app-mode',v!=='home');$('#site-header .brand').setAttribute('aria-label',v==='home'?"Let's Go Faraway home":"About Faraway: the Let's Go Faraway home page");const parent=productParent(v,prevView);$$('.nav-app a').forEach(a=>{const to=a.getAttribute('href').slice(1),cur=to===v?'page':to===parent?'true':null;cur?a.setAttribute('aria-current',cur):a.removeAttribute('aria-current')});if(v!=='today')setFilterPanel(false);if(v!=='atlas')setAtlasFilter(false);closeMenu();if(v==='experience'){exp=id;renderExperience()}if(v==='today'&&!todayStep)renderToday();if(v!=='today'&&v!=='world'&&v!=='atlas')detail?.close({restoreFocus:false,instant:true});if(v==='atlas'&&!atlasStep)renderAtlas();if(v==='my')renderMy();if(homeAnchor){/* Two frames later: the motion layer refreshes ScrollTrigger on hashchange, and a refresh restores the old scroll position, cancelling a scroll already under way. */lockAnchorSpy(hash);requestAnimationFrame(()=>requestAnimationFrame(()=>homeAnchor.scrollIntoView({behavior:reducedMotion()?'auto':'smooth',block:'start'})))}else if(!firstRoute&&v==='home'&&prevView==='home'&&window.scrollY>0){/* The logo on the landing page: back to its top, the same calm way as the anchors. */lockAnchorSpy(null);requestAnimationFrame(()=>requestAnimationFrame(()=>window.scrollTo({top:0,behavior:reducedMotion()?'instant':'smooth'})))}else if(todayStep||worldStep||atlasStep){/* Opening or closing a detail: the page stays where it is. */}else if(v==='today'&&(prevView==='experience'||prevView==='train')){/* Back from an experience or the pack: the same place, the same card. */const y=todayScroll,back=todayReturn&&[...$$('#today-list a[href]')].find(a=>a.getAttribute('href')===todayReturn);/* Two frames, as for the anchors: the motion layer's refresh on hashchange would undo it. */requestAnimationFrame(()=>requestAnimationFrame(()=>{window.scrollTo({top:y,behavior:'instant'});back?.focus({preventScroll:true})}))}else if(v==='world'&&(prevView==='experience'||prevView==='train')){/* Refinement 13.3: back from the moon story or the travel pack, the same place in Our World. */const y=worldScroll;requestAnimationFrame(()=>requestAnimationFrame(()=>window.scrollTo({top:y,behavior:'instant'})))}else if(v==='atlas'&&(prevView==='experience'||prevView==='train')){/* 13.2: back from the travel pack, the same place in the Atlas. */const y=atlasScroll;requestAnimationFrame(()=>requestAnimationFrame(()=>window.scrollTo({top:y,behavior:'instant'})))}else window.scrollTo({top:0,behavior:'instant'});updateAnchorSpy();document.title=(v==='home'?"Let's Go Faraway":v==='experience'?E[exp].title:v==='my'?'My Faraway':v==='train'?'Travel adventure':v==='world'?'Our World':v==='atlas'?'Atlas of Play':v[0].toUpperCase()+v.slice(1))+" — Faraway V3";if(v==='today')syncTodayDetail(id,todayStep);if(v==='world')syncWorldDetail(id,worldStep);if(v==='atlas')syncAtlasDetail(id,atlasStep)}
 /* An experience or the travel pack belongs to the product area it was opened from (Today, Our World,
    My Faraway, the Atlas), else to Today. The choice is kept in that history entry's state, so Back and
    Forward show the same parent; the page's back link follows it. */
@@ -283,6 +283,7 @@ $('#bar-open').onclick = $('#bar-open-title').onclick = () => {
   if (!playing) return;
   // On Today the adventure opens in place, as its card's Details does; elsewhere its page.
   if (view === 'today' && todayCopy[playing]) location.hash = 'today/' + playing;
+  else if (view === 'atlas' && todayCopy[playing]) location.hash = 'atlas/' + playing;
   else go(E[playing] ? 'experience/' + playing : audioDestination[playing]);
 };
 /* ---------- Refinement 13.1: Today ----------
@@ -434,13 +435,301 @@ function syncTodayDetail(id, fromToday) {
 function closeTodayDetail() {
   if (detailBack) history.back();
   else {
-    history.replaceState(null, '', view === 'world' ? '#world' : '#today');
+    history.replaceState(null, '', view === 'world' ? '#world' : view === 'atlas' ? '#atlas' : '#today');
     route();
   }
   detailBack = false;
 }
 
-function atlasItems(){return mode==='sample'?samples:mode==='research'?D.atlas.activities:D.atlas.culturalReading}function atlasCard(a,source){let age=a.age||(a.ageMin?`${a.ageMin}–${a.ageMax}`:'');let time=a.time||(a.timeMin?`${a.timeMin}–${a.timeMax} min`:'');return `<article class="card"><img src="${href(art(a.art))}" alt=""><div class="body"><span class="tag">${esc(a.category)}${age?' · ages '+esc(age):''}${time?' · '+esc(time):''}</span><h3>${esc(a.name)}</h3><p>${esc(a.description)}</p><span class="small">${source==='sample'?'Original draft · review pending':source==='culture'?'Cultural reference · not a playable activity':'Research reference · activity review pending'}</span><div class="actions"><button class="btn" data-atlas-id="${esc(a.id)}" data-atlas-mode="${source}">Explore details →</button>${a.play?`<button class="textlink" data-play="${a.play}">▶ Hear rehearsal</button>`:''}</div></div></article>`}function renderAtlas(){let list=atlasItems(),sel=$('#atlas-category'),old=sel.value;sel.innerHTML='<option value="all">All categories</option>'+[...new Set(list.map(a=>a.category))].map(c=>`<option>${esc(c)}</option>`).join('');if([...sel.options].some(o=>o.value===old))sel.value=old;let q=$('#atlas-search').value.trim().toLowerCase(),cat=sel.value;let result=list.filter(a=>(cat==='all'||cat===a.category)&&[a.name,a.description,a.materials,a.category,a.region,a.de].filter(Boolean).join(' ').toLowerCase().includes(q));$('#atlas-grid').innerHTML=result.length?result.map(a=>atlasCard(a,mode)).join(''):'<div class="no-match">No matching examples. Try another search or category.</div>';$('#atlas-note').textContent=`${result.length} of ${list.length} ${mode==='sample'?'illustrative preschool examples':mode==='research'?'recovered research records':'recovered cultural reading records'}. No publication or gameplay approval inferred.`;$$('.atlas-mode').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===mode)));$('#atlas-detail').hidden=true}function showAtlas(id,m){mode=m;go('atlas');renderAtlas();let a=atlasItems().find(x=>x.id===id);if(!a)return;let d=$('#atlas-detail');d.innerHTML=`<h3>${esc(a.name)}</h3><p>${esc(a.description)}</p>${a.materials?`<p><b>Materials:</b> ${esc(a.materials)}</p>`:''}${a.rules?`<p><b>How to play (draft):</b> ${esc(a.rules)}</p>`:''}${a.adaptation?`<p><b>Adaptation / constraints:</b> ${esc(a.adaptation)}</p>`:''}${a.region||a.reportedPlaces?`<p><b>Reported context:</b> ${esc(a.region||a.reportedPlaces)}</p>`:''}<p><b>Source context:</b> ${esc(a.sourceLabel||a.source||'Research reference')}</p>${a.sources?`<ul class="small">${a.sources.map(r=>`<li><a class="textlink" href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.title)}</a>, ${esc(r.publisher)}</li>`).join('')}</ul>`:''}${a.note?`<p>${esc(a.note)}</p>`:''}<p class="note">${m==='sample'?'Original sample; caregiver and safety review pending.':m==='culture'?'Cultural reading only. Do not turn into a game without source and rights review.':'Research reference; source, cultural and play eligibility gates remain open.'}</p><div class="actions">${a.play?`<button class="btn primary" data-play="${a.play}">▶ Listen to rehearsal</button>`:''}${a.pack?'<a class="btn" href="#train">See travel pack</a>':''}<button class="btn" data-close="atlas-detail">Close detail</button></div>`;d.hidden=false;d.focus();d.scrollIntoView({block:'start'})}
+/* ---------- Refinement 13.2: Atlas of Play ----------
+   One discovery dataset, two views. The entries are the five games checked against sources (data.js
+   atlas.activities with a map place) and the five Faraway preschool examples (samples above); the
+   research records and cultural reading stay in "About the Atlas". Map: the landing's illustrated
+   map (assets/atlas-map.js) mounted again with an app card body and filter(). Browse: the Today
+   Experience Card (.app-card) with an Atlas footer. Both open the shared Experience Detail at
+   #atlas/<id>, which also serves the research records. Search, kind, age and preparation are one
+   state for both views; the view is kept for the session. Nothing here changes a status. */
+const atlasGameIds = (D.atlas.map?.games || []).filter(id => D.atlas.activities.some(a => a.id === id && a.map));
+const atlasCats = {all: 'All', move: 'Move', imagine: 'Imagine', make: 'Make', together: 'Play together'};
+const atlasCatNames = {move: 'moving', imagine: 'imagining', make: 'making', together: 'playing together'};
+/* How the quick kinds map onto the data (documented in _review/app/components.md): Move = category
+   Movement; Imagine = Storytelling; Make = Making; Play together = a game that needs two or more
+   players (groupMin), or an example Today already files under Play together. Gonggi (Skill, one or
+   more players) and Window discoveries (Discovery) fit none: they are under All only. */
+const atlasKindsOf = (a, isGame) => {
+  const kinds = new Set();
+  if (a.category === 'Movement') kinds.add('move');
+  if (a.category === 'Storytelling') kinds.add('imagine');
+  if (a.category === 'Making') kinds.add('make');
+  if (isGame ? a.groupMin >= 2 : todayMap.together.includes(a.id)) kinds.add('together');
+  return kinds;
+};
+const atlasRecordIcon = '<path d="M6.6 3h7.6l4.9 4.9v12.3a.8.8 0 0 1-.8.8H6.6a.8.8 0 0 1-.8-.8V3.8a.8.8 0 0 1 .8-.8Zm7 1.4v3.5c0 .4.3.7.7.7h3.5ZM8.8 12.2a.8.8 0 0 0 0 1.6h6.4a.8.8 0 0 0 0-1.6Zm0 3.4a.8.8 0 0 0 0 1.6h4.4a.8.8 0 0 0 0-1.6Z"/>';
+// The pack's drawing activity has no picture of its own (the kit concept sheet is not of it): a quiet
+// drawing icon in the sand doorway instead.
+const atlasDrawIcon = '<path d="M15.7 3.6a2.2 2.2 0 0 1 3.1 0l1.6 1.6a2.2 2.2 0 0 1 0 3.1L9.6 19.1l-5.1 1.4a.8.8 0 0 1-1-1l1.4-5.1Z"/>';
+const atlasNoArt = {'train-draw': atlasDrawIcon};
+const atlasExampleType = {window: ['travel', 'From the travel pack'], 'train-draw': ['travel', 'From the travel pack']};
+const atlasStatus = {
+  game: ['Sources checked · review open', 'Draft entry.', 'Checked against the sources below. A reader who grew up with this game has not reviewed it yet.'],
+  example: ['Draft · review pending', 'Faraway example.', 'Written by the Faraway team for ages 3 to 5, not a traditional game from one place. Caregiver and safety review is still pending.'],
+  research: ['Private reference · not reviewed for play', 'Research record.', 'A private reference from the research sample. It has not been reviewed for play and is not a released activity.'],
+  culture: ['Cultural reference · not a playable activity', 'Cultural reference.', 'A record of a play tradition, not a playable activity. It does not become a game without source and rights review.'],
+};
+const atlasAge = text => { const m = String(text || '').match(/(\d+)\s*(?:–|-)\s*(\d+)|(\d+)\+/); return m ? (m[3] ? [+m[3], Infinity] : [+m[1], +m[2]]) : null; };
+const minutesOf = id => Math.round((tracks[id]?.duration || E[id]?.duration || 0) / 60);
+let atlasEntries = null;
+function atlasData() {
+  if (atlasEntries) return atlasEntries;
+  const icons = window.FarawayAtlasMap?.icons || {};
+  const games = atlasGameIds.map(id => D.atlas.activities.find(a => a.id === id)).map(a => ({
+    id: a.id, kind: 'game', geo: true, record: a, name: a.name, icon: icons[a.map.icon] || '', type: a.map.type,
+    place: a.map.place, copy: a.description, facts: a.map.facts, art: `assets/atlas/game-${a.map.art}.webp`, artAlt: a.map.alt,
+    age: atlasAge(a.age) || [a.ageMin, a.ageMax ?? Infinity], prep: a.materials === 'None', kinds: atlasKindsOf(a, true),
+    search: [a.name, a.de, a.description, a.category, a.reportedPlaces, a.map.place, a.map.type, a.materials].join(' '),
+  }));
+  const examples = samples.map(s => {
+    const c = todayCopy[s.id], e = E[s.id], [icon, type] = c ? [c.icon, c.type] : atlasExampleType[s.id] || ['travel', 'Activity'];
+    const prep = e ? todayDetailCopy[s.id]?.prepare === 'No preparation' : s.materials === 'None';
+    return {
+      id: s.id, kind: 'example', geo: false, record: s, name: e?.title || s.name, icon: todayIcons[icon], type,
+      place: 'Faraway example, not on the map', copy: c?.copy || s.description,
+      facts: [`Ages ${s.age}`, e ? `${minutesOf(s.id)} min` : s.time, prep ? 'Nothing to prepare' : (todayDetailCopy[s.id]?.prepare || s.materials)],
+      art: atlasNoArt[s.id] ? '' : href(art(e?.art || s.art)), artIcon: atlasNoArt[s.id] || '', artAlt: '', age: atlasAge(s.age), prep, kinds: atlasKindsOf(s, false),
+      search: [e?.title, s.name, s.description, c?.copy, s.category, type, s.materials, 'Faraway example'].join(' '),
+    };
+  });
+  atlasEntries = [...games, ...examples];
+  return atlasEntries;
+}
+const atlas = {view: sessionStorage.getItem('lgf-atlas-view') === 'browse' ? 'browse' : 'map', q: '', cat: 'all', age: null, prep: false, source: 'research'};
+let atlasMap = null, atlasScroll = 0, atlasShow = null;
+const atlasFold = text => String(text || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+function atlasMatches(entry) {
+  const q = atlasFold(atlas.q.trim());
+  if (q && !q.split(/\s+/).every(word => atlasFold(entry.search + ' ' + [...entry.kinds].map(k => atlasCats[k]).join(' ')).includes(word))) return false;
+  if (atlas.cat !== 'all' && !entry.kinds.has(atlas.cat)) return false;
+  if (atlas.age && !(entry.age && entry.age[0] <= atlas.age && atlas.age <= entry.age[1])) return false;
+  if (atlas.prep && !entry.prep) return false;
+  return true;
+}
+const atlasFiltered = () => Boolean(atlas.q.trim() || atlas.cat !== 'all' || atlas.age || atlas.prep);
+const atlasRecords = () => atlas.source === 'culture' ? D.atlas.culturalReading : D.atlas.activities;
+const atlasRecordMatches = () => {
+  const q = atlasFold(atlas.q.trim());
+  if (!q) return [];
+  return [...D.atlas.activities, ...D.atlas.culturalReading].filter(r => !atlasGameIds.includes(r.id) && q.split(/\s+/).every(w => atlasFold([r.name, r.de, r.description, r.category, r.region, r.reportedPlaces].join(' ')).includes(w)));
+};
+const goIcon = '<svg class="i-go" viewBox="0 0 24 24"><path d="M5 12h12.5M12.5 6.5 18 12l-5.5 5.5" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2"/></svg>';
+const atlasAction = entry => entry.kind === 'game' ? 'Explore this game' : 'Explore this activity';
+// The map card (inside the map's own article, assets/atlas-map.js): the landing card's anatomy, its
+// status at the point of action, and a link to the detail in place of "See how to play".
+function atlasMapCard(g) {
+  const e = atlasData().find(x => x.id === g.id), m = g.map;
+  return `<div class="moment-window"><img class="moment-art" src="${esc(e.art)}" alt="${esc(m.alt)}" width="800" height="447" loading="lazy" decoding="async"></div>
+      <p class="beyond-type atlas-type ts-label"><svg aria-hidden="true" viewBox="0 0 24 24">${e.icon}</svg>${esc(m.type)}</p>
+      <h3 class="moment-title ts-h4">${esc(m.label)}</h3>
+      <p class="atlas-place ts-small">${esc(m.place)}</p>
+      <p class="moment-copy">${esc(m.intro)}</p>
+      <ul class="atlas-facts ts-small">${m.facts.map(f => `<li>${esc(f)}</li>`).join('')}</ul>
+      <a class="moment-foot" href="#atlas/${esc(g.id)}" aria-label="${esc(`Explore this game: ${m.label}. ${atlasStatus.game[0]}.`)}"><span aria-hidden="true" class="moment-disc">${goIcon}</span><span class="moment-foot-text"><span class="moment-label">Explore this game</span><span class="ap-foot-meta ts-small">${esc(atlasStatus.game[0])}</span></span></a>`;
+}
+function atlasCard(e) {
+  return `<li class="moment convo-card app-card ap-card" data-entry="${esc(e.id)}" data-kind="${e.kind}">
+<div aria-hidden="true" class="moment-window${e.art ? '' : ' ap-card-icon'}">${e.art ? `<img alt="" class="moment-art" decoding="async" loading="lazy" src="${esc(e.art)}"/>` : `<svg viewBox="0 0 24 24">${e.artIcon}</svg>`}</div>
+<p class="app-type ts-label"><svg aria-hidden="true" viewBox="0 0 24 24">${e.icon}</svg>${esc(e.type)}</p>
+<h3 class="moment-title">${esc(e.name)}</h3>
+<p class="ap-place ts-small">${e.geo ? '' : '<span class="convo-vh">Where: </span>'}${esc(e.place)}</p>
+<p class="moment-copy">${esc(e.copy)}</p>
+<ul class="atlas-facts ts-small" aria-label="At a glance">${e.facts.map(f => `<li>${esc(f)}</li>`).join('')}</ul>
+<div class="app-foot"><a aria-label="${esc(`${atlasAction(e)}: ${e.name}. ${atlasStatus[e.kind][0]}.`)}" class="moment-foot" href="#atlas/${esc(e.id)}"><span aria-hidden="true" class="moment-disc">${goIcon}</span><span class="moment-foot-text"><span class="moment-label">${esc(atlasAction(e))}</span><span class="app-foot-meta ts-small">${esc(atlasStatus[e.kind][0])}</span></span></a></div>
+</li>`;
+}
+function mountAtlasMap() {
+  if (atlasMap || !window.FarawayAtlasMap) return;
+  const games = atlasData().filter(e => e.geo).map(e => e.record);
+  atlasMap = window.FarawayAtlasMap.mount($('#atlas-map'), {
+    games, selected: D.atlas.map.selected, art: window.FarawayAtlasMap.art,
+    cardBody: atlasMapCard, cardClass: 'ap-map-card', label: 'Choose a game on the map',
+  });
+}
+const plural = (n, one, many) => `${n || 'No'} ${n === 1 ? one : many}`;
+function renderAtlas() {
+  // A direct link can arrive before the map's script has run (it loads after this one).
+  if (!window.FarawayAtlasMap) { document.addEventListener('DOMContentLoaded', () => { if (view === 'atlas') { renderAtlas(); syncAtlasDetail(location.hash.split('/')[1], false); } }, {once: true}); return; }
+  mountAtlasMap();
+  const all = atlasData(), hits = all.filter(atlasMatches), onMap = hits.filter(e => e.geo), off = hits.filter(e => !e.geo);
+  const filtered = atlasFiltered(), records = atlasRecordMatches();
+  // Controls show the state.
+  $('#atlas-search').value !== atlas.q && ($('#atlas-search').value = atlas.q);
+  $$('[data-atlas-view]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.atlasView === atlas.view)));
+  $$('[data-atlas-cat]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.atlasCat === atlas.cat)));
+  $$('[data-atlas-age]').forEach(b => b.setAttribute('aria-pressed', String((+b.dataset.atlasAge || null) === atlas.age)));
+  $$('[data-atlas-prep]').forEach(b => b.setAttribute('aria-pressed', String(Boolean(b.dataset.atlasPrep) === atlas.prep)));
+  const badge = [atlas.age && `Age ${atlas.age}`, atlas.prep && 'No prep'].filter(Boolean);
+  $('#atlas-filter-badge').hidden = !badge.length;
+  $('#atlas-filter-badge').textContent = badge.length > 1 ? String(badge.length) : badge[0] || '';
+  $('#atlas-filter-toggle').setAttribute('aria-label', badge.length ? `Filters, ${[atlas.age && `age ${atlas.age}`, atlas.prep && 'nothing to prepare'].filter(Boolean).join(' and ')} selected` : 'Filters');
+  $('#atlas-map-pane').hidden = atlas.view !== 'map';
+  $('#atlas-browse-pane').hidden = atlas.view !== 'browse';
+  // The count says what is shown in this view.
+  const what = atlas.cat === 'all' ? '' : ` for ${atlasCats[atlas.cat]}`;
+  $('#atlas-count').textContent = atlas.view === 'map'
+    ? (filtered ? `${plural(onMap.length, 'game', 'games')} of ${all.filter(e => e.geo).length} on the map${what}` : `${plural(onMap.length, 'game', 'games')} on the map`)
+    : (filtered ? `${hits.length} of ${plural(all.length, 'game and activity', 'games and activities')}${what}` : plural(all.length, 'game and activity', 'games and activities'));
+  $('#atlas-clear').hidden = !filtered;
+  // Map: only the games that match; the choice stays when it still matches.
+  atlasMap?.filter(new Set(onMap.map(e => e.id)));
+  const empty = $('#atlas-map-empty');
+  empty.hidden = onMap.length > 0;
+  if (!onMap.length) empty.innerHTML = `<div class="app-empty ap-empty"><p class="ts-h4">No game on the map matches.</p><p>${off.length ? `${plural(off.length, 'Faraway example matches', 'Faraway examples match')} in Browse.` : records.length ? `${plural(records.length, 'research record matches', 'research records match')} under About the Atlas.` : 'Try another word, or clear the search and filters.'}</p><div class="ap-empty-actions">${off.length ? '<button class="app-pill" data-atlas-view="browse" type="button">Show in Browse</button>' : ''}<button class="app-pill" data-atlas-reset="" type="button">Clear search and filters</button></div></div>`;
+  const offmap = $('#atlas-offmap');
+  offmap.hidden = !off.length || !onMap.length;
+  if (off.length) offmap.innerHTML = `<span>${plural(off.length, 'more idea has', 'more ideas have')} no place on the map: ${off.length === 1 ? 'a Faraway example' : 'Faraway examples'} for ages 3 to 5.</span> <button class="ap-link" data-atlas-view="browse" type="button">See ${off.length === 1 ? 'it' : 'them'} in Browse</button>`;
+  // Browse: every matching entry, games first.
+  $('#atlas-grid').innerHTML = hits.length ? hits.map(atlasCard).join('')
+    : `<li class="app-empty ap-empty"><p class="ts-h4">Nothing matches yet.</p><p>${records.length ? `No game or activity matches, but ${plural(records.length, 'research record does', 'research records do')}. Research records are not ready to play.` : `No game or activity matches${atlas.q.trim() ? ` “${esc(atlas.q.trim())}”` : ''}${atlas.cat !== 'all' ? ` for ${esc(atlasCatNames[atlas.cat])}` : ''}${atlas.age ? ` at age ${atlas.age}` : ''}${atlas.prep ? ' with nothing to prepare' : ''}. Try another word or kind.`}</p><div class="ap-empty-actions">${records.length ? '<a class="app-pill" href="#atlas-about">See the research records</a>' : ''}<button class="app-pill" data-atlas-reset="" type="button">Clear search and filters</button></div></li>`;
+  renderAtlasRecords();
+}
+function renderAtlasRecords() {
+  const list = atlasRecords(), culture = atlas.source === 'culture';
+  $$('[data-atlas-source]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.atlasSource === atlas.source)));
+  $('#atlas-source-note').textContent = culture
+    ? `${plural(list.length, 'recovered cultural reading record', 'recovered cultural reading records')}. Records of traditions, not activities to play.`
+    : `${plural(list.length, 'recovered research record', 'recovered research records')}. No publication or play approval is implied.`;
+  $('#atlas-records').innerHTML = list.map(r => {
+    const kind = culture ? 'culture' : r.map ? 'game' : 'research';
+    const where = r.region || (r.reportedPlaces && r.reportedPlaces !== 'Location not recorded' ? r.reportedPlaces : 'Place not recorded');
+    return `<li class="ap-record"><div class="ap-record-text"><h4 class="ap-record-name">${esc(r.name)}${r.de && r.de !== r.name ? ` <span lang="de">· ${esc(r.de)}</span>` : ''}</h4><p class="ts-small">${esc(r.category)} · ${esc(where)}</p><p class="ap-record-status ts-small">${esc(atlasStatus[kind][0])}</p></div><a aria-label="${esc(`View record: ${r.name}`)}" class="ap-record-open" href="#atlas/${esc(r.id)}">View record<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h12.5M12.5 6.5 18 12l-5.5 5.5"/></svg></a></li>`;
+  }).join('');
+}
+const atlasSteps = text => String(text || '').split(/(?<=[.!?”])\s+(?=[A-Z“])/).map(s => s.trim()).filter(Boolean);
+/* The detail's content, from the same records as the cards. A game: its draft rules as steps, the
+   story and sources folded; an example: Today's detail of the same experience (or the pack's
+   activity) with its draft rules; a record: a research summary, never a ready-to-play set. */
+function atlasModel(id) {
+  const entry = atlasData().find(e => e.id === id);
+  const research = !entry && D.atlas.activities.find(a => a.id === id);
+  const culture = !entry && !research && D.atlas.culturalReading.find(a => a.id === id);
+  const refs = preparedFiles.atlasReferences ? {kind: 'link', href: href(preparedFiles.atlasReferences), download: 'Faraway-Atlas-entry-references.md', label: 'Download the entry references', meta: 'Where the Atlas records come from · Markdown'} : null;
+  if (entry?.kind === 'game') {
+    const a = entry.record, note = String(a.note || '');
+    const cut = note.indexOf('Checked against');
+    const story = (cut > 0 ? note.slice(0, cut) : note).trim();
+    const checked = cut > 0 ? note.slice(cut).trim() : '';
+    return {
+      id, kind: 'atlas-game', title: a.name, description: a.description, place: a.map.place,
+      art: {src: entry.art}, type: {icon: entry.icon, label: a.map.type},
+      notice: {label: atlasStatus.game[1], text: atlasStatus.game[2]},
+      meta: [...a.map.facts.slice(0, 2), a.time || (a.timeMin ? `${a.timeMin}–${a.timeMax} min` : ''), a.setting ? (/outdoors/.test(a.setting) && /indoors/.test(a.setting) ? 'Outdoors or indoors' : /outdoors/.test(a.setting) ? 'Outdoors' : 'Indoors') : ''].filter(Boolean),
+      before: {heading: 'Before you begin', text: [a.materials === 'None' ? 'Nothing to prepare.' : `You need: ${a.materials.charAt(0).toLowerCase() + a.materials.slice(1)}.`, a.adaptation]},
+      howto: {heading: 'How to play', note: 'Draft rules, written from the sources below.', steps: atlasSteps(a.rules)},
+      story: story ? {summary: 'The story behind the game', text: [story]} : null,
+      sources: a.sources?.length ? {summary: 'Sources & references', text: [checked], items: a.sources} : null,
+      actions: {primary: {kind: 'link', href: '#atlas', action: `show:${id}`, label: 'Show on the map', meta: a.map.place}},
+    };
+  }
+  if (entry?.kind === 'example') {
+    const s = entry.record;
+    const base = E[id] && todayCopy[id] ? experienceModel(id) : {
+      id, kind: 'travel', title: s.name, description: s.description, art: entry.art ? {src: entry.art} : {icon: entry.artIcon}, type: {icon: entry.icon, label: entry.type},
+      meta: [`Ages ${s.age} (draft)`, s.time, s.materials],
+      before: {heading: 'Before you begin', text: [s.adaptation]},
+      actions: {primary: {kind: 'link', href: '#train', label: 'See the travel pack', meta: 'Prepare before travelling'}},
+    };
+    return {...base,
+      notice: {label: atlasStatus.example[1], text: atlasStatus.example[2]},
+      howto: {heading: 'How to play', note: 'Draft. The steps may change after review.', steps: atlasSteps(s.rules)},
+      sources: {summary: 'Sources & references', text: [String(s.sourceLabel).replace(/^Sprint 01 original/, 'Original').replace(/^Original situational/, 'Original situational')]}};
+  }
+  if (research) {
+    const age = research.age || (research.ageMin ? `${research.ageMin}–${research.ageMax}` : '');
+    const players = research.groupMin ? (research.groupMax ? `${research.groupMin}–${research.groupMax} players` : `${research.groupMin} or more players`) : '';
+    const time = research.time || (research.timeMin ? `${research.timeMin}–${research.timeMax} min` : '');
+    return {
+      id, kind: 'atlas-research', title: research.name, description: research.description,
+      place: research.reportedPlaces === 'Location not recorded' ? 'Place not recorded' : research.reportedPlaces,
+      art: {icon: atlasRecordIcon}, type: {icon: atlasRecordIcon, label: `Research record · ${research.category}`},
+      notice: {label: atlasStatus.research[1], text: atlasStatus.research[2]},
+      meta: [age && `Ages ${age} (as recorded)`, players, time].filter(Boolean),
+      howto: {heading: 'Research summary', note: 'As recorded in the research sample. Not a reviewed set of instructions.', text: [research.rules, research.adaptation && `Recorded adaptation: ${research.adaptation}`].filter(Boolean)},
+      sources: {summary: 'Sources & references', text: [`Source as recorded: ${research.sourceLabel}.`, research.note].filter(Boolean)},
+      actions: {primary: refs},
+    };
+  }
+  if (culture) return {
+    id, kind: 'atlas-culture', title: culture.name, description: culture.description, place: culture.region,
+    art: {icon: atlasRecordIcon}, type: {icon: atlasRecordIcon, label: `Cultural reading · ${culture.category}`},
+    notice: {label: atlasStatus.culture[1], text: atlasStatus.culture[2]},
+    sources: {summary: 'Sources & references', text: [`Source as recorded: ${culture.source}.`]},
+    actions: {primary: refs},
+  };
+  return null;
+}
+// Opening from the page (a card, the map card, a record) adds a step to history, so Back closes the
+// detail; a detail reached any other way closes to #atlas. The opener is the link that was used.
+function syncAtlasDetail(id, fromAtlas) {
+  // Before the map's script has run, renderAtlas() calls this again once it has.
+  if (!detail || !window.FarawayAtlasMap) return;
+  const model = id && atlasModel(id);
+  if (model) {
+    const scope = atlas.view === 'map' ? '#atlas-map-pane' : '#atlas-browse-pane';
+    const link = $(`${scope} a[href="#atlas/${id}"]`) || $(`#atlas-records a[href="#atlas/${id}"]`);
+    const opener = link?.offsetParent ? link : $('#ap-title');
+    if (!detail.isOpen) detailBack = fromAtlas;
+    setAtlasFilter(false);
+    detail.open(model, {opener, origin: link?.offsetParent ? link.closest('.moment, .ap-record') : null});
+    document.title = `${model.title} — Faraway V3`;
+  } else if (detail.isOpen) {
+    const show = atlasShow;
+    atlasShow = null;
+    detail.close({restoreFocus: !show});
+    if (show) {
+      // "Show on the map": the map view, that game chosen and focused, any filter that hid it cleared.
+      atlas.view = 'map';
+      sessionStorage.setItem('lgf-atlas-view', 'map');
+      if (!atlasMatches(atlasData().find(e => e.id === show))) Object.assign(atlas, {q: '', cat: 'all', age: null, prep: false});
+      renderAtlas();
+      atlasMap?.select(show);
+      requestAnimationFrame(() => { $('#atlas-map').scrollIntoView({block: 'center', behavior: 'instant'}); atlasMap?.focus(); });
+    }
+  }
+}
+function showAtlas(id) { go('atlas/' + id); }
+const atlasFilterToggle = $('#atlas-filter-toggle'), atlasFilterPanel = $('#atlas-filter-panel');
+function setAtlasFilter(open, returnFocus = false) {
+  atlasFilterPanel.hidden = !open;
+  atlasFilterToggle.setAttribute('aria-expanded', String(open));
+  if (open) atlasFilterPanel.querySelector('[aria-pressed=true]')?.focus();
+  else if (returnFocus) atlasFilterToggle.focus();
+}
+atlasFilterToggle.addEventListener('click', () => setAtlasFilter(atlasFilterPanel.hidden));
+atlasFilterPanel.addEventListener('keydown', event => { if (event.key === 'Escape') { event.stopPropagation(); setAtlasFilter(false, true); } });
+atlasFilterToggle.addEventListener('keydown', event => { if (event.key === 'Escape' && !atlasFilterPanel.hidden) { event.stopPropagation(); setAtlasFilter(false); } });
+document.addEventListener('pointerdown', event => { if (!atlasFilterPanel.hidden && !event.target.closest('.ap-filter')) setAtlasFilter(false); });
+atlasFilterPanel.addEventListener('focusout', event => { if (event.relatedTarget && !event.relatedTarget.closest('.ap-filter')) setAtlasFilter(false); });
+$('#atlas-search').addEventListener('input', event => { atlas.q = event.target.value; renderAtlas(); });
+$('#atlas-search').addEventListener('keydown', event => { if (event.key === 'Escape' && event.target.value) { event.stopPropagation(); atlas.q = ''; renderAtlas(); } });
+$('#route-atlas').addEventListener('click', event => {
+  const b = event.target.closest('button');
+  if (!b) return;
+  const d = b.dataset;
+  if (d.atlasView) {
+    const moveFocus = !b.closest('.ap-views');
+    atlas.view = d.atlasView;
+    sessionStorage.setItem('lgf-atlas-view', atlas.view);
+    renderAtlas();
+    // From a note or an empty state, focus goes to the switch that now shows the view.
+    if (moveFocus) $(`.ap-views [data-atlas-view=${atlas.view}]`).focus();
+  } else if (d.atlasCat) { atlas.cat = d.atlasCat; renderAtlas(); }
+  else if ('atlasAge' in d) { atlas.age = +d.atlasAge || null; renderAtlas(); }
+  else if ('atlasPrep' in d) { atlas.prep = Boolean(d.atlasPrep); renderAtlas(); }
+  else if ('atlasReset' in d || b.id === 'atlas-clear') {
+    Object.assign(atlas, {q: '', cat: 'all', age: null, prep: false});
+    renderAtlas();
+    $('#atlas-search').focus();
+  } else if (d.atlasSource) { atlas.source = d.atlasSource; renderAtlasRecords(); }
+});
 /* ---------- Refinement 13.3 / 13.3.1: Our World ----------
    The six chapters as doorways in reading order (Story Chapter): the chapter's own illustration in
    a tall doorway, its number on a sun stone at the door's foot, the title with an arrow, one teaser.
@@ -572,7 +861,7 @@ function renderTrain() {
     : 'The offline ZIP is unavailable in this copy.';
 }
 function renderMy(){$('#saved-list').innerHTML=data.saved.length?data.saved.map(id=>`<div class="session-item"><img src="${href(art(E[id].art))}" alt=""><div><h4>${esc(E[id].title)}</h4><span class="small">${fmt(E[id].duration)} · prepared audio</span></div><button class="btn primary" data-play="${id}">▶ Play</button><button class="btn" data-remove="${id}">Remove</button></div>`).join(''):'<p class="muted">Save an adventure to find it here next time.</p><a class="btn" href="#today" style="margin-top:12px">Find an adventure</a>';$('#intention').value=data.intention;$('#rhythm').value=data.rhythm}$('#save-intention').onclick=()=>{data.intention=$('#intention').value;data.rhythm=$('#rhythm').value;save();$('#my-status').textContent=notice()};$('#clear-intention').onclick=()=>{data.intention='';data.rhythm=rhythms[0];save();renderMy();$('#my-status').textContent='Intention cleared.'};$('#reset-local').onclick=()=>{if(confirm('Reset saved adventures, age and intention on this browser?')){data=defaults();save();renderMy();$('#my-status').textContent='Preview data reset.'}};$('#export-local').onclick=()=>{const u=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));let a=document.createElement('a');a.href=u;a.download='faraway-preview-preferences.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)};$('#import-local').onchange=async ev=>{try{const f=ev.target.files[0];if(!f||f.size>20000)throw Error();data=validate(JSON.parse(await f.text()));save();renderMy();$('#my-status').textContent='Imported. '+notice()}catch{$('#my-status').textContent='Could not import. Choose a valid Faraway preview JSON.'}ev.target.value=''};
-$('#menu').onclick=()=>$('#navlinks').classList.contains('open')?closeMenu(true):openMenu();$('#atlas-search').oninput=renderAtlas;$('#atlas-category').onchange=renderAtlas;$('#atlas-clear').onclick=()=>{$('#atlas-search').value='';$('#atlas-category').value='all';renderAtlas()};document.addEventListener('click',e=>{let b=e.target.closest('button');if(!b)return;let d=b.dataset;if(d.play){go('experience/'+d.play);start(d.play)}else if(d.introPlay)toggleAudio(d.introPlay);else if(d.age){data.age=data.age===+d.age?null:+d.age;save();renderAge()}else if(d.context){filter=d.context;renderToday()}else if(d.mode){mode=d.mode;$('#atlas-category').value='all';renderAtlas()}else if(d.atlasId)showAtlas(d.atlasId,d.atlasMode);else if(d.worldId)showWorld(d.worldId,b);else if(d.close){document.getElementById(d.close).hidden=true;/* Refinement 13.3: back to the chapter that opened it. */if(d.close==="world-detail"){$$('#world-chapters [data-world-id]').forEach(x=>x.setAttribute('aria-expanded','false'));if(worldReturn?.isConnected)worldReturn.focus()}}else if(d.remove){data.saved=data.saved.filter(id=>id!==d.remove);save();renderMy()}});
+$('#menu').onclick=()=>$('#navlinks').classList.contains('open')?closeMenu(true):openMenu();document.addEventListener('click',e=>{let b=e.target.closest('button');if(!b)return;let d=b.dataset;if(d.play){go('experience/'+d.play);start(d.play)}else if(d.introPlay)toggleAudio(d.introPlay);else if(d.age){data.age=data.age===+d.age?null:+d.age;save();renderAge()}else if(d.context){filter=d.context;renderToday()}else if(d.atlasId)showAtlas(d.atlasId);else if(d.worldId)showWorld(d.worldId,b);else if(d.close){document.getElementById(d.close).hidden=true;/* Refinement 13.3: back to the chapter that opened it. */if(d.close==="world-detail"){$$('#world-chapters [data-world-id]').forEach(x=>x.setAttribute('aria-expanded','false'));if(worldReturn?.isConnected)worldReturn.focus()}}else if(d.remove){data.saved=data.saved.filter(id=>id!==d.remove);save();renderMy()}});
 
 /* ---------- Refinement 01: header menu, hero cover, narrated discovery layer ---------- */
 function reducedMotion() {
@@ -1035,7 +1324,15 @@ registerMoments($$('#route-home [data-moment]'));
 if (window.createExperienceDetail) detail = window.createExperienceDetail({
   layer: $('#experience-detail'),
   hooks: {
-    onRender: container => registerMoments([...container.querySelectorAll('[data-moment]')]),
+    onRender: container => {
+      registerMoments([...container.querySelectorAll('[data-moment]')]);
+      // 13.2: "Show on the map" closes the detail and chooses that game on the Atlas's map.
+      container.querySelector('[data-xd-action^="show:"]')?.addEventListener('click', event => {
+        event.preventDefault();
+        atlasShow = event.currentTarget.dataset.xdAction.slice(5);
+        closeTodayDetail();
+      });
+    },
     onClose: closeTodayDetail,
     onSave: m => {
       data.saved = data.saved.includes(m.id) ? data.saved.filter(id => id !== m.id) : [...data.saved, m.id];
@@ -1047,7 +1344,7 @@ if (window.createExperienceDetail) detail = window.createExperienceDetail({
     playhead: m => ({active: playing === m.trackId && !finished(), position: clipTime(), error: playing === m.trackId ? audioError : ''}),
   },
 });
-renderIntros();renderSong();renderWorld();renderTrain();
+renderIntros();renderSong();renderWorld();renderTrain();registerMoments($$('#route-atlas [data-moment]'));
 bindPreparedFiles();
 let conversation = null;
 if (window.FARAWAY_ASSISTANT && window.FARAWAY_MEDIA) {

@@ -36,10 +36,11 @@
   const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
   let count = 0;
 
-  function card(g, on) {
+  // The landing card's contents. An instance may bring its own (mount option cardBody), for the
+  // Atlas of Play page (Refinement 13.2); the article around it, and how it changes, stay the same.
+  function landingBody(g) {
     const m = g.map;
-    return `<article class="moment convo-card atlas-card${on ? ' is-current' : ''}" data-game="${esc(g.id)}"${on ? '' : ' inert aria-hidden="true"'}>
-      <div class="moment-window"><img class="moment-art" src="assets/atlas/game-${esc(m.art)}.webp" alt="${esc(m.alt)}" width="800" height="447" loading="lazy" decoding="async"></div>
+    return `<div class="moment-window"><img class="moment-art" src="assets/atlas/game-${esc(m.art)}.webp" alt="${esc(m.alt)}" width="800" height="447" loading="lazy" decoding="async"></div>
       <p class="beyond-type atlas-type ts-label"><svg aria-hidden="true" viewBox="0 0 24 24">${ICONS[m.icon] || ''}</svg>${esc(m.type)}</p>
       <h3 class="moment-title ts-h4">${esc(m.label)}</h3>
       <p class="atlas-place ts-small">${esc(m.place)}</p>
@@ -48,11 +49,18 @@
       <button class="moment-foot" type="button" data-atlas-id="${esc(g.id)}" data-atlas-mode="research" aria-label="See how to play ${esc(m.label)}">
         <span aria-hidden="true" class="moment-disc">${ARROW}</span>
         <span class="moment-foot-text"><span class="moment-label">See how to play</span></span>
-      </button>
+      </button>`;
+  }
+  function card(g, on, body, extra) {
+    return `<article class="moment convo-card atlas-card${extra ? ` ${extra}` : ''}${on ? ' is-current' : ''}" data-game="${esc(g.id)}"${on ? '' : ' inert aria-hidden="true"'}>
+      ${body(g)}
     </article>`;
   }
 
-  function mount(root, { games, selected, art }) {
+  /* Options beyond the landing's: cardBody(g) and cardClass for the card, label for the map's
+     radio group. The returned filter(ids) shows only the games in ids (null: all); a choice that no
+     longer matches moves to the first one shown, west to east; with none shown, the card leaves. */
+  function mount(root, { games, selected, art, cardBody = landingBody, cardClass = '', label = 'Choose a game on the world map' }) {
     if (!root || !games?.length) return null;
     const uid = `atlas-${++count}`;
     // West to east: the order of the arrow keys and of the list of names.
@@ -73,7 +81,7 @@
           </picture>
           <svg class="atlas-trail" aria-hidden="true" focusable="false"><defs><mask id="${uid}-m" maskUnits="userSpaceOnUse" x="0" y="0" width="4000" height="3000"><path pathLength="1"/></mask></defs><path mask="url(#${uid}-m)"/></svg>
         </div>
-        <div class="atlas-spots" role="radiogroup" aria-label="Choose a game on the world map">
+        <div class="atlas-spots" role="radiogroup" aria-label="${esc(label)}">
           ${list.map((g, i) => {
             const p = project(g.map.lon, g.map.lat);
             return radio(g, i, 'atlas-spot', `<span class="atlas-token" aria-hidden="true">${SUN}<img src="assets/atlas/token-${esc(g.map.art)}.webp" alt="" width="288" height="288" loading="lazy" decoding="async"></span><span class="atlas-name ts-label" aria-hidden="true">${esc(g.map.label)}</span>`, ` style="--x:${p.x.toFixed(4)};--y:${p.y.toFixed(4)};--n:${i}"`);
@@ -83,7 +91,7 @@
       <div class="atlas-index" role="radiogroup" aria-label="Choose a game by name">
         ${list.map((g, i) => radio(g, i, 'atlas-index-name', esc(g.map.label))).join('')}
       </div>
-      <div class="atlas-cards">${list.map((g, i) => card(g, i === current)).join('')}</div>
+      <div class="atlas-cards">${list.map((g, i) => card(g, i === current, cardBody, cardClass)).join('')}</div>
       <p class="convo-vh" role="status" aria-live="polite"></p>`;
 
     const groups = [...root.querySelectorAll('[role=radiogroup]')];
@@ -95,8 +103,9 @@
 
     /* The dotted path from the card to the chosen place. Drawn from the two real boxes, so it fits
        every width; where the card sits below the map there is no path (CSS hides it). */
+    let shown = list.map(() => true);
     function draw(animate) {
-      if (getComputedStyle(trail).display === 'none') return;
+      if (getComputedStyle(trail).display === 'none' || !shown[current]) return;
       const s = stage.getBoundingClientRect();
       const c = cards[current].getBoundingClientRect();
       const t = groups[0].children[current].querySelector('.atlas-token').getBoundingClientRect();
@@ -149,19 +158,47 @@
       });
       group.addEventListener('keydown', (e) => {
         if (e.altKey || e.ctrlKey || e.metaKey) return;
-        const to = { ArrowRight: current + 1, ArrowDown: current + 1, ArrowLeft: current - 1, ArrowUp: current - 1, Home: 0, End: list.length - 1 }[e.key];
-        if (to === undefined) return;
+        const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1, Home: 1, End: -1 }[e.key];
+        if (step === undefined) return;
         e.preventDefault();
+        // The next game that is shown; Home and End start from the ends.
+        let to = e.key === 'Home' ? -1 : e.key === 'End' ? list.length : current;
+        for (let n = 0; n < list.length; n++) {
+          to = (to + step + list.length) % list.length;
+          if (shown[to]) break;
+        }
         select(to, { focus: group });
       });
     });
 
+    function filter(ids) {
+      shown = list.map((g) => !ids || ids.has(g.id));
+      groups.forEach((group) => [...group.children].forEach((b, n) => { b.hidden = !shown[n]; }));
+      const none = !shown.some(Boolean);
+      root.classList.toggle('is-empty', none);
+      if (!none && !shown[current]) select(shown.indexOf(true), { quiet: true });
+      draw(false);
+      return none ? null : list[current].id;
+    }
+
     new ResizeObserver(() => draw(false)).observe(stage);
     draw(false);
-    return { select: (id) => select(list.findIndex((g) => g.id === id), { quiet: true }), get selected() { return list[current].id; } };
+    return {
+      select: (id) => select(list.findIndex((g) => g.id === id), { quiet: true }),
+      filter,
+      get selected() { return shown[current] ? list[current].id : null; },
+      // The chosen game's place on the map, to give it focus (the Atlas page's "Show on the map").
+      focus: () => groups.find((g) => g.offsetParent)?.children[current]?.focus({ preventScroll: true }),
+    };
   }
 
-  window.FarawayAtlasMap = { mount, project };
+  // The painted sheet, shared by every instance.
+  const ART = {
+    alt: 'An illustrated paper-cut world map with mountains, forests, deserts and wide seas.',
+    wide: [960, 1376, 1920, 2752].map((w) => [w, `assets/atlas/map-${w}.webp`]),
+    phone: [720, 1080].map((w) => [w, `assets/atlas/map-phone-${w}.webp`]),
+  };
+  window.FarawayAtlasMap = { mount, project, icons: ICONS, art: ART };
 
   // The landing page section.
   const root = document.querySelector('[data-atlas-map]');
@@ -171,11 +208,7 @@
     window.FarawayAtlasMap.landing = mount(root, {
       games: atlas.map.games.map((id) => atlas.activities.find((a) => a.id === id)).filter(Boolean),
       selected: atlas.map.selected,
-      art: {
-        alt: 'An illustrated paper-cut world map with mountains, forests, deserts and wide seas.',
-        wide: [960, 1376, 1920, 2752].map((w) => [w, `assets/atlas/map-${w}.webp`]),
-        phone: [720, 1080].map((w) => [w, `assets/atlas/map-phone-${w}.webp`]),
-      },
+      art: ART,
     });
   }
 })();

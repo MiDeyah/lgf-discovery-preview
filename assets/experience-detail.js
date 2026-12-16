@@ -28,7 +28,14 @@
                 guide: {summary, intro, parts: [{title, text}]}},  materials, printables, guides
       transcript: {summary, note, chapters: [{start, speaker, text, pause}]},
       about: {summary, text: [paragraphs], note},                  background for grown-ups
-      actions: {primary: {kind: 'play', trackId, label, meta, note} | {kind: 'link', href, label, meta},
+     Atlas slots (Refinement 13.2), used by Atlas of Play entries only:
+      art: {icon: '<svg inner>'}                                   a quiet category picture when no art exists
+      place: 'Played in Ghana'                                     regional or cultural association
+      notice: {label, text}                                        status disclosure (draft, research only)
+      howto: {heading, note, steps: [..]} | {heading, note, text: [paragraphs]}
+      story: {summary, text: [paragraphs]}                         folded: the story behind the game
+      sources: {summary, text: [paragraphs], items: [{title, publisher, url}], note}   folded
+      actions: {primary: {kind: 'play', trackId, label, meta, note} | {kind: 'link', href, label, meta, download, action},
                 save: {saved} | null, download: {href, filename} | null, restart: true|false},
       status: 'Audio unavailable in this copy.'}                   shown instead of the action */
 (() => {
@@ -41,6 +48,7 @@
   const icon = {
     close: '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg>',
     play: '<svg class="i-play" viewBox="0 0 24 24"><path d="M8.5 6.2v11.6a.8.8 0 0 0 1.2.7l9.3-5.8a.8.8 0 0 0 0-1.4L9.7 5.5a.8.8 0 0 0-1.2.7Z"/></svg><svg class="i-pause" viewBox="0 0 24 24"><rect height="13" rx="1.2" width="3.6" x="7" y="5.5"/><rect height="13" rx="1.2" width="3.6" x="13.4" y="5.5"/></svg>',
+    save: '<svg class="i-go" viewBox="0 0 24 24"><path d="M12 4.5v10.5M7.5 10.5 12 15l4.5-4.5M6 19.5h12" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2"/></svg>',
     go: '<svg class="i-go" viewBox="0 0 24 24"><path d="M5 12h12.5M12.5 6.5 18 12l-5.5 5.5" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2"/></svg>',
     heart: '<svg aria-hidden="true" class="xd-heart" viewBox="0 0 24 24"><path d="M12 20.2s-7.8-4.6-7.8-10.1A4.4 4.4 0 0 1 12 7.4a4.4 4.4 0 0 1 7.8 2.7c0 5.5-7.8 10.1-7.8 10.1Z"/></svg>',
     download: '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 4v11M7.5 10.8 12 15.3l4.5-4.5M5 19.5h14"/></svg>',
@@ -54,13 +62,28 @@
     const h = n => `h${Math.min(6, level + n)}`;
     const id = `xd-${++uid}`;
     const parts = [];
-    parts.push(`<div class="xd-art moment-window" aria-hidden="true">${model.art?.src ? `<img alt="" class="moment-art" decoding="async" src="${esc(model.art.src)}"${model.art.position ? ` style="object-position:${esc(model.art.position)}"` : ''}/>` : ''}<span class="moment-progress"></span></div>`);
+    parts.push(`<div class="xd-art moment-window${model.art?.icon && !model.art.src ? ' xd-art--icon' : ''}" aria-hidden="true">${model.art?.src ? `<img alt="" class="moment-art" decoding="async" src="${esc(model.art.src)}"${model.art.position ? ` style="object-position:${esc(model.art.position)}"` : ''}/>` : model.art?.icon ? `<svg class="xd-art-icon" viewBox="0 0 24 24">${model.art.icon}</svg>` : ''}<span class="moment-progress"></span></div>`);
     parts.push('<div class="xd-body">');
     if (model.type) parts.push(`<p class="app-type ts-label"><svg aria-hidden="true" viewBox="0 0 24 24">${model.type.icon || ''}</svg>${esc(model.type.label)}</p>`);
     parts.push(`<${h(0)} class="xd-title ts-h3" id="${id}-title">${esc(model.title)}</${h(0)}>`);
     if (model.description) parts.push(`<p class="xd-lede ts-lede">${esc(model.description)}</p>`);
+    if (model.place) parts.push(`<p class="xd-place"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2.8a7 7 0 0 0-7 7c0 4.9 5.2 10 6.3 11a1 1 0 0 0 1.4 0c1.1-1 6.3-6.1 6.3-11a7 7 0 0 0-7-7Zm0 4.4a2.6 2.6 0 1 1 0 5.2 2.6 2.6 0 0 1 0-5.2Z"/></svg><span>${esc(model.place)}</span></p>`);
+    if (model.notice) parts.push(`<p class="xd-notice"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M15.7 3.6a2.2 2.2 0 0 1 3.1 0l1.6 1.6a2.2 2.2 0 0 1 0 3.1L9.6 19.1l-5.1 1.4a.8.8 0 0 1-1-1l1.4-5.1Z"/></svg><span><strong>${esc(model.notice.label)}</strong> ${esc(model.notice.text || '')}</span></p>`);
     if (model.meta?.length) parts.push(`<ul class="xd-meta" aria-label="At a glance">${model.meta.map(m => `<li>${esc(m)}</li>`).join('')}</ul>`);
     if (model.before) parts.push(`<section class="xd-before" aria-labelledby="${id}-before"><${h(1)} class="ts-h4" id="${id}-before">${esc(model.before.heading)}</${h(1)}>${model.before.text.map(t => `<p>${esc(t)}</p>`).join('')}</section>`);
+    if (model.howto) {
+      const t = model.howto;
+      parts.push(`<section class="xd-howto" aria-labelledby="${id}-howto"><${h(1)} class="ts-h4" id="${id}-howto">${esc(t.heading)}</${h(1)}>${t.note ? `<p class="xd-note ts-small">${esc(t.note)}</p>` : ''}${t.steps?.length ? `<ol class="xd-steps">${t.steps.map(step => `<li>${esc(step)}</li>`).join('')}</ol>` : ''}${(t.text || []).map(p => `<p>${esc(p)}</p>`).join('')}</section>`);
+    }
+    if (model.story || model.sources) {
+      parts.push('<div class="xd-more xd-provenance">');
+      if (model.story) parts.push(disclosure(`${id}-story`, model.story.summary, model.story.text.map(t => `<p>${esc(t)}</p>`).join(''), 'story'));
+      if (model.sources) {
+        const r = model.sources;
+        parts.push(disclosure(`${id}-sources`, r.summary, `${(r.text || []).map(t => `<p>${esc(t)}</p>`).join('')}${r.items?.length ? `<ul class="xd-sources">${r.items.map(item => `<li><a href="${esc(item.url)}" rel="noopener" target="_blank">${esc(item.title)}<span class="convo-vh"> (opens in a new tab)</span></a>${item.publisher ? `<span class="xd-item-sub ts-small">${esc(item.publisher)}</span>` : ''}</li>`).join('')}</ul>` : ''}${r.note ? `<p class="xd-note ts-small">${esc(r.note)}</p>` : ''}`, 'sources'));
+      }
+      parts.push('</div>');
+    }
     if (model.related) {
       const r = model.related;
       parts.push(`<section class="xd-related" aria-labelledby="${id}-related"><${h(1)} class="ts-h4" id="${id}-related">${esc(r.heading)}</${h(1)}>${r.text ? `<p>${esc(r.text)}</p>` : ''}`);
@@ -91,7 +114,7 @@
     let primary = '';
     if (model.status) primary = `<p class="xd-unavailable">${esc(model.status)}</p>`;
     else if (p?.kind === 'play') primary = `<button class="moment-foot xd-play" data-label="${esc(p.label)}" data-moment="${esc(p.trackId)}" data-note="${esc(p.note || '')}" type="button"><span aria-hidden="true" class="moment-disc">${icon.play}</span><span class="moment-foot-text"><span class="moment-label">${esc(p.label)}</span><span class="xd-play-meta ts-small"><span class="moment-time">${esc(p.time || '')}</span>${p.meta ? `<span aria-hidden="true"> · </span>${esc(p.meta)}` : ''}</span></span></button>`;
-    else if (p?.kind === 'link') primary = `<a class="moment-foot xd-play" href="${esc(p.href)}"><span aria-hidden="true" class="moment-disc">${icon.go}</span><span class="moment-foot-text"><span class="moment-label">${esc(p.label)}</span>${p.meta ? `<span class="xd-play-meta ts-small">${esc(p.meta)}</span>` : ''}</span></a>`;
+    else if (p?.kind === 'link') primary = `<a class="moment-foot xd-play" href="${esc(p.href)}"${p.download ? ` download="${esc(p.download === true ? '' : p.download)}"` : ''}${p.action ? ` data-xd-action="${esc(p.action)}"` : ''}><span aria-hidden="true" class="moment-disc">${p.download ? icon.save : icon.go}</span><span class="moment-foot-text"><span class="moment-label">${esc(p.label)}</span>${p.meta ? `<span class="xd-play-meta ts-small">${esc(p.meta)}</span>` : ''}</span></a>`;
     const tools = [];
     if (a.restart && p?.kind === 'play' && !model.status) tools.push(`<button class="xd-tool xd-restart" data-xd-restart="" hidden type="button">${icon.restart}<span class="xd-tool-label">Start again</span></button>`);
     if (a.save) tools.push(`<button aria-pressed="${a.save.saved ? 'true' : 'false'}" class="xd-tool xd-save" data-xd-save="" type="button">${icon.heart}<span class="xd-tool-label">${a.save.saved ? 'Saved' : 'Save'}</span></button>`);
