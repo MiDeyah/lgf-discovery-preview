@@ -19,6 +19,11 @@
 .my-settings svg circle { fill: var(--paper); }
 .my .world-hello { position: static; left: auto; top: auto; transform: none; max-width: 100%; }
 .my .world-hello-button { max-width: 100%; }
+/* Refinement 14.1: at 320px "Meet your family space" pushed its length out of the pill. The label
+   wraps instead, as on Our World (world-page.css); the length stays on one line. */
+.my .world-hello-button .moment-label,
+.my .world-hello-size { white-space: normal; }
+.my .world-hello-text { min-width: 0; }
 .my .world-hello-button .moment-time { display: block; white-space: nowrap; }
 .my-listen { margin-top: clamp(20px, 2.2vw, 28px); display: inline-block; }
 
