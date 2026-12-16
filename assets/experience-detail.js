@@ -44,7 +44,7 @@
   const fmt = s => `${Math.floor((s || 0) / 60)}:${String(Math.floor((s || 0) % 60)).padStart(2, '0')}`;
   const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
   const EASE = 'cubic-bezier(.16, 1, .3, 1)';
-  const FOCUSABLE = 'a[href], button:not([disabled]), summary, [tabindex]:not([tabindex="-1"])';
+  const FOCUSABLE = 'a[href], button:not([disabled]), summary, input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
   const icon = {
     close: '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg>',
     play: '<svg class="i-play" viewBox="0 0 24 24"><path d="M8.5 6.2v11.6a.8.8 0 0 0 1.2.7l9.3-5.8a.8.8 0 0 0 0-1.4L9.7 5.5a.8.8 0 0 0-1.2.7Z"/></svg><svg class="i-pause" viewBox="0 0 24 24"><rect height="13" rx="1.2" width="3.6" x="7" y="5.5"/><rect height="13" rx="1.2" width="3.6" x="13.4" y="5.5"/></svg>',
@@ -122,13 +122,69 @@
     return `${primary}${tools.length ? `<div class="xd-tools">${tools.join('')}</div>` : ''}<p aria-live="polite" class="convo-vh xd-status" role="status"></p>`;
   }
 
+  /* ---------- The layer shell: lock, inert, focus trap, motion (Refinement 13.4: shared) ----------
+     One modal layer at a time over the page: the rest of <body> is inert, html.xd-locked stops the
+     page scrolling, Tab stays in the panel, and the panel grows from where it was opened. The
+     Experience Detail and the My Faraway sheet (createFarawaySheet) both use it. */
+  function layerShell(layer, panel) {
+    let silenced = [];
+    let scrollTop = 0;
+    function lock() {
+      scrollTop = window.scrollY;
+      document.documentElement.classList.add('xd-locked');
+      silenced = [...document.body.children].filter(element => element !== layer && !element.inert);
+      for (const element of silenced) element.inert = true;
+    }
+    function unlock() {
+      for (const element of silenced) element.inert = false;
+      silenced = [];
+      document.documentElement.classList.remove('xd-locked');
+      if (Math.abs(window.scrollY - scrollTop) > 1) window.scrollTo({top: scrollTop, behavior: 'instant'});
+    }
+    const shown = element => element?.isConnected && element.getClientRects().length && (() => {
+      const r = element.getBoundingClientRect();
+      return r.bottom > 0 && r.top < innerHeight;
+    })();
+    function motion(opening, origin) {
+      for (const a of layer.getAnimations({subtree: true})) a.cancel();
+      const backdrop = layer.querySelector('.xd-backdrop');
+      if (reduced()) {
+        const fade = opening ? [{opacity: 0}, {opacity: 1}] : [{opacity: 1}, {opacity: 0}];
+        backdrop.animate(fade, {duration: 120, fill: 'forwards'});
+        return panel.animate(fade, {duration: 120, fill: 'forwards'}).finished.catch(() => {});
+      }
+      const to = panel.getBoundingClientRect();
+      const from = shown(origin) ? origin.getBoundingClientRect() : null;
+      // The card opens into the detail: from its place and width, the panel's own shape.
+      const start = from
+        ? `translate(${from.left + from.width / 2 - (to.left + to.width / 2)}px, ${from.top + Math.min(from.height, to.height) / 2 - (to.top + to.height / 2)}px) scale(${Math.max(.4, Math.min(1, from.width / to.width))})`
+        : 'translateY(16px) scale(.98)';
+      const frames = [{transform: start, opacity: from ? .4 : 0}, {transform: 'none', opacity: 1}];
+      backdrop.animate([{opacity: 0}, {opacity: 1}], {duration: opening ? 320 : 220, easing: 'ease', direction: opening ? 'normal' : 'reverse', fill: 'forwards'});
+      return panel.animate(frames, {duration: opening ? 380 : 240, easing: opening ? EASE : 'cubic-bezier(.4, 0, .9, .5)', direction: opening ? 'normal' : 'reverse', fill: 'forwards'}).finished.catch(() => {});
+    }
+    // Tab and Shift+Tab stay inside the panel.
+    function trap(event) {
+      const stops = [...panel.querySelectorAll(FOCUSABLE)].filter(element => element.getClientRects().length && !element.closest('[hidden]'));
+      if (!stops.length) return;
+      const first = stops[0];
+      const last = stops[stops.length - 1];
+      if (event.shiftKey && (document.activeElement === first || document.activeElement === panel)) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    }
+    return {lock, unlock, motion, trap};
+  }
+
   window.createExperienceDetail = function createExperienceDetail({layer, hooks = {}}) {
     let model = null;
     let state = 'closed';
     let opener = null;
     let origin = null;
-    let silenced = [];
-    let scrollTop = 0;
     let inline = null; // {container, model} of the page rendering
 
     layer.innerHTML = `<div class="xd-backdrop" data-xd-close=""></div><div aria-modal="true" class="xd-panel" data-moment-item="" data-state="idle" role="dialog" tabindex="-1"><button aria-label="Close details" class="xd-close" data-xd-close="" type="button">${icon.close}</button><div class="xd-scroll"></div><div class="xd-foot"></div></div>`;
@@ -184,42 +240,11 @@
       if (inline?.container.isConnected) syncOne(inline.container, inline.model);
     }
 
-    /* ---------- The layer: lock, focus, motion (the menu's and the conversation's patterns) ---------- */
-    function lock() {
-      scrollTop = window.scrollY;
-      document.documentElement.classList.add('xd-locked');
-      silenced = [...document.body.children].filter(element => element !== layer && !element.inert);
-      for (const element of silenced) element.inert = true;
-    }
-    function unlock() {
-      for (const element of silenced) element.inert = false;
-      silenced = [];
-      document.documentElement.classList.remove('xd-locked');
-      if (Math.abs(window.scrollY - scrollTop) > 1) window.scrollTo({top: scrollTop, behavior: 'instant'});
-    }
-    const shown = element => element?.isConnected && element.getClientRects().length && (() => {
-      const r = element.getBoundingClientRect();
-      return r.bottom > 0 && r.top < innerHeight;
-    })();
-
-    function motion(opening) {
-      for (const a of layer.getAnimations({subtree: true})) a.cancel();
-      const backdrop = layer.querySelector('.xd-backdrop');
-      if (reduced()) {
-        const fade = opening ? [{opacity: 0}, {opacity: 1}] : [{opacity: 1}, {opacity: 0}];
-        backdrop.animate(fade, {duration: 120, fill: 'forwards'});
-        return panel.animate(fade, {duration: 120, fill: 'forwards'}).finished.catch(() => {});
-      }
-      const to = panel.getBoundingClientRect();
-      const from = shown(origin) ? origin.getBoundingClientRect() : null;
-      // The card opens into the detail: from its place and width, the panel's own shape.
-      const start = from
-        ? `translate(${from.left + from.width / 2 - (to.left + to.width / 2)}px, ${from.top + Math.min(from.height, to.height) / 2 - (to.top + to.height / 2)}px) scale(${Math.max(.4, Math.min(1, from.width / to.width))})`
-        : 'translateY(16px) scale(.98)';
-      const frames = [{transform: start, opacity: from ? .4 : 0}, {transform: 'none', opacity: 1}];
-      backdrop.animate([{opacity: 0}, {opacity: 1}], {duration: opening ? 320 : 220, easing: 'ease', direction: opening ? 'normal' : 'reverse', fill: 'forwards'});
-      return panel.animate(frames, {duration: opening ? 380 : 240, easing: opening ? EASE : 'cubic-bezier(.4, 0, .9, .5)', direction: opening ? 'normal' : 'reverse', fill: 'forwards'}).finished.catch(() => {});
-    }
+    /* ---------- The layer: lock, focus, motion (the shared shell above) ---------- */
+    const layerUI = layerShell(layer, panel);
+    const lock = layerUI.lock;
+    const unlock = layerUI.unlock;
+    const motion = opening => layerUI.motion(opening, origin);
 
     function open(next, options = {}) {
       const again = state === 'open';
@@ -269,18 +294,7 @@
         hooks.onClose?.('escape');
         return;
       }
-      if (event.key !== 'Tab') return;
-      const stops = [...panel.querySelectorAll(FOCUSABLE)].filter(element => element.getClientRects().length && !element.closest('[hidden]'));
-      if (!stops.length) return;
-      const first = stops[0];
-      const last = stops[stops.length - 1];
-      if (event.shiftKey && (document.activeElement === first || document.activeElement === panel)) {
-        event.preventDefault();
-        last.focus();
-      } else if (!event.shiftKey && document.activeElement === last) {
-        event.preventDefault();
-        first.focus();
-      }
+      if (event.key === 'Tab') layerUI.trap(event);
     });
 
     /* ---------- Inline: the same content on a page ---------- */
@@ -299,6 +313,103 @@
       sync,
       get isOpen() { return state === 'open'; },
       get model() { return model; },
+      element: layer,
+    });
+  };
+  /* Refinement 13.4 — a small sheet on the same layer shell, for content that is not an experience
+     (My Faraway's Settings and the intention editor). One layer, several views: show() swaps the view
+     inside the open panel, so two dialogs never stack.
+     const sheet = createFarawaySheet({layer, onDismiss});
+       layer      an empty element, a child of <body> (class "xd xd--sheet").
+       onDismiss  (reason) close button, backdrop or Escape; default: sheet.close().
+     sheet.open(view, {opener, origin})   view = {title, body: html, foot: html, close: label, focus, bind(panel, id)}
+                                          the title is set in a fixed head beside Close (h2, focus target);
+                                          __ID__ in body/foot becomes a unique id prefix
+     sheet.show(view)                     replace the open view (focus moves to its title, or `focus`)
+     sheet.close({restoreFocus = true, focus: element, instant = false})
+     sheet.isOpen, sheet.panel */
+  window.createFarawaySheet = function createFarawaySheet({layer, onDismiss}) {
+    let state = 'closed';
+    let opener = null;
+    let origin = null;
+    let uid = 0;
+    layer.innerHTML = `<div class="xd-backdrop" data-xd-close=""></div><div aria-modal="true" class="xd-panel xd-sheet" role="dialog" tabindex="-1"><button aria-label="Close" class="xd-close" data-xd-close="" type="button">${icon.close}</button><div class="xd-sheet-head"></div><div class="xd-scroll xd-sheet-body"></div><div class="xd-foot xd-sheet-foot" hidden></div></div>`;
+    const panel = layer.querySelector('.xd-panel');
+    const head = layer.querySelector('.xd-sheet-head');
+    const body = layer.querySelector('.xd-sheet-body');
+    const foot = layer.querySelector('.xd-sheet-foot');
+    const ui = layerShell(layer, panel);
+
+    function fill(view) {
+      const id = `xs-${++uid}`;
+      head.innerHTML = `<h2 class="ts-h3 xd-sheet-title" id="${id}-title" tabindex="-1">${esc(view.title)}</h2>`;
+      body.innerHTML = view.body.replace(/__ID__/g, id);
+      foot.innerHTML = (view.foot || '').replace(/__ID__/g, id);
+      foot.hidden = !view.foot;
+      panel.setAttribute('aria-labelledby', `${id}-title`);
+      panel.querySelector('.xd-close').setAttribute('aria-label', view.close || 'Close');
+      body.scrollTop = 0;
+      view.bind?.(panel, id);
+      return id;
+    }
+    function focusView(view, id) {
+      const target = typeof view.focus === 'string' ? panel.querySelector(view.focus) : view.focus;
+      (target || panel.querySelector(`#${id}-title`) || panel).focus({preventScroll: true});
+    }
+    function open(view, options = {}) {
+      if (state === 'open') return show(view);
+      opener = options.opener || document.activeElement;
+      origin = options.origin || opener;
+      const id = fill(view);
+      state = 'open';
+      layer.hidden = false;
+      ui.lock();
+      focusView(view, id);
+      return ui.motion(true, origin).then(() => { for (const a of layer.getAnimations({subtree: true})) a.cancel(); });
+    }
+    function show(view) {
+      const id = fill(view);
+      focusView(view, id);
+      return Promise.resolve();
+    }
+    function close({restoreFocus = true, focus = null, instant = false} = {}) {
+      if (state !== 'open') return Promise.resolve();
+      state = 'closing';
+      ui.unlock();
+      const target = focus?.isConnected ? focus : opener;
+      const back = restoreFocus && target?.isConnected && target.getClientRects().length ? target : null;
+      const done = () => {
+        if (state !== 'closing') return;
+        state = 'closed';
+        layer.hidden = true;
+        for (const a of layer.getAnimations({subtree: true})) a.cancel();
+        head.innerHTML = '';
+        body.innerHTML = '';
+        foot.innerHTML = '';
+      };
+      if (back) back.focus({preventScroll: true});
+      if (instant) { done(); return Promise.resolve(); }
+      return ui.motion(false, origin).then(done);
+    }
+    const dismiss = reason => (onDismiss ? onDismiss(reason) : close());
+    layer.addEventListener('click', event => {
+      if (event.target.closest('[data-xd-close]') && state === 'open') dismiss('dismiss');
+    });
+    layer.addEventListener('keydown', event => {
+      if (state !== 'open') return;
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        dismiss('escape');
+        return;
+      }
+      if (event.key === 'Tab') ui.trap(event);
+    });
+    return Object.freeze({
+      open,
+      show,
+      close,
+      get isOpen() { return state === 'open'; },
+      panel,
       element: layer,
     });
   };

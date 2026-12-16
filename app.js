@@ -67,7 +67,7 @@ function renderSong() {
       <a class="btn" download="Faraway-A-World-of-Colours.mp3" href="${esc(href(song.download || song.path))}">↓ Song</a>
     </div>`;
 }
-let lastHash=null,routed=false;function route(force=false){if(lastHash===location.hash&&!force)return;lastHash=location.hash;const firstRoute=!routed;routed=true;let hash=location.hash.slice(1)||'home';if(hash==='main'){return}let [v,id]=hash.split('/');const known=['home','today','experience','create','train','atlas','world','characters','my'].includes(v);const homeAnchor=!known?document.getElementById(hash)?.closest('#route-home')&&document.getElementById(hash):null;if(!known||v==='experience'&&!E[id])v='home';const prevView=view;/* Refinement 13.1.1: #today/<id> is Today with an experience's detail open over it. */const todayStep=v==='today'&&prevView==='today';/* 13.3.1: #world/moon is Our World with the moon story's detail open over it. */const worldStep=v==='world'&&prevView==='world';/* 13.2: #atlas/<id> is the Atlas with an entry's detail open over it. */const atlasStep=v==='atlas'&&prevView==='atlas';/* Today's place, read before the routes swap (a shorter page would clamp it). */if(prevView==='today'&&v!=='today')todayScroll=window.scrollY;if(prevView==='world'&&v!=='world')worldScroll=window.scrollY;if(prevView==='atlas'&&v!=='atlas')atlasScroll=window.scrollY;view=v;$$('.route').forEach(r=>r.hidden=r.id!==`route-${v}`);$$('#navlinks a').forEach(a=>a.getAttribute('href')===`#${homeAnchor?hash:v}`?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));/* Refinement 13.1: the landing page keeps its anchors; every product route shows the product. An experience or the travel pack belongs to Today. */$('.nav-landing').hidden=v!=='home';$('.nav-app').hidden=v==='home';/* Header: the product has its own bar (app.css); its logo says where it leads. */document.documentElement.classList.toggle('app-mode',v!=='home');$('#site-header .brand').setAttribute('aria-label',v==='home'?"Let's Go Faraway home":"About Faraway: the Let's Go Faraway home page");const parent=productParent(v,prevView);$$('.nav-app a').forEach(a=>{const to=a.getAttribute('href').slice(1),cur=to===v?'page':to===parent?'true':null;cur?a.setAttribute('aria-current',cur):a.removeAttribute('aria-current')});if(v!=='today')setFilterPanel(false);if(v!=='atlas')setAtlasFilter(false);closeMenu();if(v==='experience'){exp=id;renderExperience()}if(v==='today'&&!todayStep)renderToday();if(v!=='today'&&v!=='world'&&v!=='atlas')detail?.close({restoreFocus:false,instant:true});if(v==='atlas'&&!atlasStep)renderAtlas();if(v==='my')renderMy();if(homeAnchor){/* Two frames later: the motion layer refreshes ScrollTrigger on hashchange, and a refresh restores the old scroll position, cancelling a scroll already under way. */lockAnchorSpy(hash);requestAnimationFrame(()=>requestAnimationFrame(()=>homeAnchor.scrollIntoView({behavior:reducedMotion()?'auto':'smooth',block:'start'})))}else if(!firstRoute&&v==='home'&&prevView==='home'&&window.scrollY>0){/* The logo on the landing page: back to its top, the same calm way as the anchors. */lockAnchorSpy(null);requestAnimationFrame(()=>requestAnimationFrame(()=>window.scrollTo({top:0,behavior:reducedMotion()?'instant':'smooth'})))}else if(todayStep||worldStep||atlasStep){/* Opening or closing a detail: the page stays where it is. */}else if(v==='today'&&(prevView==='experience'||prevView==='train')){/* Back from an experience or the pack: the same place, the same card. */const y=todayScroll,back=todayReturn&&[...$$('#today-list a[href]')].find(a=>a.getAttribute('href')===todayReturn);/* Two frames, as for the anchors: the motion layer's refresh on hashchange would undo it. */requestAnimationFrame(()=>requestAnimationFrame(()=>{window.scrollTo({top:y,behavior:'instant'});back?.focus({preventScroll:true})}))}else if(v==='world'&&(prevView==='experience'||prevView==='train')){/* Refinement 13.3: back from the moon story or the travel pack, the same place in Our World. */const y=worldScroll;requestAnimationFrame(()=>requestAnimationFrame(()=>window.scrollTo({top:y,behavior:'instant'})))}else if(v==='atlas'&&(prevView==='experience'||prevView==='train')){/* 13.2: back from the travel pack, the same place in the Atlas. */const y=atlasScroll;requestAnimationFrame(()=>requestAnimationFrame(()=>window.scrollTo({top:y,behavior:'instant'})))}else window.scrollTo({top:0,behavior:'instant'});updateAnchorSpy();document.title=(v==='home'?"Let's Go Faraway":v==='experience'?E[exp].title:v==='my'?'My Faraway':v==='train'?'Travel adventure':v==='world'?'Our World':v==='atlas'?'Atlas of Play':v[0].toUpperCase()+v.slice(1))+" — Faraway V3";if(v==='today')syncTodayDetail(id,todayStep);if(v==='world')syncWorldDetail(id,worldStep);if(v==='atlas')syncAtlasDetail(id,atlasStep)}
+let lastHash=null,routed=false;function route(force=false){if(lastHash===location.hash&&!force)return;lastHash=location.hash;const firstRoute=!routed;routed=true;let hash=location.hash.slice(1)||'home';if(hash==='main'){return}let [v,id]=hash.split('/');const known=['home','today','experience','create','train','atlas','world','characters','my'].includes(v);const homeAnchor=!known?document.getElementById(hash)?.closest('#route-home')&&document.getElementById(hash):null;if(!known||v==='experience'&&!E[id])v='home';const prevView=view;/* Refinement 13.1.1: #today/<id> is Today with an experience's detail open over it. */const todayStep=v==='today'&&prevView==='today';/* 13.3.1: #world/moon is Our World with the moon story's detail open over it. */const worldStep=v==='world'&&prevView==='world';/* 13.2: #atlas/<id> is the Atlas with an entry's detail open over it. */const atlasStep=v==='atlas'&&prevView==='atlas';/* 13.4: #my/<id> is My Faraway with a favourite's detail open over it. */const myStep=v==='my'&&prevView==='my';/* Today's place, read before the routes swap (a shorter page would clamp it). */if(prevView==='today'&&v!=='today')todayScroll=window.scrollY;if(prevView==='world'&&v!=='world')worldScroll=window.scrollY;if(prevView==='atlas'&&v!=='atlas')atlasScroll=window.scrollY;if(prevView==='my'&&v!=='my')myScroll=window.scrollY;view=v;$$('.route').forEach(r=>r.hidden=r.id!==`route-${v}`);$$('#navlinks a').forEach(a=>a.getAttribute('href')===`#${homeAnchor?hash:v}`?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));/* Refinement 13.1: the landing page keeps its anchors; every product route shows the product. An experience or the travel pack belongs to Today. */$('.nav-landing').hidden=v!=='home';$('.nav-app').hidden=v==='home';/* Header: the product has its own bar (app.css); its logo says where it leads. */document.documentElement.classList.toggle('app-mode',v!=='home');$('#site-header .brand').setAttribute('aria-label',v==='home'?"Let's Go Faraway home":"About Faraway: the Let's Go Faraway home page");const parent=productParent(v,prevView);$$('.nav-app a').forEach(a=>{const to=a.getAttribute('href').slice(1),cur=to===v?'page':to===parent?'true':null;cur?a.setAttribute('aria-current',cur):a.removeAttribute('aria-current')});if(v!=='today')setFilterPanel(false);if(v!=='atlas')setAtlasFilter(false);closeMenu();if(v==='experience'){exp=id;renderExperience()}if(v==='today'&&!todayStep)renderToday();if(v!=='today'&&v!=='world'&&v!=='atlas'&&v!=='my')detail?.close({restoreFocus:false,instant:true});if(v!=='my')mySheet?.close({restoreFocus:false,instant:true});if(v==='atlas'&&!atlasStep)renderAtlas();if(v==='my'&&!myStep)renderMy();if(homeAnchor){/* Two frames later: the motion layer refreshes ScrollTrigger on hashchange, and a refresh restores the old scroll position, cancelling a scroll already under way. */lockAnchorSpy(hash);requestAnimationFrame(()=>requestAnimationFrame(()=>homeAnchor.scrollIntoView({behavior:reducedMotion()?'auto':'smooth',block:'start'})))}else if(!firstRoute&&v==='home'&&prevView==='home'&&window.scrollY>0){/* The logo on the landing page: back to its top, the same calm way as the anchors. */lockAnchorSpy(null);requestAnimationFrame(()=>requestAnimationFrame(()=>window.scrollTo({top:0,behavior:reducedMotion()?'instant':'smooth'})))}else if(todayStep||worldStep||atlasStep||myStep){/* Opening or closing a detail: the page stays where it is. */}else if(v==='today'&&(prevView==='experience'||prevView==='train')){/* Back from an experience or the pack: the same place, the same card. */const y=todayScroll,back=todayReturn&&[...$$('#today-list a[href]')].find(a=>a.getAttribute('href')===todayReturn);/* Two frames, as for the anchors: the motion layer's refresh on hashchange would undo it. */requestAnimationFrame(()=>requestAnimationFrame(()=>{window.scrollTo({top:y,behavior:'instant'});back?.focus({preventScroll:true})}))}else if(v==='world'&&(prevView==='experience'||prevView==='train')){/* Refinement 13.3: back from the moon story or the travel pack, the same place in Our World. */const y=worldScroll;requestAnimationFrame(()=>requestAnimationFrame(()=>window.scrollTo({top:y,behavior:'instant'})))}else if(v==='atlas'&&(prevView==='experience'||prevView==='train')){/* 13.2: back from the travel pack, the same place in the Atlas. */const y=atlasScroll;requestAnimationFrame(()=>requestAnimationFrame(()=>window.scrollTo({top:y,behavior:'instant'})))}else if(v==='my'&&(prevView==='experience'||prevView==='train')){/* 13.4: back from an experience, the same place in My Faraway. */const y=myScroll;requestAnimationFrame(()=>requestAnimationFrame(()=>window.scrollTo({top:y,behavior:'instant'})))}else window.scrollTo({top:0,behavior:'instant'});updateAnchorSpy();document.title=(v==='home'?"Let's Go Faraway":v==='experience'?E[exp].title:v==='my'?'My Faraway':v==='train'?'Travel adventure':v==='world'?'Our World':v==='atlas'?'Atlas of Play':v[0].toUpperCase()+v.slice(1))+" — Faraway V3";if(v==='today')syncTodayDetail(id,todayStep);if(v==='world')syncWorldDetail(id,worldStep);if(v==='atlas')syncAtlasDetail(id,atlasStep);if(v==='my')syncMyDetail(id,myStep)}
 /* An experience or the travel pack belongs to the product area it was opened from (Today, Our World,
    My Faraway, the Atlas), else to Today. The choice is kept in that history entry's state, so Back and
    Forward show the same parent; the page's back link follows it. */
@@ -308,14 +308,14 @@ const todayCategories = {all: 'All experiences', quiet: 'Quiet moments', togethe
 const todayMap = {all: ['colours', 'moon', 'market', 'train'], quiet: ['moon'], together: ['colours', 'market'], language: ['market'], travel: ['train']};
 const discIcons = '<svg class="i-play" viewBox="0 0 24 24"><path d="M8.5 6.2v11.6a.8.8 0 0 0 1.2.7l9.3-5.8a.8.8 0 0 0 0-1.4L9.7 5.5a.8.8 0 0 0-1.2.7Z"/></svg><svg class="i-pause" viewBox="0 0 24 24"><rect height="13" rx="1.2" width="3.6" x="7" y="5.5"/><rect height="13" rx="1.2" width="3.6" x="13.4" y="5.5"/></svg>';
 const typeLine = (icon, text) => `<p class="app-type ts-label"><svg aria-hidden="true" viewBox="0 0 24 24">${todayIcons[icon]}</svg>${esc(text)}</p>`;
-function experienceCard(e) {
+function experienceCard(e, ctx = 'today') {
   const c = todayCopy[e.id], length = Math.round((tracks[e.id]?.duration || e.duration) / 60);
   return `<li class="moment convo-card app-card" data-kind="${esc(c.icon)}" data-state="idle">
 <div aria-hidden="true" class="moment-window"><img alt="" class="moment-art" decoding="async" height="714" src="${href(art(e.art))}" width="1280"/><span class="moment-progress"></span></div>
 ${typeLine(c.icon, c.type)}
 <h3 class="moment-title">${esc(e.title)}</h3>
 <p class="moment-copy">${esc(c.copy)}</p>
-<div class="app-foot"><button class="moment-foot" data-label="${esc(c.action)}" data-moment="${esc(e.id)}" data-note="${esc(c.note)}" type="button"><span aria-hidden="true" class="moment-disc">${discIcons}</span><span class="moment-foot-text"><span class="moment-label">${esc(c.action)}</span><span class="app-foot-meta ts-small"><span class="moment-time">${length} min</span><span aria-hidden="true"> · </span>${esc(c.involve)}</span></span></button><a aria-label="Details: ${esc(e.title)}" class="app-details" href="#today/${esc(e.id)}">Details</a></div>
+<div class="app-foot"><button class="moment-foot" data-label="${esc(c.action)}" data-moment="${esc(e.id)}" data-note="${esc(c.note)}" type="button"><span aria-hidden="true" class="moment-disc">${discIcons}</span><span class="moment-foot-text"><span class="moment-label">${esc(c.action)}</span><span class="app-foot-meta ts-small"><span class="moment-time">${length} min</span><span aria-hidden="true"> · </span>${esc(c.involve)}</span></span></button><a aria-label="Details: ${esc(e.title)}" class="app-details" href="#${ctx}/${esc(e.id)}">Details</a>${ctx === 'my' ? `<button aria-label="Remove from favourites: ${esc(e.title)}" class="my-unsave" data-unsave="${esc(e.id)}" type="button">${myHeart}</button>` : ''}</div>
 </li>`;
 }
 const trainCard = () => `<li class="moment convo-card app-card" data-kind="travel">
@@ -435,7 +435,7 @@ function syncTodayDetail(id, fromToday) {
 function closeTodayDetail() {
   if (detailBack) history.back();
   else {
-    history.replaceState(null, '', view === 'world' ? '#world' : view === 'atlas' ? '#atlas' : '#today');
+    history.replaceState(null, '', view === 'world' ? '#world' : view === 'atlas' ? '#atlas' : view === 'my' ? '#my' : '#today');
     route();
   }
   detailBack = false;
@@ -860,8 +860,260 @@ function renderTrain() {
     ? `${rows.length} prepared recordings${song ? ' and one song' : ''} · ${fmt(fullDuration)} of audio. A grown-up chooses when to play.`
     : 'The offline ZIP is unavailable in this copy.';
 }
-function renderMy(){$('#saved-list').innerHTML=data.saved.length?data.saved.map(id=>`<div class="session-item"><img src="${href(art(E[id].art))}" alt=""><div><h4>${esc(E[id].title)}</h4><span class="small">${fmt(E[id].duration)} · prepared audio</span></div><button class="btn primary" data-play="${id}">▶ Play</button><button class="btn" data-remove="${id}">Remove</button></div>`).join(''):'<p class="muted">Save an adventure to find it here next time.</p><a class="btn" href="#today" style="margin-top:12px">Find an adventure</a>';$('#intention').value=data.intention;$('#rhythm').value=data.rhythm}$('#save-intention').onclick=()=>{data.intention=$('#intention').value;data.rhythm=$('#rhythm').value;save();$('#my-status').textContent=notice()};$('#clear-intention').onclick=()=>{data.intention='';data.rhythm=rhythms[0];save();renderMy();$('#my-status').textContent='Intention cleared.'};$('#reset-local').onclick=()=>{if(confirm('Reset saved adventures, age and intention on this browser?')){data=defaults();save();renderMy();$('#my-status').textContent='Preview data reset.'}};$('#export-local').onclick=()=>{const u=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));let a=document.createElement('a');a.href=u;a.download='faraway-preview-preferences.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)};$('#import-local').onchange=async ev=>{try{const f=ev.target.files[0];if(!f||f.size>20000)throw Error();data=validate(JSON.parse(await f.text()));save();renderMy();$('#my-status').textContent='Imported. '+notice()}catch{$('#my-status').textContent='Could not import. Choose a valid Faraway preview JSON.'}ev.target.value=''};
-$('#menu').onclick=()=>$('#navlinks').classList.contains('open')?closeMenu(true):openMenu();document.addEventListener('click',e=>{let b=e.target.closest('button');if(!b)return;let d=b.dataset;if(d.play){go('experience/'+d.play);start(d.play)}else if(d.introPlay)toggleAudio(d.introPlay);else if(d.age){data.age=data.age===+d.age?null:+d.age;save();renderAge()}else if(d.context){filter=d.context;renderToday()}else if(d.atlasId)showAtlas(d.atlasId);else if(d.worldId)showWorld(d.worldId,b);else if(d.close){document.getElementById(d.close).hidden=true;/* Refinement 13.3: back to the chapter that opened it. */if(d.close==="world-detail"){$$('#world-chapters [data-world-id]').forEach(x=>x.setAttribute('aria-expanded','false'));if(worldReturn?.isConnected)worldReturn.focus()}}else if(d.remove){data.saved=data.saved.filter(id=>id!==d.remove);save();renderMy()}});
+/* ---------- Refinement 13.4: My Faraway, the family's personal collection ----------
+   The data is unchanged: `data` in localStorage key 'lgf-v3-preview' ({saved, age, intention, rhythm}),
+   validate(), defaults(), save(), notice(), the export file faraway-preview-preferences.json, the 20 kB
+   import limit and reset = defaults(). This layer only shows it: the favourites as Today's Experience
+   Cards (Details → #my/<id>, the shared Experience Detail), an intention panel, and one Settings sheet
+   (createFarawaySheet, the detail's layer shell) that also holds the intention editor as a second view. */
+let myScroll = 0, myRendered = [], myUndo = null;
+const myHeart = '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 20.2s-7.8-4.6-7.8-10.1A4.4 4.4 0 0 1 12 7.4a4.4 4.4 0 0 1 7.8 2.7c0 5.5-7.8 10.1-7.8 10.1Z"/></svg>';
+const myIds = () => data.saved.filter(id => E[id] && todayCopy[id]);
+function renderMy() {
+  myUndo = null;
+  $('#my-feedback').hidden = true;
+  renderMyCollection();
+  renderMyIntention();
+  renderMyStorage();
+}
+function renderMyCollection() {
+  const ids = myIds();
+  myRendered = [...data.saved];
+  $('#my-list').innerHTML = ids.map(id => experienceCard(E[id], 'my')).join('');
+  $('#my-list').hidden = !ids.length;
+  $('#my-empty').hidden = Boolean(ids.length);
+  $('.my-collection').classList.toggle('is-empty', !ids.length);
+  // A saved id the catalogue no longer has is never shown or invented; it is only counted.
+  const missing = data.saved.length - ids.length;
+  $('#my-count').textContent = ids.length ? `${ids.length === 1 ? '1 saved' : `${ids.length} saved`}${missing ? ` · ${missing === 1 ? '1 is' : `${missing} are`} no longer in this preview` : ''}` : '';
+  registerMoments($$('#my-list [data-moment]'));
+}
+// Remove a favourite: the collection, the detail's Save button and the Atlas detail all read data.saved.
+function myRemove(id) {
+  const index = data.saved.indexOf(id);
+  if (index < 0) return;
+  data.saved = data.saved.filter(x => x !== id);
+  save();
+  myFeedback(id, index);
+}
+function myFeedback(id, index) {
+  renderMyCollection();
+  myUndo = {id, index};
+  $('#my-feedback-text').textContent = `${E[id].title} removed from your favourites.`;
+  $('#my-feedback').hidden = false;
+  $('#my-undo').focus({preventScroll: true});
+}
+$('#my-undo').addEventListener('click', () => {
+  if (!myUndo) return;
+  const {id, index} = myUndo;
+  if (!data.saved.includes(id)) data.saved.splice(Math.min(index, data.saved.length), 0, id);
+  save();
+  myUndo = null;
+  renderMyCollection();
+  $('#my-feedback').hidden = true;
+  $('#my-announce').textContent = `${E[id].title} is back in your favourites.`;
+  $(`#my-list [data-unsave="${id}"]`)?.focus();
+});
+$('#my-list').addEventListener('click', event => {
+  const button = event.target.closest('[data-unsave]');
+  if (button) myRemove(button.dataset.unsave);
+});
+
+function renderMyIntention() {
+  const panel = $('#my-intention');
+  const chosen = intentions.includes(data.intention);
+  panel.dataset.state = chosen ? 'chosen' : 'unset';
+  panel.innerHTML = `<img alt="" aria-hidden="true" class="my-intention-art" decoding="async" height="478" loading="lazy" src="${href('assets/menu/edge-leaves-left.webp')}" width="248"/>
+<div class="my-intention-text">${chosen
+    ? `<p class="my-intention-label ts-label">Our family intention</p><h2 class="ts-h3" id="my-intention-title">${esc(data.intention)}.</h2><p class="my-intention-rhythm">${esc(data.rhythm)}.</p>`
+    : '<h2 class="ts-h3" id="my-intention-title">Something to explore together.</h2><p>A little idea for your family to come back to. Whenever it feels right.</p>'}</div>
+<div class="my-intention-actions">${chosen
+    ? '<button aria-haspopup="dialog" class="app-pill" data-my-intention="" type="button">Change intention</button><button class="my-text-button" data-my-clear="" type="button">Remove</button>'
+    : '<button aria-haspopup="dialog" class="app-pill" data-my-intention="" type="button">Choose an intention</button>'}</div>`;
+}
+$('#my-intention').addEventListener('click', event => {
+  if (event.target.closest('[data-my-intention]')) openMySheet('intention', event.target.closest('button'));
+  else if (event.target.closest('[data-my-clear]')) {
+    // The existing clear logic, unchanged.
+    data.intention = ''; data.rhythm = rhythms[0]; save();
+    renderMyIntention();
+    $('#my-announce').textContent = 'Intention removed.';
+    $('#my-intention [data-my-intention]').focus();
+  }
+});
+// Said only as far as the storage really works.
+function renderMyStorage() {
+  $('#my-storage').textContent = storeOK ? 'Your favourites and preferences are saved in this browser.' : 'Browser storage is unavailable, so your favourites and preferences last only until this page is reloaded.';
+}
+
+/* ---------- The Settings sheet: settings view and intention view, one layer ---------- */
+const mySheet = window.createFarawaySheet ? window.createFarawaySheet({layer: $('#my-sheet'), onDismiss: () => closeMySheet()}) : null;
+let mySheetFrom = null; // 'settings' when the intention editor was opened from Settings
+function closeMySheet(focus = null) {
+  mySheetFrom = null;
+  mySheet?.close({focus});
+}
+function openMySheet(viewName, opener) {
+  if (!mySheet) return;
+  if (detail?.isOpen) return;
+  mySheetFrom = null;
+  mySheet.open(viewName === 'intention' ? intentionView() : settingsView(), {opener});
+}
+const myAgeNote = () => data.age ? `Age ${data.age}. Today shows the same experiences, with simple ways to adapt them as you play.` : 'No age set. Every experience here is made for ages 3 to 5.';
+function settingsView({status = '', focus = null} = {}) {
+  const chosen = intentions.includes(data.intention);
+  return {
+    title: 'Settings',
+    focus,
+    body: `<div class="ms">
+<section aria-labelledby="__ID__-family" class="ms-group"><h3 class="ms-heading" id="__ID__-family">Family preferences</h3>
+<p class="ms-label" id="__ID__-age">Child’s age</p>
+<div aria-labelledby="__ID__-age" class="app-pills" role="group"><button aria-pressed="${!data.age}" class="app-pill" data-ms-age="" type="button">Any age</button>${[3, 4, 5].map(a => `<button aria-pressed="${data.age === a}" class="app-pill" data-ms-age="${a}" type="button">${a}</button>`).join('')}</div>
+<p class="ms-note ts-small" id="__ID__-age-note">${myAgeNote()}</p></section>
+<section aria-labelledby="__ID__-intention" class="ms-group"><h3 class="ms-heading" id="__ID__-intention">Family intention</h3>
+<div class="ms-row"><p>${chosen ? `${esc(data.intention)} · ${esc(data.rhythm)}` : 'None chosen yet.'}</p><button class="app-pill" data-ms-intention="" type="button">${chosen ? 'Change intention' : 'Choose an intention'}</button></div></section>
+<section aria-labelledby="__ID__-privacy" class="ms-group"><h3 class="ms-heading" id="__ID__-privacy">Privacy and local storage</h3>
+${storeOK
+    ? '<p>Faraway keeps your favourites, your child’s age and your family intention in this browser’s local storage, on this device only. Nothing is sent to a server, and there is no account or child profile.</p>'
+    : '<p>Browser storage is unavailable here, so your favourites, age and intention last only until this page is reloaded. Nothing is sent to a server, and there is no account or child profile.</p>'}
+<p>No photos, recordings or notes are kept. Clearing your browser data removes your preferences, and another browser or device won’t have them. Your choice of map or list in the Atlas is remembered for this visit only.</p></section>
+<section aria-labelledby="__ID__-file" class="ms-group"><h3 class="ms-heading" id="__ID__-file">Your preferences file</h3>
+<p>Export saves a copy as a small JSON file (faraway-preview-preferences.json). It isn’t an automatic backup or cloud copy: export again after changes. Import reads a file exported from Faraway and replaces your current favourites, age and intention.</p>
+<div class="ms-actions"><button class="app-pill" data-ms-export="" type="button">Export preferences</button><input accept="application/json" class="ms-file-input" id="__ID__-import" type="file"/><label class="app-pill ms-file" for="__ID__-import">Import preferences</label></div></section>
+<section aria-labelledby="__ID__-reset" class="ms-group"><h3 class="ms-heading" id="__ID__-reset">Reset preview data</h3>
+<p>Removes your favourites, age and intention from this browser.</p>
+<div class="ms-actions" data-ms-reset-start=""><button class="app-pill" data-ms-reset="" type="button">Reset preview data</button></div>
+<div class="ms-confirm" data-ms-confirm="" hidden="" role="group" aria-labelledby="__ID__-confirm"><p id="__ID__-confirm"><strong>Reset everything on this browser?</strong> Your favourites, age and intention will be removed. This can’t be undone; export first to keep a copy.</p><div class="ms-actions"><button class="ms-danger" data-ms-reset-yes="" type="button">Reset preview data</button><button class="app-pill" data-ms-reset-no="" type="button">Cancel</button></div></div></section>
+<p aria-live="polite" class="ms-status" role="status">${esc(status)}</p>
+</div>`,
+    bind: (panel, id) => {
+      const say = text => { panel.querySelector('.ms-status').textContent = text; };
+      panel.querySelectorAll('[data-ms-age]').forEach(b => b.addEventListener('click', () => {
+        const age = b.dataset.msAge ? +b.dataset.msAge : null;
+        // Today's filter rule: choosing the set age again leaves it unset.
+        data.age = age && data.age !== age ? age : null;
+        save();
+        renderAge();
+        panel.querySelectorAll('[data-ms-age]').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.msAge ? +x.dataset.msAge === data.age : !data.age)));
+        panel.querySelector(`#${id}-age-note`).textContent = myAgeNote();
+        say(storeOK ? (data.age ? `Age ${data.age} saved on this browser.` : 'Age cleared.') : notice());
+      }));
+      panel.querySelector('[data-ms-intention]').addEventListener('click', () => {
+        mySheetFrom = 'settings';
+        mySheet.show(intentionView());
+      });
+      panel.querySelector('[data-ms-export]').addEventListener('click', () => {
+        const u = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], {type: 'application/json'}));
+        const a = document.createElement('a');
+        a.href = u; a.download = 'faraway-preview-preferences.json'; a.click();
+        setTimeout(() => URL.revokeObjectURL(u), 1000);
+        say('Exported faraway-preview-preferences.json. Keep it somewhere safe.');
+      });
+      panel.querySelector('.ms-file-input').addEventListener('change', async ev => {
+        // The existing import: at most 20 kB, validate() keeps only known ids and values.
+        try {
+          const f = ev.target.files[0];
+          if (!f || f.size > 20000) throw Error();
+          data = validate(JSON.parse(await f.text()));
+          save();
+          renderMy();
+          renderAge();
+          mySheet.show(settingsView({status: 'Imported. ' + notice(), focus: '.ms-file-input'}));
+        } catch {
+          say('Could not import. Choose a valid Faraway preview JSON.');
+        }
+        ev.target.value = '';
+      });
+      const confirmBox = panel.querySelector('[data-ms-confirm]'), start = panel.querySelector('[data-ms-reset-start]');
+      panel.querySelector('[data-ms-reset]').addEventListener('click', () => {
+        start.hidden = true; confirmBox.hidden = false;
+        panel.querySelector('[data-ms-reset-no]').focus();
+      });
+      panel.querySelector('[data-ms-reset-no]').addEventListener('click', () => {
+        confirmBox.hidden = true; start.hidden = false;
+        panel.querySelector('[data-ms-reset]').focus();
+        say('Nothing was reset.');
+      });
+      panel.querySelector('[data-ms-reset-yes]').addEventListener('click', () => {
+        data = defaults();
+        save();
+        renderMy();
+        renderAge();
+        mySheet.show(settingsView({status: 'Preview data reset.', focus: '[data-ms-reset]'}));
+      });
+    },
+  };
+}
+function intentionView() {
+  const fromSettings = mySheetFrom === 'settings';
+  const radio = (name, value, checked) => `<label class="mi-option"><input${checked ? ' checked=""' : ''} name="${name}" type="radio" value="${esc(value)}"/><span>${esc(value)}</span></label>`;
+  return {
+    title: 'Our family intention',
+    close: 'Close without saving',
+    body: `<form class="ms mi" id="__ID__-form" novalidate="">
+<p class="ms-lede">A little idea to come back to, not a goal to keep. There is no schedule.</p>
+<fieldset class="mi-set" aria-describedby="__ID__-error"><legend class="ms-heading">What would you like to explore together?</legend><div class="mi-options">${intentions.map(v => radio('intention', v, data.intention === v)).join('')}</div>
+<p class="mi-error" hidden="" id="__ID__-error">Choose an intention to keep.</p></fieldset>
+<fieldset class="mi-set"><legend class="ms-heading">Our rhythm</legend><div class="mi-options">${rhythms.map(v => radio('rhythm', v, data.rhythm === v)).join('')}</div></fieldset>
+</form>`,
+    foot: `<button class="btn primary mi-keep" form="__ID__-form" type="submit">Keep this intention</button><button class="app-pill" data-mi-cancel="" type="button">Cancel</button>`,
+    bind: (panel, id) => {
+      const form = panel.querySelector('form'), error = panel.querySelector(`#${id}-error`);
+      form.addEventListener('change', () => { error.hidden = true; });
+      form.addEventListener('submit', event => {
+        event.preventDefault();
+        const intention = form.elements.intention.value, rhythm = form.elements.rhythm.value;
+        if (!intentions.includes(intention)) {
+          error.hidden = false;
+          form.querySelector('input[name=intention]').focus();
+          return;
+        }
+        data.intention = intention;
+        data.rhythm = rhythms.includes(rhythm) ? rhythm : rhythms[0];
+        save();
+        renderMyIntention();
+        if (fromSettings) {
+          mySheetFrom = null;
+          mySheet.show(settingsView({status: storeOK ? 'Intention kept.' : notice(), focus: '[data-ms-intention]'}));
+        } else {
+          closeMySheet($('#my-intention [data-my-intention]'));
+          $('#my-announce').textContent = storeOK ? 'Intention kept.' : notice();
+        }
+      });
+      // Cancel never saves: back to Settings, or close.
+      panel.querySelector('[data-mi-cancel]').addEventListener('click', () => {
+        if (fromSettings) { mySheetFrom = null; mySheet.show(settingsView({focus: '[data-ms-intention]'})); }
+        else closeMySheet();
+      });
+    },
+  };
+}
+$$('[data-my-settings]').forEach(button => button.addEventListener('click', () => openMySheet('settings', button)));
+
+/* #my/<id>: My Faraway with a favourite's Experience Detail over it (the #today/<id> pattern). Coming
+   back, a favourite removed in the detail leaves the collection, with the same feedback and Undo. */
+function syncMyDetail(id, fromMy) {
+  if (!detail) return;
+  if (id && E[id] && todayCopy[id]) {
+    mySheet?.close({restoreFocus: false, instant: true});
+    const link = $(`#my-list a[href="#my/${id}"]`);
+    if (!detail.isOpen) detailBack = fromMy;
+    detail.open(experienceModel(id), {opener: link || $('#my-title'), origin: link?.closest('.app-card')});
+    document.title = `${E[id].title} — Faraway V3`;
+    return;
+  }
+  const was = detail.isOpen ? detail.model?.id : null;
+  if (detail.isOpen) detail.close();
+  if (myRendered.join() !== data.saved.join()) {
+    const gone = was && myRendered.includes(was) && !data.saved.includes(was);
+    if (gone) myFeedback(was, myRendered.indexOf(was));
+    else {
+      renderMyCollection();
+      if (was) $(`#my-list a[href="#my/${was}"]`)?.focus({preventScroll: true});
+    }
+  }
+}
+$('#menu').onclick=()=>$('#navlinks').classList.contains('open')?closeMenu(true):openMenu();document.addEventListener('click',e=>{let b=e.target.closest('button');if(!b)return;let d=b.dataset;if(d.play){go('experience/'+d.play);start(d.play)}else if(d.introPlay)toggleAudio(d.introPlay);else if(d.age){data.age=data.age===+d.age?null:+d.age;save();renderAge()}else if(d.context){filter=d.context;renderToday()}else if(d.atlasId)showAtlas(d.atlasId);else if(d.worldId)showWorld(d.worldId,b);else if(d.close){document.getElementById(d.close).hidden=true;/* Refinement 13.3: back to the chapter that opened it. */if(d.close==="world-detail"){$$('#world-chapters [data-world-id]').forEach(x=>x.setAttribute('aria-expanded','false'));if(worldReturn?.isConnected)worldReturn.focus()}}});
 
 /* ---------- Refinement 01: header menu, hero cover, narrated discovery layer ---------- */
 function reducedMotion() {
@@ -1344,7 +1596,7 @@ if (window.createExperienceDetail) detail = window.createExperienceDetail({
     playhead: m => ({active: playing === m.trackId && !finished(), position: clipTime(), error: playing === m.trackId ? audioError : ''}),
   },
 });
-renderIntros();renderSong();renderWorld();renderTrain();registerMoments($$('#route-atlas [data-moment]'));
+renderIntros();renderSong();renderWorld();renderTrain();registerMoments($$('#route-atlas [data-moment], #route-my .my-listen [data-moment]'));
 bindPreparedFiles();
 let conversation = null;
 if (window.FARAWAY_ASSISTANT && window.FARAWAY_MEDIA) {
