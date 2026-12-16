@@ -1,0 +1,53 @@
+# Builds and checks the design system and the product. It publishes nothing: no deploy step, read access only.
+name: Design system
+on:
+  workflow_dispatch:
+  pull_request:
+  push:
+    branches: ['faraway/**']
+    tags: ['design-system-v*']
+permissions:
+  contents: read
+concurrency:
+  group: design-system-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  storybook:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm run tokens:check
+      - run: npm run release
+      - name: The tag is the release
+        if: github.ref_type == 'tag'
+        run: npm run release:check
+      - run: npm run build-storybook
+      - run: npm run test:storybook
+      - run: npm run release:storybook
+        if: github.ref_type == 'tag'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: faraway-storybook-${{ github.sha }}
+          path: storybook-static
+          include-hidden-files: true
+          retention-days: 14
+  product:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm run test:product
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: test-results-${{ github.sha }}
+          path: test-results
+          retention-days: 7

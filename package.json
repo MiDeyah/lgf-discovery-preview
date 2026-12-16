@@ -8,10 +8,17 @@
     "npm": ">=10"
   },
   "scripts": {
+    "preview": "node design-system/tools/serve.mjs . 8010",
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build -o storybook-static",
     "serve-storybook": "node design-system/tools/serve.mjs storybook-static 6007",
     "test:storybook": "node design-system/tools/test.mjs",
+    "test:product": "node tests/run.mjs",
+    "test:webkit": "node tests/webkit.mjs",
+    "release": "node design-system/tools/release.mjs",
+    "release:check": "node design-system/tools/release.mjs check",
+    "release:copy": "node design-system/tools/release.mjs copy",
+    "release:storybook": "node design-system/tools/release.mjs storybook",
     "tokens": "node design-system/tools/tokens.mjs",
     "tokens:check": "node design-system/tools/tokens.mjs --check"
   },
@@ -19,6 +26,7 @@
     "@storybook/addon-a11y": "11.0.6",
     "@storybook/addon-docs": "11.0.6",
     "@storybook/html-vite": "11.0.6",
+    "axe-core": "4.14.1",
     "remark-gfm": "4.0.1",
     "storybook": "11.0.6",
     "vite": "8.4.4"
