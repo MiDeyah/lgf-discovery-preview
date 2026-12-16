@@ -20,7 +20,7 @@ State of 16 December 2026: what was prepared, what was tested, what is open. To 
 | Agents | `AGENTS.md` (the rules), `CLAUDE.md` (imports them), `design-system/adoption/` (text and checklist to copy) |
 | Integration | `docs/design-system-adoption.md`, `design-system/examples/host/` |
 | Tests | `tests/`: ten product suites that only existed on one computer, an accessibility scan, the host example, a runner; optional WebKit run and picture comparison |
-| CI | `.github/workflows/design-system.yml`: builds and checks, read access, no deployment. **It has never run**: it starts working once it is on GitHub and Actions are enabled on the fork |
+| CI | `.github/workflows/design-system.yml`: builds and checks on every push to a `faraway/` branch, on pull requests and on release tags. Read access, no deployment |
 | Story | *Page templates / A new screen*, the worked example. Version and commit on Storybook's first page |
 | Product | `assets/ds/foundation.css`: the rules on bare elements, `.wrap` and `[hidden]`, and the button `.btn` in `ds/components.css`, moved out of `base.css` unchanged, because no other application could use the parts without them. The stage leaves the picture's frame out when an experience has no picture (none in the preview). Comments that pointed at private files were corrected. Nothing else in the product changed |
 
@@ -52,9 +52,11 @@ Run on 16 December 2026 in a fresh clone holding exactly the files of this chang
 
 After that run only this report, the adoption guide, one table row in a Storybook guide and the check that should have caught it were changed; Storybook was built and checked again (750 ok).
 
+**On GitHub** (Ubuntu 24.04, Chrome) the same checks pass: Storybook 750 ok, product 1,787 ok. The first run there failed in two suites and at Storybook's start. Both causes lay in the checks: Chrome needs longer than ten seconds for its first start on such a machine, and a machine without a mouse reports `hover: none`, so the menu's hover state never showed. Both are corrected; the second cause was reproduced here first.
+
 **Two things went wrong on the way.** The stage suite hung once, before anything in the product had changed, when three suites ran at the same time; the cause was not found. Three complete runs since then passed. A browser that stops answering is now reported after 60 seconds instead of blocking the run. The menu's focus check, which had failed once in Refinement 12, now waits for the animation to finish; what it checks is the same.
 
-**Not tested:** real iPhone or Android, Safari itself, Firefox, screen readers, larger text only, sound by ear, sound with a locked screen or in the background, the CI workflow, Linux and Windows, any part of the private application.
+**Not tested:** real iPhone or Android, Safari itself, Firefox, screen readers, larger text only, sound by ear, sound with a locked screen or in the background, Windows, any part of the private application.
 
 ### A trial with a coding agent
 
@@ -93,4 +95,4 @@ All of them are already public, in the product preview and in Storybook. Nothing
 | D5 | The stage does not show an experience's review state (`notice`). No preview experience with one reaches the stage today; a host's may | next minor version | design |
 | A1 | Characters, an older page: the button shows "Play song", its spoken name is "Play A world of colours · sung candidate". Voice control cannot find it by its label | low | development |
 | A2 | Discs, cards and pills: the spoken name starts with the visible action but says "6 minutes" where the screen says "6 min · Join in". Meant as help; a strict reading of WCAG 2.5.3 may object | low | design |
-| T1 | The checks depend on real timing and can fail on a busy machine. Let CI run a few times before it blocks anything | soon | development |
+| T1 | The checks depend on real timing and can fail on a busy machine. Watch a few more runs on GitHub before a failure there blocks anything | soon | development |
