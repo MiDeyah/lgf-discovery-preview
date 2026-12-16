@@ -12,11 +12,16 @@ export async function launch({ autoplay = true } = {}) {
   if (!CHROME) throw new Error('No Chrome found: set CHROME');
   const profile = mkdtempSync(join(tmpdir(), 'faraway-test-'));
   const proc = spawn(CHROME, ['--headless=new', '--remote-debugging-port=0', `--user-data-dir=${profile}`,
+    // A machine without a mouse (a build server) says hover: none, and the hover states would never show.
+    // Phones stay phones: open({mobile}) switches to touch.
+    '--blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4',
     '--no-first-run', '--no-default-browser-check', '--hide-scrollbars', '--mute-audio', '--disk-cache-size=1',
     `--autoplay-policy=${autoplay ? 'no-user-gesture-required' : 'document-user-activation-required'}`, 'about:blank'], { stdio: 'ignore' });
   process.once('exit', () => proc.kill('SIGKILL')); // a check that throws leaves no browser behind
   const file = join(profile, 'DevToolsActivePort');
-  for (let i = 0; i < 100 && !existsSync(file); i++) await sleep(100);
+  // The first start on a fresh machine can take a while; a Chrome that has given up says so at once.
+  for (let i = 0; i < 600 && !existsSync(file) && proc.exitCode === null; i++) await sleep(100);
+  if (!existsSync(file)) throw new Error(`Chrome did not start (${proc.exitCode === null ? 'no answer in 60 s' : `exit ${proc.exitCode}`}): ${CHROME}`);
   const port = readFileSync(file, 'utf8').split('\n')[0];
   let targets;
   for (let i = 0; i < 50; i++) { try { targets = await (await fetch(`http://127.0.0.1:${port}/json`)).json(); break; } catch { await sleep(100); } }
