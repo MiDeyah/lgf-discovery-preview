@@ -10,11 +10,11 @@
   gap: 8px;
   min-height: 44px;
   padding: 0 16px 0 11px;
-  border: 1px solid var(--hairline);
-  border-radius: 999px;
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-pill);
   background: transparent;
   color: var(--muted);
-  font: 600 14px/1 var(--sans);
+  font: 600 14px/1 var(--font-text);
   white-space: nowrap;
   cursor: pointer;
   transition: background-color .2s ease, border-color .2s ease, color .2s ease, transform .15s ease;
@@ -32,9 +32,9 @@
 .layer-follow[aria-pressed=true] { background: var(--sun); border-color: var(--sun); color: var(--ink); }
 .layer-follow[aria-pressed=true] .layer-follow-needle { transform: none; }
 .layer-follow:hover { border-color: rgba(16, 40, 61, .4); color: var(--ink); }
-.layer-follow[aria-pressed=true]:hover { background: #fbd157; border-color: #fbd157; }
+.layer-follow[aria-pressed=true]:hover { background: var(--sun-soft); border-color: var(--sun-soft); }
 .layer-follow:active { transform: scale(.97); }
-.layer-follow:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+.layer-follow:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 2px; }
 
 /* ---------- Audio layer: the chapters as cuts in the progress track ---------- */
 .layer-seek { position: relative; }
@@ -47,24 +47,24 @@
   width: 3px;
   height: 8px;
   margin: -4px 0 0 -1.5px;
-  background: var(--layer-surface);
+  background: var(--surface-layer);
 }
 
 /* ---------- Cue accents: each section's own hover, held while the narration names it ---------- */
 #ready .moment[data-tour-cue] .moment-art { transform: scale(1.03); }
-#ready .moment[data-tour-cue] .moment-disc { transform: scale(1.06); background: #12339a; }
+#ready .moment[data-tour-cue] .moment-disc { transform: scale(1.06); background: var(--action-hover); }
 #ready .moment[data-tour-cue] .moment-label { text-decoration-color: currentColor; }
 
 /* The orb (R11 trial art): its paper flower lightens a little, the way the old rings did. */
 .talk-orb .orb-petals { transition: filter .9s ease; }
 .talk-orb[data-tour-cue] .orb-petals { filter: drop-shadow(0 6px 12px rgba(6, 22, 80, .42)) brightness(1.12); }
-.talk-cta[data-tour-cue] { background: #fbd157; }
-.talk-cta[data-tour-cue] .talk-cta-disc { transform: scale(1.06) rotate(-8deg); }
+.fw-cta[data-tour-cue] { background: var(--action-hover); }
+.fw-cta[data-tour-cue] .fw-cta-disc { transform: scale(1.06) rotate(-8deg); }
 
 .atlas-spot[aria-checked=true][data-tour-cue] .atlas-token { transform: scale(1.26); }
 
-.world-hello[data-tour-cue] .world-hello-button { transform: translateY(-2px); box-shadow: 0 10px 20px -8px rgba(68, 48, 18, .5), 0 1px 0 rgba(68, 48, 18, .12); }
-.world-hello[data-tour-cue] .moment-disc { background: #12339a; }
+.fw-listen[data-tour-cue] .fw-listen-button { transform: translateY(-2px); box-shadow: var(--shadow-pill-hover); }
+.fw-listen[data-tour-cue] .moment-disc { background: var(--action-hover); }
 
 /* ---------- Breakpoints ----------
    The toggle has its own place in the layer's grid, only while the tour plays (:has), so the layer

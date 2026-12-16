@@ -68,7 +68,7 @@
     const handlers = {
       moment: (cue) => accent($(`#ready .moment[data-kind="${cue.target}"]`), cue.hold),
       orb: (cue) => accent($('#how-it-works .talk-orb'), cue.hold),
-      invite: (cue) => accent($('#how-it-works .talk-cta'), cue.hold),
+      invite: (cue) => accent($('#how-it-works .fw-cta'), cue.hold),
       marker: (cue) => accent($('[data-atlas-map] .atlas-spot[aria-checked="true"]'), cue.hold),
       friend: (cue) => accent($(`.world-hello[data-character="${cue.target}"]`), cue.hold),
       slide: (cue) => { scripting = true; try { window.FarawayBeyond?.goTo(cue.target); } finally { scripting = false; } },
@@ -85,6 +85,17 @@
     }
 
     /* ---------- Moving the page ---------- */
+    // Where a part will rest. A jump reaches a section before its entrance has run (motion.js), and
+    // its parts still hang a few pixels low: measured as it stood, chapter 5 stopped 24px too far.
+    function rest(element, section) {
+      const r = element.getBoundingClientRect();
+      let dy = 0;
+      for (let e = element; e && e !== section; e = e.parentElement) {
+        const t = getComputedStyle(e).transform;
+        if (t && t !== 'none') dy += new DOMMatrixReadOnly(t).m42;
+      }
+      return { top: r.top - dy, bottom: r.bottom - dy };
+    }
     function target(section, focus) {
       const el = document.getElementById(section);
       if (!el || !isHome() || !el.getClientRects().length) return null;   // missing or hidden: stay
@@ -103,17 +114,20 @@
       // but never so far that its own top slips under the header.
       const part = focus && el.querySelector(focus) || (focus && document.querySelector(focus));
       if (part?.getClientRects().length) {
-        const r = part.getBoundingClientRect();
+        const r = rest(part, el);
+        // 16px of air under the header, or half of what is left when the part nearly fills the space.
+        const air = Math.max(0, Math.min(16, (room - (r.bottom - r.top)) / 2));
         y = Math.max(y, r.bottom + scrollY - (innerHeight - bottom - 64));
-        y = Math.min(y, r.top + scrollY - top - 16);
+        y = Math.min(y, r.top + scrollY - top - air);
         // Never slice the section's heading under the header: show it whole if the part still
         // clears the player, otherwise let it go entirely.
-        const h = el.querySelector('h2')?.getBoundingClientRect();
+        const title = el.querySelector('h2');
+        const h = title && rest(title, el);
         if (h) {
           const [ht, hb] = [h.top + scrollY, h.bottom + scrollY];
           if (y + top > ht - 8 && y + top < hb) {
             const whole = ht - top - 16;
-            y = r.bottom + scrollY - whole <= innerHeight - bottom - 8 ? whole : Math.min(hb + 12 - top, r.top + scrollY - top - 16);
+            y = r.bottom + scrollY - whole <= innerHeight - bottom - 8 ? whole : Math.min(hb + 12 - top, r.top + scrollY - top - air);
           }
         }
       }

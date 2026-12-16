@@ -1,0 +1,230 @@
+/* Faraway design system — shared components (Refinement 12). Each part once, for every page.
+   Colours, shape and motion come from ds/tokens.css, so a part follows its world (data-world).
+   Loaded before the page sheets: they may place a part or size it, not redraw it.
+   Markup and renderers: ds/ui.js. Contracts, variants and stories: docs/design-system.md. */
+
+/* ---------- Choice pill: .fw-chip ----------
+   An outlined pill for a choice or a quiet action. Chosen (aria-pressed) it fills with the action
+   colour. .fw-chip--icon leads with a 20px line icon. Used by the filters, the detail's and the
+   stage's tools, Settings, the intention choices and the header's landing/product toggle. */
+.fw-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: var(--control-h);
+  padding: 0 var(--chip-pad, 18px);
+  border: 1.5px solid var(--border-control);
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--text);
+  font: var(--control-font);
+  white-space: nowrap;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color var(--dur-state) ease, border-color var(--dur-state) ease, color var(--dur-state) ease, transform var(--dur-press) ease;
+}
+.fw-chip[hidden] { display: none; }
+.fw-chip:hover { border-color: var(--border-control-hover); }
+.fw-chip:active { transform: scale(.98); }
+.fw-chip:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 3px; }
+.fw-chip[aria-pressed=true]:not(.fw-chip--icon) { background: var(--action); border-color: var(--action); color: var(--on-action); }
+.fw-chip[aria-pressed=true]:not(.fw-chip--icon):hover { background: var(--action-hover); border-color: var(--action-hover); }
+@media (max-width: 720px) { .fw-chip { --chip-pad: 15px; } }
+.fw-chip--icon { padding: 0 16px 0 13px; }
+.fw-chip--icon svg { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+/* The one answer that cannot be undone: solid ink, after a question that says what goes. */
+.fw-chip--ink { --chip-pad: 18px; border: 0; background: var(--ink); color: #fff; }
+.fw-chip--ink:hover { background: #0b1d2d; }
+
+/* ---------- Text action: .fw-text-action ----------
+   Words that do something, in the action colour; the sun draws the line under them on hover.
+   --underline-rest gives it a line at rest where it stands alone in running text. */
+.fw-text-action {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--control-h);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--action);
+  font-weight: var(--wght-ui);
+  text-decoration: underline;
+  text-decoration-color: var(--underline-rest, transparent);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 5px;
+  cursor: pointer;
+  transition: text-decoration-color var(--dur-state) ease;
+}
+.fw-text-action[hidden] { display: none; }
+.fw-text-action:hover { text-decoration-color: var(--underline); }
+.fw-text-action:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 2px; border-radius: 8px; }
+
+/* ---------- Icon button: .fw-icon-button ----------
+   44px round, always with an accessible name. */
+.fw-icon-button {
+  flex: none;
+  width: var(--control-h);
+  height: var(--control-h);
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--text);
+  cursor: pointer;
+  transition: background-color var(--dur-state) ease, border-color var(--dur-state) ease, transform var(--dur-press) ease;
+}
+.fw-icon-button svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.fw-icon-button:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 3px; }
+
+/* ---------- Conversational call to action: .fw-cta ----------
+   The sun pill with its ink disc. Conversational World only: it starts a conversation or closes the
+   landing page; on paper the primary action is cobalt (.btn.primary, the action disc). */
+.fw-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 56px;
+  padding: 8px 26px 8px 8px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--action);
+  color: var(--on-action);
+  font: inherit;
+  font-weight: var(--wght-ui);
+  text-decoration: none;
+  cursor: pointer;
+  box-shadow: 0 10px 22px -14px rgba(6, 22, 80, .7);
+  transition: background-color var(--dur-state) ease, transform var(--dur-press) ease;
+}
+.fw-cta-disc {
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  flex: none;
+  border-radius: 50%;
+  background: var(--ink);
+  color: var(--sun);
+  transition: transform var(--dur-move) var(--ease-out);
+}
+.fw-cta-disc svg { width: 18px; height: 18px; fill: currentColor; }
+.fw-cta:hover { background: var(--action-hover); }
+.fw-cta:hover .fw-cta-disc { transform: scale(1.06) rotate(-8deg); }
+.fw-cta:active { transform: scale(.98); }
+.fw-cta:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 4px; }
+@media (max-width: 720px) { .fw-cta { padding-right: 22px; } }
+
+/* ---------- Action disc: .moment-disc, with .moment-label, .moment-time, .moment-progress ----------
+   The sign of every action on a card, a detail or a pill: cobalt at rest, ink with a pause while it
+   plays. --disc sets its size. The state is the shared player's, on the part that holds it
+   ([data-state]: idle, playing, paused, ended). */
+.moment-disc {
+  width: var(--disc);
+  height: var(--disc);
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--action);
+  color: var(--on-action);
+  transition: transform var(--dur-move) var(--ease-out), background-color var(--dur-state) ease;
+}
+.moment-disc svg {
+  grid-area: 1 / 1;
+  width: 18px;
+  height: 18px;
+  fill: currentColor;
+  transition: opacity .15s ease, transform var(--dur-state) var(--ease-out);
+}
+.moment-disc .i-play { margin-left: 2px; }
+:is(.moment, .fw-listen, .xd-panel)[data-state=playing] .moment-disc { background: var(--action-busy); }
+:is(.moment, .fw-listen, .xd-panel)[data-state=playing] .moment-disc .i-play,
+:is(.moment, .fw-listen, .xd-panel)[data-state]:not([data-state=playing]) .moment-disc .i-pause { opacity: 0; transform: scale(.6); }
+
+.moment-label,
+.moment-time { white-space: nowrap; }
+.moment-label {
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 5px;
+  transition: text-decoration-color var(--dur-state) ease;
+}
+.moment-time {
+  padding-left: 11px;
+  border-left: 1px solid var(--border-hairline);
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+.moment-time:empty { display: none; }
+
+.moment-progress {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 6px;
+  background: var(--accent);
+  transform: scaleX(var(--p, 0));
+  transform-origin: 0 50%;
+  opacity: 0;
+  transition: opacity .25s ease;
+}
+:is(.moment, .fw-listen, .xd-panel)[data-state]:not([data-state=idle]) .moment-progress { opacity: 1; }
+
+/* ---------- Listen pill: .fw-listen ----------
+   A short recording, played where it stands: an introduction or a character's hello. The word
+   changes to Pause and Resume; the idle label, invisible underneath, keeps the width. In a narrow
+   column the label wraps and the length stays whole on its line. Never a full experience: those
+   start from a card or the detail. */
+.fw-listen { max-width: 100%; }
+.fw-listen:empty { min-height: 52px; }
+.fw-listen-button {
+  --disc: 40px;
+  --accent: var(--coral);
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  max-width: 100%;
+  min-height: 52px;
+  padding: 6px 18px 6px 6px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--surface-card);
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  overflow: hidden;
+  box-shadow: var(--shadow-pill);
+  cursor: pointer;
+  transition: transform .25s var(--ease-out), box-shadow .25s ease;
+}
+.fw-listen-text { display: grid; min-width: 0; }
+.fw-listen-text > * { grid-area: 1 / 1; }
+.fw-listen-size { visibility: hidden; font-weight: var(--wght-ui); }
+.fw-listen .moment-label { color: var(--action); font-weight: var(--wght-ui); white-space: normal; }
+.fw-listen .moment-time { min-width: 4.6em; padding-left: 10px; text-align: right; }
+.fw-listen .moment-progress { height: 3px; }
+.fw-listen-button:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 3px; }
+.fw-listen-button:active .moment-disc { transform: scale(.92); }
+@media (hover: hover) {
+  .fw-listen-button:hover { transform: translateY(-2px); box-shadow: var(--shadow-pill-hover); }
+  .fw-listen:not([data-state=playing]) .fw-listen-button:hover .moment-disc { background: var(--action-hover); }
+  .fw-listen-button:hover .moment-label { text-decoration-color: currentColor; }
+}
+@media (max-width: 1080px) {
+  .fw-listen-button { --disc: 36px; min-height: 48px; gap: 9px; padding: 6px 14px 6px 6px; }
+}
+@media (max-width: 600px) {
+  .fw-listen-button { --disc: 40px; width: 100%; min-height: 52px; }
+  .fw-listen .moment-time { margin-left: auto; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fw-chip, .fw-text-action, .fw-icon-button, .fw-cta, .fw-cta-disc, .fw-listen-button,
+  .moment-disc, .moment-disc svg { transition: none; }
+}

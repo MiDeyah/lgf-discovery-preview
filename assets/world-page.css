@@ -23,15 +23,6 @@
 .wp h2 { max-width: none; margin: 0; }
 .wp .ts-lede { color: var(--ink); }
 
-/* The landing's greeting pill, out of its picture: in the flow, always showing its length. Its
-   label may wrap rather than push past a narrow column (it stuck out 17px at 1100px). */
-.wp .world-hello,
-.wp .world-hello[data-character] { position: static; left: auto; top: auto; transform: none; max-width: 100%; }
-.wp .world-hello-button { max-width: 100%; }
-.wp .world-hello-button .moment-label,
-.wp .world-hello-size { white-space: normal; }
-.wp .world-hello-text { min-width: 0; }
-.wp .world-hello-button .moment-time { display: block; white-space: nowrap; }
 
 /* ---------- Decoration: pieces of the hero's paper ----------
    Rays and a star by the doorway, a dotted path and a star beside the friends' heading, foliage at
@@ -109,7 +100,7 @@
 .wp-friend[data-character=mallow] .wp-friend-door img { bottom: 9%; width: 100%; filter: drop-shadow(0 12px 14px rgba(6, 22, 80, .45)); }
 .wp-friend-name { grid-area: name; align-self: end; margin: clamp(14px, 2.4vw, 36px) 0 0; font-size: var(--step-h3); }
 .wp-friend-line { grid-area: line; max-width: 32ch; margin: 8px 0 0; font-size: var(--step-lede); line-height: var(--lh-lede); text-wrap: pretty; }
-.wp-friend .world-hello { grid-area: hello; margin-top: clamp(18px, 2vw, 26px); }
+.wp-friend .fw-listen { grid-area: hello; margin-top: clamp(18px, 2vw, 26px); }
 
 /* The moon story: the app card on its side, a picture on the left, the action footer on the right. */
 .wp-story { list-style: none; margin: clamp(40px, 4.4vw, 64px) 0 0; padding: 0; }
@@ -152,13 +143,15 @@
   max-width: 100%;
   margin: clamp(24px, 2.6vw, 34px) 0 0;
   padding: 14px 20px 14px 16px;
-  border-radius: 18px;
-  background: rgba(247, 196, 59, .26);
+  border-radius: var(--radius-note);
+  background: var(--surface-note);
   color: var(--ink);
 }
 .wp-status svg { width: 20px; height: 20px; flex: none; margin-top: 2px; fill: var(--blue); }
 .wp-status p { max-width: 70ch; margin: 0; }
 .wp-status strong { font-weight: var(--wght-ui); }
+/* On a phone the label takes its own line instead of running into the sentence. */
+@media (max-width: 720px) { .wp-status strong { display: block; } }
 
 .wp-trail { position: relative; margin-top: clamp(40px, 4.6vw, 72px); }
 /* The dotted path lies under the doors: a short wave between neighbours of a row. */
@@ -296,7 +289,7 @@
 .wp-chapter:has(.wp-open:active) .wp-no { transform: translate(-50%, 50%) scale(.94); }
 
 /* The chapter detail (existing content, unchanged): below the trail, on the page's own paper. */
-.wp-detail { scroll-margin-top: 112px; margin: clamp(40px, 4vw, 56px) 0 0; padding: clamp(20px, 2.6vw, 36px); border-radius: 24px; }
+.wp-detail { scroll-margin-top: 112px; margin: clamp(40px, 4vw, 56px) 0 0; padding: clamp(20px, 2.6vw, 36px); border-radius: var(--radius-card); }
 .wp-detail .eyebrow { color: var(--muted); }
 .wp-detail .eyebrow::before { display: none; }
 .wp-detail h3 { font-size: var(--step-h3); }
@@ -332,7 +325,7 @@
   }
   .wp-friend-name { margin-top: 0; }
   .wp-friend-line { font-size: var(--step-body); line-height: var(--lh-body); }
-  .wp-friend .world-hello { margin-top: 18px; }
+  .wp-friend .fw-listen { margin-top: 18px; }
 
   .wp-trail-list { grid-template-columns: 1fr; row-gap: 28px; }
   .wp-chapter {

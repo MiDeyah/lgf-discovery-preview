@@ -4,7 +4,7 @@
    conversation world (the same edge shape as .talk-edge-in), but as a brand moment, not an
    interface: "Let's go Faraway." at the hero's size with the cobalt variant of the sun stroke
    (type-system.css), one lead and one action.
-   Reused: the arch path, .talk-cta (yellow pill with ink disc, conversation.css) as an <a> to
+   Reused: the arch path, .fw-cta (yellow pill with ink disc, conversation.css) as an <a> to
    #today, the h2 em marker.
 
    Refinement 11: the small portal mark became the door itself, cut out of the R11 scene
@@ -79,8 +79,8 @@
   text-wrap: balance;
 }
 .closing .closing-cta { margin-top: clamp(26px, 3vw, 40px); text-decoration: none; }
-.closing-cta .talk-cta-disc svg { fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
-.closing-cta:hover .talk-cta-disc { transform: translateX(2px); }
+.closing-cta .fw-cta-disc svg { fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.closing-cta:hover .fw-cta-disc { transform: translateX(2px); }
 
 /* ---------- Footer ---------- */
 
@@ -148,7 +148,7 @@ footer.site-footer {
 }
 .footer-links :is(a, button):is(:hover, :focus-visible)::after,
 .footer-legal a:is(:hover, :focus-visible)::after { clip-path: inset(0 0 0 0); }
-.site-footer :is(a, button):focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; border-radius: 6px; }
+.site-footer :is(a, button):focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 3px; border-radius: 6px; }
 
 .footer-legal {
   display: flex;
@@ -177,7 +177,7 @@ footer.site-footer {
 
 @media (prefers-reduced-motion: reduce) {
   .footer-links a::after, .footer-links button::after, .footer-legal a::after { transition: none; }
-  .closing-cta:hover .talk-cta-disc { transform: none; }
+  .closing-cta:hover .fw-cta-disc { transform: none; }
 }
 
 /* While the shared player is up, keyboard focus and in-page jumps stop above it, as they stop below

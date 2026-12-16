@@ -1,6 +1,6 @@
 /* Refinement 13.4 — My Faraway, the family's personal collection (#route-my, class .my).
    The Today shell (app.css): .app-intro with the eyebrow's doorway and the sun stroke, the narration
-   pill of Our World and the Atlas (our-world.css), Today's Experience Card in .app-grid, .app-pill and
+   pill of Our World and the Atlas (our-world.css), Today's Experience Card in .app-grid, .fw-chip and
    the Filters toggle's look for Settings. New and documented in _review/app/components.md: the
    collection empty state (.my-empty), the removal feedback (.my-feedback), the intention summary
    (.my-intention), the storage line (.my-local) and the Settings sheet (.xd--sheet, .ms, .mi) on the
@@ -17,14 +17,6 @@
 .my-intro h1 { margin-top: 12px; }
 .my-settings { flex: none; background: transparent; }
 .my-settings svg circle { fill: var(--paper); }
-.my .world-hello { position: static; left: auto; top: auto; transform: none; max-width: 100%; }
-.my .world-hello-button { max-width: 100%; }
-/* Refinement 14.1: at 320px "Meet your family space" pushed its length out of the pill. The label
-   wraps instead, as on Our World (world-page.css); the length stays on one line. */
-.my .world-hello-button .moment-label,
-.my .world-hello-size { white-space: normal; }
-.my .world-hello-text { min-width: 0; }
-.my .world-hello-button .moment-time { display: block; white-space: nowrap; }
 .my-listen { margin-top: clamp(20px, 2.2vw, 28px); display: inline-block; }
 
 /* ---------- Your favourites ---------- */
@@ -48,23 +40,12 @@
 .my-unsave {
   position: relative;
   z-index: 1; /* above the footer's stretched hit area, like Details */
-  flex: none;
-  width: 44px;
-  height: 44px;
-  display: grid;
-  place-items: center;
-  padding: 0;
-  border: 1.5px solid rgba(16, 40, 61, .22);
-  border-radius: 50%;
-  background: transparent;
+  border: 1.5px solid var(--border-control);
   color: var(--coral);
-  cursor: pointer;
-  transition: border-color .2s ease, transform .15s ease;
 }
-.my-unsave svg { width: 20px; height: 20px; fill: currentColor; stroke: currentColor; stroke-width: 1.6; stroke-linejoin: round; }
+.my-unsave svg { fill: currentColor; stroke-width: 1.6; stroke-linecap: butt; stroke-linejoin: round; }
 .my-unsave:hover { border-color: var(--ink); }
 .my-unsave:active { transform: scale(.94); }
-.my-unsave:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
 
 /* Removal feedback: said once above the shelf, with the way back (the status band of Our World). */
 .my-feedback {
@@ -76,29 +57,12 @@
   max-width: 100%;
   margin: clamp(16px, 1.8vw, 22px) 0 0;
   padding: 6px 10px 6px 18px;
-  border-radius: 18px;
-  background: rgba(247, 196, 59, .26);
+  border-radius: var(--radius-note);
+  background: var(--surface-note);
 }
 .my-feedback[hidden] { display: none; }
 .my-feedback-text { margin: 0; }
-.my-undo, .my-text-button, .my-manage {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  padding: 0 6px;
-  border: 0;
-  background: none;
-  color: var(--blue);
-  font: var(--wght-ui) 15px/1.2 var(--font-text);
-  text-decoration: underline;
-  text-decoration-color: transparent;
-  text-decoration-thickness: 2px;
-  text-underline-offset: 5px;
-  cursor: pointer;
-  transition: text-decoration-color .2s ease;
-}
-.my-undo:hover, .my-text-button:hover, .my-manage:hover { text-decoration-color: var(--sun); }
-.my-undo:focus-visible, .my-text-button:focus-visible, .my-manage:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; border-radius: 8px; }
+.my-undo, .my-text-button, .my-manage { padding: 0 6px; font: var(--control-font); }
 
 /* ---------- Empty state: room for your favourites ---------- */
 .my-empty {
@@ -126,15 +90,14 @@
   gap: 16px 32px;
   min-height: 148px;
   padding: clamp(22px, 2.4vw, 30px) clamp(140px, 13vw, 176px) clamp(22px, 2.4vw, 30px) clamp(22px, 2.6vw, 36px);
-  border-radius: 28px;
+  border-radius: var(--radius-panel);
   background: var(--mint);
 }
 .my-intention-text h2 { margin: 0; max-width: 24ch; }
 .my-intention-text p { margin: 6px 0 0; }
 .my-intention-label { margin: 0 0 6px !important; color: var(--muted); }
 .my-intention-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
-.my-intention-actions .app-pill { background: var(--white); }
-.my-intention-actions .app-pill:hover { background: var(--white); }
+.my-intention-actions .fw-chip { background: var(--surface-card); }
 /* The hero's own grained leaves, mirrored so the paper's cut edge meets the panel's edge. */
 .my-intention-art {
   position: absolute;
@@ -155,7 +118,7 @@
   padding: 0 0 clamp(28px, 3vw, 44px);
   color: var(--muted);
 }
-.my-local p { margin: 0; }
+.my-local p { margin: 0; text-wrap: pretty; }
 .my-manage { padding: 0; font-size: var(--step-small); }
 
 /* ---------- The Settings sheet: the Experience Detail's layer, a narrower panel ---------- */
@@ -179,7 +142,7 @@
 .xd-sheet-foot[hidden] { display: none; }
 .xd-sheet-foot { justify-content: flex-start; }
 .ms-lede { margin: 0; color: var(--muted); }
-.ms-group { padding: 22px 0 24px; border-bottom: 1px solid var(--hairline); }
+.ms-group { padding: 22px 0 24px; border-bottom: 1px solid var(--border-hairline); }
 .ms-group:last-of-type { border-bottom: 0; }
 .ms-heading {
   margin: 0 0 6px;
@@ -196,26 +159,10 @@
 .ms-actions[hidden], .ms-confirm[hidden] { display: none; }
 /* The file input stays focusable (visually hidden); its label is the visible control. */
 .ms-file-input { position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; clip-path: inset(50%); }
-.ms-file-input:focus-visible + .ms-file { outline: 3px solid var(--blue); outline-offset: 3px; }
-.ms-confirm { margin-top: 14px; padding: 16px 18px 18px; border-radius: 18px; background: rgba(237, 96, 56, .1); }
+.ms-file-input:focus-visible + .ms-file { outline: 3px solid var(--focus-ring); outline-offset: 3px; }
+.ms-confirm { margin-top: 14px; padding: 16px 18px 18px; border-radius: var(--radius-note); background: rgba(237, 96, 56, .1); }
 .ms-confirm p { margin: 0; }
 .ms-confirm strong { font-weight: var(--wght-ui); }
-.ms-danger {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  padding: 0 18px;
-  border: 0;
-  border-radius: 999px;
-  background: var(--ink);
-  color: #fff;
-  font: var(--wght-ui) 15px/1.2 var(--font-text);
-  cursor: pointer;
-  transition: background-color .2s ease, transform .15s ease;
-}
-.ms-danger:hover { background: #0b1d2d; }
-.ms-danger:active { transform: scale(.98); }
-.ms-danger:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
 .ms-status { min-height: 1.5em; margin: 8px 0 18px; color: var(--muted); font-size: var(--step-small); }
 .ms-status:empty { margin-bottom: 8px; }
 
@@ -224,26 +171,10 @@
 .mi-set + .mi-set { margin-top: 30px; }
 .mi-set legend { padding: 0; margin-bottom: 12px; }
 .mi-options { display: flex; flex-wrap: wrap; gap: 8px; }
-.mi-option {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  min-height: 44px;
-  padding: 0 18px 0 14px;
-  border: 1.5px solid rgba(16, 40, 61, .22);
-  border-radius: 999px;
-  background: transparent;
-  font-weight: var(--wght-ui);
-  font-size: 15px;
-  line-height: 1.2;
-  cursor: pointer;
-  transition: border-color .2s ease, background-color .2s ease, transform .15s ease;
-}
+.mi-option { gap: 10px; padding: 0 18px 0 14px; white-space: normal; }
 .mi-option input { width: 18px; height: 18px; margin: 0; accent-color: var(--blue); flex: none; }
-.mi-option:hover { border-color: var(--ink); }
-.mi-option:active { transform: scale(.98); }
 .mi-option:has(input:checked) { border-color: var(--blue); background: rgba(23, 63, 182, .08); color: var(--blue); }
-.mi-option:has(input:focus-visible) { outline: 3px solid var(--blue); outline-offset: 3px; }
+.mi-option:has(input:focus-visible) { outline: 3px solid var(--focus-ring); outline-offset: 3px; }
 .mi-option input:focus-visible { outline: none; }
 .mi-error { margin: 10px 0 0 !important; color: #b3361a; font-weight: var(--wght-ui); }
 .mi-error[hidden] { display: none; }
@@ -255,13 +186,13 @@
 }
 @media (max-width: 720px) {
   .my-listen { display: block; }
-  .my .world-hello-button { width: 100%; }
+  .my-listen .fw-listen-button { width: 100%; }
   .my-settings { padding: 0 14px 0 12px; }
   .my-empty { grid-template-columns: minmax(0, 1fr); justify-items: start; gap: 20px; }
   .my-empty-art { width: min(220px, 62vw); }
-  .my-intention { padding: 22px 20px 22px; padding-right: 104px; border-radius: 24px; }
+  .my-intention { padding: 22px 20px 22px; padding-right: 104px; border-radius: var(--radius-card); }
   .my-intention-art { height: 120%; bottom: -10%; right: -14px; }
-  .my-intention-actions .app-pill { padding: 0 16px; }
+  .my-intention-actions .fw-chip { padding: 0 16px; }
   .xd-sheet-body.xd-scroll { padding: 12px 18px 8px; }
   .xd--sheet .xd-close { top: 14px; right: 14px; }
   .xd-sheet-head { padding: 22px 68px 0 18px; }
@@ -270,7 +201,4 @@
   .my-intention { padding-right: 20px; padding-top: 26px; }
   .my-intention-art { height: 110px; bottom: auto; top: -18px; right: -10px; opacity: .9; }
   .my-intention-text { padding-right: 70px; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .my-unsave, .my-undo, .my-text-button, .my-manage, .mi-option, .ms-danger { transition: none; }
 }

@@ -1,16 +1,13 @@
 /* Refinement 13.2 — Atlas of Play, the application page (#route-atlas, class .ap).
    The application shell of Today (app.css) with the landing's illustrated map at its centre. Nothing
    here is a new system: the intro is .app-intro with Our World's greeting pill (our-world.css), the
-   controls are .app-pill / .app-filter, Browse is the Today Experience Card (.app-card) and the map is
+   controls are .fw-chip / .app-filter, Browse is the Today Experience Card (.app-card) and the map is
    assets/atlas-map.css with an app card body. New: the Map/Browse switch (.ap-views), the search
    field (.ap-search), the result line, the Atlas card details (.ap-card), the research records
    (.ap-records) and the Atlas slots of the Experience Detail (.xd-place, .xd-notice, .xd-howto,
    .xd-sources, .xd-art--icon). Loaded after world-page.css. */
 
 /* ---------- Introduction: compact, with the narration pill ---------- */
-.ap .world-hello { position: static; left: auto; top: auto; transform: none; max-width: 100%; }
-.ap .world-hello-button { max-width: 100%; }
-.ap .world-hello-button .moment-time { display: block; white-space: nowrap; }
 .ap-listen { margin-top: clamp(20px, 2.2vw, 28px); display: inline-block; }
 
 /* ---------- Discovery: heading and the view switch ---------- */
@@ -24,12 +21,12 @@
 }
 .ap-head h2 { max-width: none; margin: 0; }
 
-/* Map / Browse: one pill with two halves; the chosen half is cobalt, like a chosen .app-pill. */
+/* Map / Browse: one pill with two halves; the chosen half is cobalt, like a chosen .fw-chip. */
 .ap-views {
   display: inline-flex;
   padding: 3px;
-  border: 1.5px solid rgba(16, 40, 61, .22);
-  border-radius: 999px;
+  border: 1.5px solid var(--border-control);
+  border-radius: var(--radius-pill);
   background: var(--white);
 }
 .ap-view {
@@ -39,7 +36,7 @@
   min-height: 44px;
   padding: 0 18px 0 15px;
   border: 0;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: transparent;
   color: var(--ink);
   font: var(--wght-ui) 15px/1.2 var(--font-text);
@@ -47,10 +44,10 @@
   transition: background-color .2s ease, color .2s ease, transform .15s ease;
 }
 .ap-view svg { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linejoin: round; stroke-linecap: round; }
-.ap-view:hover { background: rgba(16, 40, 61, .06); }
+.ap-view:hover { background: var(--surface-hover); }
 .ap-view:active { transform: scale(.98); }
 .ap-view[aria-pressed=true] { background: var(--blue); color: #fff; }
-.ap-view:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
+.ap-view:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 3px; }
 
 /* ---------- Search, filters, kinds, result ---------- */
 .ap-controls {
@@ -82,20 +79,22 @@
   width: 100%;
   min-height: 48px;
   padding: 0 16px 0 46px;
-  border: 1.5px solid rgba(16, 40, 61, .22);
-  border-radius: 999px;
+  border: 1.5px solid var(--border-control);
+  border-radius: var(--radius-pill);
   background: var(--white);
   color: var(--ink);
   font: 400 16px/1.3 var(--font-text);
   transition: border-color .2s ease;
 }
 .ap-search input::placeholder { color: var(--muted); opacity: 1; }
+/* Where the hint does not fit (320px) it ends on an ellipsis, not through a letter. */
+.ap-search input:placeholder-shown { text-overflow: ellipsis; }
 .ap-search input:hover { border-color: rgba(16, 40, 61, .5); }
-.ap-search input:focus { outline: 3px solid var(--blue); outline-offset: 2px; border-color: var(--ink); }
+.ap-search input:focus { outline: 3px solid var(--focus-ring); outline-offset: 2px; border-color: var(--ink); }
 .ap-search input::-webkit-search-cancel-button { cursor: pointer; }
 .ap-filter-second { margin-top: 18px; }
 .ap-filter-panel { width: min(360px, calc(100vw - 36px)); }
-.ap-filter-panel .app-pill { min-width: 44px; padding: 0 14px; }
+.ap-filter-panel .fw-chip { min-width: 44px; padding: 0 14px; }
 
 .ap-kinds {
   display: flex;
@@ -116,26 +115,10 @@
 .ap-count { margin: 0; color: var(--muted); }
 .ap-clear,
 .ap-link {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
+  --underline-rest: rgba(23, 63, 182, .35);
   padding: 0 2px;
-  border: 0;
-  background: none;
-  color: var(--blue);
   font: var(--wght-ui) var(--step-small)/1.3 var(--font-text);
-  text-decoration: underline;
-  text-decoration-color: rgba(23, 63, 182, .35);
-  text-decoration-thickness: 2px;
-  text-underline-offset: 5px;
-  cursor: pointer;
-  transition: text-decoration-color .2s ease;
 }
-.ap-clear[hidden] { display: none; }
-.ap-clear:hover,
-.ap-link:hover { text-decoration-color: var(--sun); }
-.ap-clear:focus-visible,
-.ap-link:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; border-radius: 6px; }
 
 /* ---------- Map view: the landing's map, an app card on it ---------- */
 .ap-pane[hidden] { display: none; }
@@ -171,7 +154,6 @@
 .ap-map-empty .app-empty { width: min(100%, 460px); margin: 0; background: var(--white); box-shadow: 0 2px 4px rgba(16, 40, 61, .1), 0 26px 40px -22px rgba(16, 40, 61, .5); pointer-events: auto; }
 .atlas-map--app.is-empty .atlas-art { filter: saturate(.55) brightness(1.04); opacity: .8; }
 .ap-empty-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 6px; }
-.ap-empty-actions a.app-pill { text-decoration: none; }
 /* Desktop: the card lies over the South Pacific and hangs below the sheet, as on the landing page. */
 @media (min-width: 1181px) {
   .atlas-map--app { margin-bottom: clamp(96px, 7.6vw, 116px); }
@@ -209,7 +191,7 @@
 .ap-sources h3 { margin: 4px 0 0; font-size: 1.25rem; line-height: var(--lh-h4); }
 .ap-source-tabs { margin-top: 14px; }
 .ap-source-note { margin: 12px 0 0; color: var(--muted); }
-.ap-records { list-style: none; margin: 8px 0 0; padding: 0; border-top: 1px solid var(--hairline); }
+.ap-records { list-style: none; margin: 8px 0 0; padding: 0; border-top: 1px solid var(--border-hairline); }
 .ap-record {
   position: relative;
   display: flex;
@@ -217,34 +199,21 @@
   justify-content: space-between;
   gap: 16px;
   padding: 11px 0;
-  border-bottom: 1px solid var(--hairline);
+  border-bottom: 1px solid var(--border-hairline);
 }
 .ap-record-text { min-width: 0; }
 .ap-record-name { margin: 0; font: var(--wght-ui) var(--step-body)/1.35 var(--font-text); }
 .ap-record-name span { color: var(--muted); font-weight: 400; }
-.ap-record p { margin: 2px 0 0; color: var(--muted); }
+.ap-record p { margin: 2px 0 0; color: var(--muted); text-wrap: pretty; }
 .ap-record .ap-record-status { color: var(--ink); }
-.ap-record-open {
-  display: inline-flex;
-  flex: none;
-  align-items: center;
-  gap: 6px;
-  min-height: 44px;
-  color: var(--blue);
-  font-weight: var(--wght-ui);
-  text-decoration: underline;
-  text-decoration-color: transparent;
-  text-decoration-thickness: 2px;
-  text-underline-offset: 5px;
-  transition: text-decoration-color .2s ease;
-}
+.ap-record-open { flex: none; gap: 6px; }
 .ap-record-open svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; transition: transform .25s var(--ease-out); }
 /* The whole row is the link's target. */
 .ap-record-open::after { content: ''; position: absolute; inset: 0; }
 .ap-record:hover .ap-record-open { text-decoration-color: var(--sun); }
 .ap-record:hover .ap-record-open svg { transform: translateX(3px); }
 .ap-record-open:focus-visible { outline: none; }
-.ap-record:has(.ap-record-open:focus-visible) { outline: 3px solid var(--blue); outline-offset: 2px; border-radius: 8px; }
+.ap-record:has(.ap-record-open:focus-visible) { outline: 3px solid var(--focus-ring); outline-offset: 2px; border-radius: 8px; }
 
 /* ---------- The Experience Detail's Atlas slots ---------- */
 .xd-place {
@@ -263,7 +232,7 @@
   margin: 14px 0 0;
   padding: 12px 16px;
   border-radius: 16px;
-  background: rgba(247, 196, 59, .26);
+  background: var(--surface-note);
   font-size: var(--step-small);
   line-height: 1.5;
 }
@@ -293,7 +262,7 @@
 .xd-sources li { display: grid; gap: 1px; }
 .xd-sources a { color: var(--blue); font-weight: var(--wght-ui); text-decoration: underline; text-decoration-color: rgba(23, 63, 182, .35); text-decoration-thickness: 1.5px; text-underline-offset: 4px; overflow-wrap: anywhere; }
 .xd-sources a:hover { text-decoration-color: var(--sun); }
-.xd-sources a:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; border-radius: 4px; }
+.xd-sources a:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 2px; border-radius: 4px; }
 /* No picture of its own (a research record): a quiet sand doorway with the record's icon. */
 .xd-art--icon.moment-window { display: grid; place-items: center; aspect-ratio: 16 / 3.4; }
 .xd-art-icon { width: clamp(44px, 6vw, 64px); height: clamp(44px, 6vw, 64px); fill: var(--blue); opacity: .85; }
@@ -316,7 +285,7 @@
   .ap-search { max-width: none; }
   .ap-search input { padding-right: 12px; }
   .ap-listen { display: block; }
-  .ap .world-hello-button { width: 100%; }
+  .ap-listen .fw-listen-button { width: 100%; }
   .ap-record { align-items: flex-start; flex-direction: column; gap: 4px; }
   .ap-record-open { min-height: 36px; }
 }
@@ -328,5 +297,5 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .ap-view, .ap-search input, .ap-clear, .ap-link, .ap-record-open, .ap-record-open svg { transition: none; }
+  .ap-view, .ap-search input, .ap-record-open svg { transition: none; }
 }

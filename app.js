@@ -1,8 +1,5 @@
-(()=>{'use strict';const D=window.FARAWAY,$=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),img=name=>`assets/${name}.webp`,asset=name=>window.LGF_ASSETS?.[name]||name,href=name=>asset(name),tracks=window.FARAWAY_MEDIA?.tracks||{},E=Object.assign(Object.create(null),Object.fromEntries(D.experiences.map(e=>{
-  const track=tracks[e.id];
-  return [e.id, {...e, duration:track?.duration??0, chapters:track?.chapters??[]}];
-}))),fmt=s=>`${Math.floor((s||0)/60)}:${String(Math.floor((s||0)%60)).padStart(2,'0')}`;const A=$('#audio');let playing=null,view='home',exp='colours',filter='all',mode='sample';const key='lgf-v3-preview';let data={saved:[],age:null,intention:'',rhythm:'Whenever it feels right'};let storeOK=true;const defaults=()=>({saved:[],age:null,intention:'',rhythm:'Whenever it feels right'});const intentions=['Share our home language','Discover a Sunday game','Make more things together','Listen to a bedtime story','Explore nature'],rhythms=['Whenever it feels right','Every other day','Once a week','At bedtime'];function validate(o){if(!o||typeof o!=='object'||!Array.isArray(o.saved))throw Error('invalid');return{saved:[...new Set(o.saved.filter(id=>E[id]))],age:[3,4,5].includes(o.age)?o.age:null,intention:intentions.includes(o.intention)?o.intention:'',rhythm:rhythms.includes(o.rhythm)?o.rhythm:rhythms[0]}}try{let raw=localStorage.getItem(key);if(raw)data=validate(JSON.parse(raw))}catch{storeOK=false}function save(){try{localStorage.setItem(key,JSON.stringify(data))}catch{storeOK=false}}const notice=()=>storeOK?'Saved on this browser.':'Kept for this session only; browser storage unavailable.';
-const samples=[{id:'colours',name:'Colour explorers',category:'Discovery',age:'3–5',time:'5 min',materials:'None',art:'leaf-grove',description:'Find, point to or imagine colours while Finch tells a story.',rules:'Stay with your grown-up in a safe spot. Point to something green, then blue. Make a small hand movement like a tree or a wave. Invent a colour for an imaginary animal. The audio guides each step.',adaptation:'Point, imagine, or let the grown-up choose. Seated play works.',sourceLabel:'Sprint 01 original draft; see Harvard activity guidance (ages 3–5), not validated outcome.',play:'colours'},{id:'moon',name:'A story with round things',category:'Storytelling',age:'3–5',time:'5 min',materials:'None',art:'studio-forest',description:'Listen to a moon mystery and imagine round shapes.',rules:'Sit comfortably with a grown-up nearby. Listen to Mallow and Finch. Imagine a round stone, a paper moon, or a funny moon with a hat. Talk or listen quietly.',adaptation:'There is no need to answer or look at a screen.',sourceLabel:'Sprint 01 original draft; see Harvard brain-building through play guidance.',play:'moon'},{id:'market',name:'The little fruit market',category:'Language',age:'3–5',time:'3 min',materials:'None, optional fruit pictures',art:'finch',description:'Name and count imaginary fruit in the language your family shares.',rules:'Adult chooses a fruit word and says it in the home language. Count one and two imaginary fruits. Repeat the name with a simple rhythm. Finish with a familiar goodbye.',adaptation:'No correct answer or eating required. Adult handles food and allergies.',sourceLabel:'Sprint 01 original parent-led draft; ASHA multilingual guidance; native review pending.',play:'market'},{id:'window',name:'Window discoveries',category:'Discovery',age:'3–5',time:'3–8 min',materials:'None',art:'faraway-cover',description:'Find a colour or shape outside from your train seat.',rules:'Stay seated with an adult. Pick a colour, shape or familiar thing. Point or describe what passes the window. If nothing matches, imagine it. Switch turns or stop whenever you like.',adaptation:'No race, no leaning, no walking through carriages. Use imagined objects if window view is limited.',sourceLabel:'Original situational sample; travel/child-development review pending.',pack:true},{id:'train-draw',name:'An animal carriage',category:'Making',age:'3–5',time:'5–10 min',materials:'Paper, chunky crayons',art:'faraway-kit-concept',description:'Draw an imaginary passenger or colour a simple train.',rules:'Adult sets paper and safe crayons on a stable surface. Invite the child to draw an animal passenger, or colour a carriage. Tell a tiny story about where it is going. No scissors or small loose objects.',adaptation:'Adult can draw while the child chooses a colour. Stop if space or movement makes drawing unsuitable.',sourceLabel:'Original travel printable sample; safety and developmental review pending.',pack:true}];const artMap={'atlas-peteca':'atlas/game-peteca','atlas-ampe':'atlas/game-ampe','atlas-lagori':'atlas/game-lagori','atlas-gonggi':'atlas/game-gonggi',compass:'star',book:'finch',key:'star',star:'star',forest:'leaf-grove',portal:'faraway-cover','wave-crossing':'studio-ocean','key-nook':'key-nook','treasure-hunt':'faraway-cover'};function art(n){return img(artMap[n]||(['faraway-cover','leaf-grove','studio-forest','finch','mallow','studio-ocean','studio-cosmic','key-nook','star','faraway-kit-concept','quick-play-photo'].includes(n)?n:'star'))}
+(()=>{'use strict';const D=window.FARAWAY,$=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),img=name=>`assets/${name}.webp`,asset=name=>window.LGF_ASSETS?.[name]||name,href=name=>asset(name),tracks=window.FARAWAY_MEDIA?.tracks||{},experiences=window.createFarawayExperiences({data:D,media:window.FARAWAY_MEDIA,href:name=>href(name),isSaved:id=>data.saved.includes(id)}),E=experiences.byId,fmt=s=>`${Math.floor((s||0)/60)}:${String(Math.floor((s||0)%60)).padStart(2,'0')}`;const A=$('#audio');let playing=null,view='home',exp='colours',filter='all',mode='sample';const key='lgf-v3-preview';let data={saved:[],age:null,intention:'',rhythm:'Whenever it feels right'};let storeOK=true;const defaults=()=>({saved:[],age:null,intention:'',rhythm:'Whenever it feels right'});const intentions=['Share our home language','Discover a Sunday game','Make more things together','Listen to a bedtime story','Explore nature'],rhythms=['Whenever it feels right','Every other day','Once a week','At bedtime'];function validate(o){if(!o||typeof o!=='object'||!Array.isArray(o.saved))throw Error('invalid');return{saved:[...new Set(o.saved.filter(id=>E[id]))],age:[3,4,5].includes(o.age)?o.age:null,intention:intentions.includes(o.intention)?o.intention:'',rhythm:rhythms.includes(o.rhythm)?o.rhythm:rhythms[0]}}try{let raw=localStorage.getItem(key);if(raw)data=validate(JSON.parse(raw))}catch{storeOK=false}function save(){try{localStorage.setItem(key,JSON.stringify(data))}catch{storeOK=false}}const notice=()=>storeOK?'Saved on this browser.':'Kept for this session only; browser storage unavailable.';
+const samples=[{id:'colours',name:'Colour explorers',category:'Discovery',age:'3–5',time:'5 min',materials:'None',art:'leaf-grove',description:'Find, point to or imagine colours while Finch tells a story.',rules:'Stay with your grown-up in a safe spot. Point to something green, then blue. Make a small hand movement like a tree or a wave. Invent a colour for an imaginary animal. The audio guides each step.',adaptation:'Point, imagine, or let the grown-up choose. Seated play works.',sourceLabel:'Sprint 01 original draft; see Harvard activity guidance (ages 3–5), not validated outcome.',play:'colours'},{id:'moon',name:'A story with round things',category:'Storytelling',age:'3–5',time:'5 min',materials:'None',art:'studio-forest',description:'Listen to a moon mystery and imagine round shapes.',rules:'Sit comfortably with a grown-up nearby. Listen to Mallow and Finch. Imagine a round stone, a paper moon, or a funny moon with a hat. Talk or listen quietly.',adaptation:'There is no need to answer or look at a screen.',sourceLabel:'Sprint 01 original draft; see Harvard brain-building through play guidance.',play:'moon'},{id:'market',name:'The little fruit market',category:'Language',age:'3–5',time:'3 min',materials:'None, optional fruit pictures',art:'finch',description:'Name and count imaginary fruit in the language your family shares.',rules:'Adult chooses a fruit word and says it in the home language. Count one and two imaginary fruits. Repeat the name with a simple rhythm. Finish with a familiar goodbye.',adaptation:'No correct answer or eating required. Adult handles food and allergies.',sourceLabel:'Sprint 01 original parent-led draft; ASHA multilingual guidance; native review pending.',play:'market'},{id:'window',name:'Window discoveries',category:'Discovery',age:'3–5',time:'3–8 min',materials:'None',art:'faraway-cover',description:'Find a colour or shape outside from your train seat.',rules:'Stay seated with an adult. Pick a colour, shape or familiar thing. Point or describe what passes the window. If nothing matches, imagine it. Switch turns or stop whenever you like.',adaptation:'No race, no leaning, no walking through carriages. Use imagined objects if window view is limited.',sourceLabel:'Original situational sample; travel/child-development review pending.',pack:true},{id:'train-draw',name:'An animal carriage',category:'Making',age:'3–5',time:'5–10 min',materials:'Paper, chunky crayons',art:'faraway-kit-concept',description:'Draw an imaginary passenger or colour a simple train.',rules:'Adult sets paper and safe crayons on a stable surface. Invite the child to draw an animal passenger, or colour a carriage. Tell a tiny story about where it is going. No scissors or small loose objects.',adaptation:'Adult can draw while the child chooses a colour. Stop if space or movement makes drawing unsuitable.',sourceLabel:'Original travel printable sample; safety and developmental review pending.',pack:true}];const art=n=>experiences.art(n);
 
 /* Refinement 07: the two character greetings on the landing page are passages of approved
    narration, not new recordings. A clip plays [from, to] seconds of its source file through the
@@ -296,44 +293,17 @@ $('#bar-open').onclick = $('#bar-open-title').onclick = event => {
    place through the shared player (registerMoments below); Details opens the experience page.
    Copy is the editorial layer of Refinement 13.1; lengths come from the media, what the grown-up
    does from the experience data (adult). */
-const todayIcons = {
-  listen: '<path d="M12 4a8 8 0 0 0-8 8v5.4A2.6 2.6 0 0 0 6.6 20H8a1 1 0 0 0 1-1v-5a1 1 0 0 0-1-1H6.1v-1a5.9 5.9 0 0 1 11.8 0v1H16a1 1 0 0 0-1 1v5a1 1 0 0 0 1 1h1.4a2.6 2.6 0 0 0 2.6-2.6V12a8 8 0 0 0-8-8Z"/>',
-  together: '<circle cx="8.2" cy="7.6" r="3.1"/><circle cx="16.6" cy="9" r="2.5"/><path d="M2.6 19.6c0-3.4 2.5-6.1 5.6-6.1s5.6 2.7 5.6 6.1Z"/><path d="M15 19.6c0-2-.6-3.8-1.7-5.1.9-.6 2-1 3.3-1 2.6 0 4.8 2.7 4.8 6.1Z"/>',
-  language: '<path d="M5.2 4.5h13.6a2.7 2.7 0 0 1 2.7 2.7v7.6a2.7 2.7 0 0 1-2.7 2.7h-7.1L7.2 21v-3.5h-2a2.7 2.7 0 0 1-2.7-2.7V7.2a2.7 2.7 0 0 1 2.7-2.7Z"/>',
-  travel: '<path fill-rule="evenodd" d="M7.2 3.5h9.6A3.7 3.7 0 0 1 20.5 7.2v7.6a3.1 3.1 0 0 1-1.9 2.9l1.8 2.8h-2.5l-1.5-2.4H7.6l-1.5 2.4H3.6l1.8-2.8a3.1 3.1 0 0 1-1.9-2.9V7.2a3.7 3.7 0 0 1 3.7-3.7Zm-.9 3.9v4.4h11.4V7.4Zm1.8 7.1a1.3 1.3 0 1 0 0 2.6 1.3 1.3 0 0 0 0-2.6Zm7.8 0a1.3 1.3 0 1 0 0 2.6 1.3 1.3 0 0 0 0-2.6Z"/>',
-};
-const todayCopy = {
-  colours: {icon: 'together', type: 'Play together', copy: 'Find colours, copy movements and bring a forest back to life.', action: 'Play', involve: 'Join in', note: 'A grown-up joins in. Find a clear, safe space first: no running or climbing.'},
-  moon: {icon: 'listen', type: 'Quiet listening', copy: 'A gentle little mystery and a journey through the forest.', action: 'Listen', involve: 'Stay nearby', note: 'A grown-up stays nearby.'},
-  market: {icon: 'language', type: 'Family language', copy: 'Name, count and imagine fruit in your family’s language.', action: 'Play', involve: 'Join in with your words', note: 'A grown-up joins in and says the words in your family’s language. No eating is needed.'},
-};
+const todayCopy = experiences.copy, todayDetailCopy = experiences.detailCopy, todayIcons = window.FarawayUI.icon;
 const todayCategories = {all: 'All experiences', quiet: 'Quiet moments', together: 'Play together', language: 'Family language', travel: 'On the go'};
 const todayMap = {all: ['colours', 'moon', 'market', 'train'], quiet: ['moon'], together: ['colours', 'market'], language: ['market'], travel: ['train']};
-const discIcons = '<svg class="i-play" viewBox="0 0 24 24"><path d="M8.5 6.2v11.6a.8.8 0 0 0 1.2.7l9.3-5.8a.8.8 0 0 0 0-1.4L9.7 5.5a.8.8 0 0 0-1.2.7Z"/></svg><svg class="i-pause" viewBox="0 0 24 24"><rect height="13" rx="1.2" width="3.6" x="7" y="5.5"/><rect height="13" rx="1.2" width="3.6" x="13.4" y="5.5"/></svg>';
-const typeLine = (icon, text) => `<p class="app-type ts-label"><svg aria-hidden="true" viewBox="0 0 24 24">${todayIcons[icon]}</svg>${esc(text)}</p>`;
-function experienceCard(e, ctx = 'today') {
-  const c = todayCopy[e.id], length = Math.round((tracks[e.id]?.duration || e.duration) / 60);
-  return `<li class="moment convo-card app-card" data-kind="${esc(c.icon)}" data-state="idle">
-<div aria-hidden="true" class="moment-window"><img alt="" class="moment-art" decoding="async" height="714" src="${href(art(e.art))}" width="1280"/><span class="moment-progress"></span></div>
-${typeLine(c.icon, c.type)}
-<h3 class="moment-title">${esc(e.title)}</h3>
-<p class="moment-copy">${esc(c.copy)}</p>
-<div class="app-foot"><button class="moment-foot" data-label="${esc(c.action)}" data-moment="${esc(e.id)}" data-note="${esc(c.note)}" type="button"><span aria-hidden="true" class="moment-disc">${discIcons}</span><span class="moment-foot-text"><span class="moment-label">${esc(c.action)}</span><span class="app-foot-meta ts-small"><span class="moment-time">${length} min</span><span aria-hidden="true"> · </span>${esc(c.involve)}</span></span></button><a aria-label="Details: ${esc(e.title)}" class="app-details" href="#${ctx}/${esc(e.id)}">Details</a>${ctx === 'my' ? `<button aria-label="Remove from favourites: ${esc(e.title)}" class="my-unsave" data-unsave="${esc(e.id)}" type="button">${myHeart}</button>` : ''}</div>
-</li>`;
-}
-const trainCard = () => `<li class="moment convo-card app-card" data-kind="travel">
-<div aria-hidden="true" class="moment-window"><img alt="" class="moment-art" decoding="async" height="714" src="${href(img('faraway-cover'))}" width="1280"/></div>
-${typeLine('travel', 'Travel pack')}
-<h3 class="moment-title">Little railway explorers</h3>
-<p class="moment-copy">Stories and activities to take along on your next journey.</p>
-<div class="app-foot"><a aria-label="Explore the pack: Little railway explorers. Prepare before travelling." class="moment-foot" href="#train"><span aria-hidden="true" class="moment-disc"><svg class="i-go" viewBox="0 0 24 24"><path d="M5 12h12.5M12.5 6.5 18 12l-5.5 5.5" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2"/></svg></span><span class="moment-foot-text"><span class="moment-label">Explore the pack</span><span class="app-foot-meta ts-small">Prepare before travelling</span></span></a></div>
-</li>`;
+// The cards: ds/ui.js draws them, experiences.js fills them.
+const experienceCard = (id, ctx) => experiences.card(id, ctx, ctx === 'my' ? {tools: `<button aria-label="Remove from favourites: ${esc(E[id].title)}" class="my-unsave fw-icon-button" data-unsave="${esc(id)}" type="button">${myHeart}</button>`} : {});
 let todayScroll = 0, todayReturn = null;
 function renderToday() {
   const ids = (todayMap[filter] || todayMap.all).filter(id => id === 'train' || E[id]);
   const list = $('#today-list');
-  list.innerHTML = ids.length ? ids.map(id => id === 'train' ? trainCard() : experienceCard(E[id])).join('')
-    : `<li class="app-empty"><p class="ts-h4">Nothing here yet.</p><p>There are no ${esc(todayCategories[filter].toLowerCase())} in this preview. Try another kind, or tell Faraway what you have in mind.</p><button class="app-pill" data-context="all" type="button">Show all experiences</button></li>`;
+  list.innerHTML = ids.length ? ids.map(id => id === 'train' ? experiences.travelPack() : experienceCard(id, 'today')).join('')
+    : `<li class="app-empty"><p class="ts-h4">Nothing here yet.</p><p>There are no ${esc(todayCategories[filter].toLowerCase())} in this preview. Try another kind, or tell Faraway what you have in mind.</p><button class="fw-chip" data-context="all" type="button">Show all experiences</button></li>`;
   registerMoments($$('#today-list [data-moment]'));
   $$('#today-filters [data-context]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.context === filter)));
   const count = ids.length === 1 ? '1 experience' : `${ids.length} experiences`;
@@ -373,56 +343,7 @@ $('#today-list').addEventListener('click', event => {
    the real data: lengths from the media, involvement, materials and safety from the experience
    data, the related printables and guides that exist, the timed parts of the recording. Copy is the
    brief's editorial layer; nothing here is new content. */
-const todayDetailCopy = {
-  colours: {
-    prepare: 'A little room to move', primary: 'Play adventure',
-    before: ['Find a clear, safe space and stay with your child. Use things already within reach or simply imagine them. No running or climbing.'],
-    extend: 'Make a picture of your own colourful forest. No materials needed if you prefer to imagine it.',
-    items: () => preparedFiles.forestColouring ? [{title: 'Forest colouring page', text: 'An optional creative activity · PDF', href: href(preparedFiles.forestColouring), download: true}] : [],
-  },
-  moon: {
-    prepare: 'No preparation', primary: 'Listen to the story',
-    before: ['Stay nearby while your child listens, eyes open or closed. Nothing is needed; paper and chunky crayons are optional for afterwards.'],
-    extend: 'Draw a funny moon, or imagine another little story together.',
-    items: () => preparedFiles.moonArt ? [{title: 'Mallow’s paper moon', text: 'The picture from the story · Opens in a new tab', href: href(preparedFiles.moonArt), external: true, icon: 'go'}] : [],
-  },
-  market: {
-    prepare: 'No preparation', primary: 'Play adventure',
-    before: ['You say the words: choose a fruit you know and name it in your family’s language. The recording itself is in English.',
-      'Pictures or imagination are enough. No eating is needed; you handle any real food, cutting and allergies.'],
-    extend: 'Repeat a favourite fruit word at snack time, or make it a little family language ritual.',
-    items: () => [],
-    guide: () => {
-      const parts = window.FARAWAY_MEDIA?.marketGuide || [];
-      return parts.length ? {summary: 'Home-language guide for grown-ups', intro: 'Use words you already speak at home. The language drafts are awaiting native review.', parts} : null;
-    },
-  },
-};
-function experienceModel(id) {
-  const e = E[id], c = todayCopy[id] || {}, d = todayDetailCopy[id] || {}, track = tracks[id];
-  const minutes = Math.round((track?.duration || e.duration) / 60);
-  const why = String(e.why || '').replace(/\s*\(R[^)]*\)/g, '').trim();
-  const items = d.items?.() || [];
-  const guide = d.guide?.() || null;
-  return {
-    id, trackId: id, kind: c.icon, title: e.title,
-    description: c.copy || e.blurb,
-    art: {src: href(track?.art || art(e.art))},
-    type: c.icon ? {icon: todayIcons[c.icon], label: c.type} : null,
-    meta: [`${minutes} min`, c.involve, d.prepare, 'Ages 3–5 (draft)'].filter(Boolean),
-    before: d.before ? {heading: 'Before you begin', text: d.before} : null,
-    related: d.extend || items.length || guide ? {heading: 'Make a little more of it.', text: d.extend, items, guide} : null,
-    transcript: track && e.chapters.length ? {summary: 'Read the transcript', note: 'Pauses are optional. Follow at your own pace.', chapters: e.chapters} : null,
-    about: why ? {summary: 'About this experience', text: [`What it supports: ${why}`], note: 'Draft notes for grown-ups, not yet reviewed. Ages 3 to 5 is draft guidance. There is no score and nothing to finish.'} : null,
-    actions: {
-      primary: {kind: 'play', trackId: id, label: d.primary || c.action || 'Play', time: `${minutes} min`, meta: c.involve, note: c.note},
-      save: {saved: data.saved.includes(id)},
-      download: track ? {href: href(track.download || track.path), filename: `Faraway-${id}.mp3`} : null,
-      restart: true,
-    },
-    status: track ? '' : 'Audio unavailable in this copy.',
-  };
-}
+const experienceModel = experiences.model;
 // Opening from Today (Details, the player's "Open adventure") adds a step to history, so Back closes
 // the detail and stays on Today; a detail reached any other way closes in place.
 function syncTodayDetail(id, fromToday) {
@@ -523,7 +444,6 @@ const atlasRecordMatches = () => {
   if (!q) return [];
   return [...D.atlas.activities, ...D.atlas.culturalReading].filter(r => !atlasGameIds.includes(r.id) && q.split(/\s+/).every(w => atlasFold([r.name, r.de, r.description, r.category, r.region, r.reportedPlaces].join(' ')).includes(w)));
 };
-const goIcon = '<svg class="i-go" viewBox="0 0 24 24"><path d="M5 12h12.5M12.5 6.5 18 12l-5.5 5.5" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2"/></svg>';
 const atlasAction = entry => entry.kind === 'game' ? 'Explore this game' : 'Explore this activity';
 // The map card (inside the map's own article, assets/atlas-map.js): the landing card's anatomy, its
 // status at the point of action, and a link to the detail in place of "See how to play".
@@ -535,18 +455,16 @@ function atlasMapCard(g) {
       <p class="atlas-place ts-small">${esc(m.place)}</p>
       <p class="moment-copy">${esc(m.intro)}</p>
       <ul class="atlas-facts ts-small">${m.facts.map(f => `<li>${esc(f)}</li>`).join('')}</ul>
-      <a class="moment-foot" href="#atlas/${esc(g.id)}" aria-label="${esc(`Explore this game: ${m.label}. ${atlasStatus.game[0]}.`)}"><span aria-hidden="true" class="moment-disc">${goIcon}</span><span class="moment-foot-text"><span class="moment-label">Explore this game</span><span class="ap-foot-meta ts-small">${esc(atlasStatus.game[0])}</span></span></a>`;
+      <a class="moment-foot" href="#atlas/${esc(g.id)}" aria-label="${esc(`Explore this game: ${m.label}. ${atlasStatus.game[0]}.`)}">${window.FarawayUI.disc({go: true})}<span class="moment-foot-text"><span class="moment-label">Explore this game</span><span class="ap-foot-meta ts-small">${esc(atlasStatus.game[0])}</span></span></a>`;
 }
 function atlasCard(e) {
-  return `<li class="moment convo-card app-card ap-card" data-entry="${esc(e.id)}" data-kind="${e.kind}">
-<div aria-hidden="true" class="moment-window${e.art ? '' : ' ap-card-icon'}">${e.art ? `<img alt="" class="moment-art" decoding="async" loading="lazy" src="${esc(e.art)}"/>` : `<svg viewBox="0 0 24 24">${e.artIcon}</svg>`}</div>
-<p class="app-type ts-label"><svg aria-hidden="true" viewBox="0 0 24 24">${e.icon}</svg>${esc(e.type)}</p>
-<h3 class="moment-title">${esc(e.name)}</h3>
-<p class="ap-place ts-small">${e.geo ? '' : '<span class="convo-vh">Where: </span>'}${esc(e.place)}</p>
-<p class="moment-copy">${esc(e.copy)}</p>
-<ul class="atlas-facts ts-small" aria-label="At a glance">${e.facts.map(f => `<li>${esc(f)}</li>`).join('')}</ul>
-<div class="app-foot"><a aria-label="${esc(`${atlasAction(e)}: ${e.name}. ${atlasStatus[e.kind][0]}.`)}" class="moment-foot" href="#atlas/${esc(e.id)}"><span aria-hidden="true" class="moment-disc">${goIcon}</span><span class="moment-foot-text"><span class="moment-label">${esc(atlasAction(e))}</span><span class="app-foot-meta ts-small">${esc(atlasStatus[e.kind][0])}</span></span></a></div>
-</li>`;
+  return window.FarawayUI.experienceCard({
+    kind: e.kind, className: 'ap-card', attrs: {'data-entry': e.id},
+    art: e.art ? {src: e.art, lazy: true} : {icon: e.artIcon},
+    type: {icon: e.icon, label: e.type}, title: e.name,
+    place: e.place, placeName: e.geo ? '' : 'Where: ', copy: e.copy, facts: e.facts,
+    action: {label: atlasAction(e), href: `#atlas/${e.id}`, meta: atlasStatus[e.kind][0], name: `${atlasAction(e)}: ${e.name}. ${atlasStatus[e.kind][0]}.`},
+  });
 }
 function mountAtlasMap() {
   if (atlasMap || !window.FarawayAtlasMap) return;
@@ -585,13 +503,13 @@ function renderAtlas() {
   atlasMap?.filter(new Set(onMap.map(e => e.id)));
   const empty = $('#atlas-map-empty');
   empty.hidden = onMap.length > 0;
-  if (!onMap.length) empty.innerHTML = `<div class="app-empty ap-empty"><p class="ts-h4">No game on the map matches.</p><p>${off.length ? `${plural(off.length, 'Faraway example matches', 'Faraway examples match')} in Browse.` : records.length ? `${plural(records.length, 'research record matches', 'research records match')} under About the Atlas.` : 'Try another word, or clear the search and filters.'}</p><div class="ap-empty-actions">${off.length ? '<button class="app-pill" data-atlas-view="browse" type="button">Show in Browse</button>' : ''}<button class="app-pill" data-atlas-reset="" type="button">Clear search and filters</button></div></div>`;
+  if (!onMap.length) empty.innerHTML = `<div class="app-empty ap-empty"><p class="ts-h4">No game on the map matches.</p><p>${off.length ? `${plural(off.length, 'Faraway example matches', 'Faraway examples match')} in Browse.` : records.length ? `${plural(records.length, 'research record matches', 'research records match')} under About the Atlas.` : 'Try another word, or clear the search and filters.'}</p><div class="ap-empty-actions">${off.length ? '<button class="fw-chip" data-atlas-view="browse" type="button">Show in Browse</button>' : ''}<button class="fw-chip" data-atlas-reset="" type="button">Clear search and filters</button></div></div>`;
   const offmap = $('#atlas-offmap');
   offmap.hidden = !off.length || !onMap.length;
-  if (off.length) offmap.innerHTML = `<span>${plural(off.length, 'more idea has', 'more ideas have')} no place on the map: ${off.length === 1 ? 'a Faraway example' : 'Faraway examples'} for ages 3 to 5.</span> <button class="ap-link" data-atlas-view="browse" type="button">See ${off.length === 1 ? 'it' : 'them'} in Browse</button>`;
+  if (off.length) offmap.innerHTML = `<span>${plural(off.length, 'more idea has', 'more ideas have')} no place on the map: ${off.length === 1 ? 'a Faraway example' : 'Faraway examples'} for ages 3 to 5.</span> <button class="ap-link fw-text-action" data-atlas-view="browse" type="button">See ${off.length === 1 ? 'it' : 'them'} in Browse</button>`;
   // Browse: every matching entry, games first.
   $('#atlas-grid').innerHTML = hits.length ? hits.map(atlasCard).join('')
-    : `<li class="app-empty ap-empty"><p class="ts-h4">Nothing matches yet.</p><p>${records.length ? `No game or activity matches, but ${plural(records.length, 'research record does', 'research records do')}. Research records are not ready to play.` : `No game or activity matches${atlas.q.trim() ? ` “${esc(atlas.q.trim())}”` : ''}${atlas.cat !== 'all' ? ` for ${esc(atlasCatNames[atlas.cat])}` : ''}${atlas.age ? ` at age ${atlas.age}` : ''}${atlas.prep ? ' with nothing to prepare' : ''}. Try another word or kind.`}</p><div class="ap-empty-actions">${records.length ? '<a class="app-pill" href="#atlas-about">See the research records</a>' : ''}<button class="app-pill" data-atlas-reset="" type="button">Clear search and filters</button></div></li>`;
+    : `<li class="app-empty ap-empty"><p class="ts-h4">Nothing matches yet.</p><p>${records.length ? `No game or activity matches, but ${plural(records.length, 'research record does', 'research records do')}. Research records are not ready to play.` : `No game or activity matches${atlas.q.trim() ? ` “${esc(atlas.q.trim())}”` : ''}${atlas.cat !== 'all' ? ` for ${esc(atlasCatNames[atlas.cat])}` : ''}${atlas.age ? ` at age ${atlas.age}` : ''}${atlas.prep ? ' with nothing to prepare' : ''}. Try another word or kind.`}</p><div class="ap-empty-actions">${records.length ? '<a class="fw-chip" href="#atlas-about">See the research records</a>' : ''}<button class="fw-chip" data-atlas-reset="" type="button">Clear search and filters</button></div></li>`;
   renderAtlasRecords();
 }
 function renderAtlasRecords() {
@@ -603,7 +521,7 @@ function renderAtlasRecords() {
   $('#atlas-records').innerHTML = list.map(r => {
     const kind = culture ? 'culture' : r.map ? 'game' : 'research';
     const where = r.region || (r.reportedPlaces && r.reportedPlaces !== 'Location not recorded' ? r.reportedPlaces : 'Place not recorded');
-    return `<li class="ap-record"><div class="ap-record-text"><h4 class="ap-record-name">${esc(r.name)}${r.de && r.de !== r.name ? ` <span lang="de">· ${esc(r.de)}</span>` : ''}</h4><p class="ts-small">${esc(r.category)} · ${esc(where)}</p><p class="ap-record-status ts-small">${esc(atlasStatus[kind][0])}</p></div><a aria-label="${esc(`View record: ${r.name}`)}" class="ap-record-open" href="#atlas/${esc(r.id)}">View record<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h12.5M12.5 6.5 18 12l-5.5 5.5"/></svg></a></li>`;
+    return `<li class="ap-record"><div class="ap-record-text"><h4 class="ap-record-name">${esc(r.name)}${r.de && r.de !== r.name ? ` <span lang="de">· ${esc(r.de)}</span>` : ''}</h3><p class="ts-small">${esc(r.category)} · ${esc(where)}</p><p class="ap-record-status ts-small">${esc(atlasStatus[kind][0])}</p></div><a aria-label="${esc(`View record: ${r.name}`)}" class="ap-record-open fw-text-action" href="#atlas/${esc(r.id)}">View record<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h12.5M12.5 6.5 18 12l-5.5 5.5"/></svg></a></li>`;
   }).join('');
 }
 const atlasSteps = text => String(text || '').split(/(?<=[.!?”])\s+(?=[A-Z“])/).map(s => s.trim()).filter(Boolean);
@@ -742,37 +660,9 @@ $('#route-atlas').addEventListener('click', event => {
    (drawTrail) only joins neighbours in a row (phones: straight down), so it never suggests another
    order. The moon story is the app variant of the Experience Card, marked as a preschool sample;
    Details opens the shared Experience Detail over Our World (#world/moon). */
-const worldArt = n => `assets/world-page/chapter-${n}`;
-/* One sentence each, taken from the authored story text (data.js world.chapters[].story): no new
-   events, no endings. Editorial layer, as todayCopy is for Today. */
-const worldTeasers = {
-  'LGF-CH01': 'Finch finds a little blue door on a piece of paper, and Mallow has an idea about what opens it.',
-  'LGF-CH02': 'A postcard has slipped out of Finch’s satchel, and Mallow remembers three signs along the way.',
-  'LGF-CH03': 'In Lantern Grove, Finch and Mallow want to mark the way with paper lanterns made of colours.',
-  'LGF-CH04': 'Finch and Mallow are planning a pretend picnic on Echo Path, which loves gentle rhythms and stories.',
-  'LGF-CH05': 'Mallow keeps a shelf for memories, not valuables, and Finch wants to label three discoveries.',
-  'LGF-CH06': 'Finch spots another blue doorway in the corner of the map. There is no picture inside it yet.',
-};
-function worldStoryCard() {
-  const e = E.moon;
-  if (!e) return '';
-  const length = Math.round((tracks.moon?.duration || e.duration) / 60);
-  return `<li class="moment convo-card app-card wp-story-card" data-kind="listen" data-state="idle">
-<div aria-hidden="true" class="moment-window"><img alt="" class="moment-art" decoding="async" height="714" loading="lazy" src="${href(art(e.art))}" width="1280"/><span class="moment-progress"></span></div>
-<div class="wp-story-body">
-${typeLine('listen', 'Preschool audio sample · Ages 3–5')}
-<h3 class="moment-title">${esc(e.title)}</h3>
-<p class="moment-copy">A gentle moon mystery to listen to together. A story of its own, not one of the six chapters below.</p>
-<div class="app-foot"><button class="moment-foot" data-label="Listen" data-moment="moon" data-note="A preschool audio sample. A grown-up stays nearby." type="button"><span aria-hidden="true" class="moment-disc">${discIcons}</span><span class="moment-foot-text"><span class="moment-label">Listen</span><span class="app-foot-meta ts-small"><span class="moment-time">${length} min</span><span aria-hidden="true"> · </span>Stay nearby</span></span></button><a aria-label="Details: ${esc(e.title)}" class="app-details" href="${detail ? '#world/moon' : '#experience/moon'}">Details</a></div>
-</div>
-</li>`;
-}
+const worldStoryCard = () => E.moon ? experiences.moonSample(detail ? '#world/moon' : '#experience/moon') : '';
 function renderWorld() {
-  $('#world-chapters').innerHTML = D.world.chapters.map(c => `<li class="wp-chapter">
-<div aria-hidden="true" class="wp-door-wrap"><div class="wp-door"><img alt="" class="wp-door-art" decoding="async" height="1253" loading="lazy" sizes="(max-width: 720px) 120px, (max-width: 1080px) 46vw, 30vw" src="${worldArt(c.number)}-480.webp" srcset="${worldArt(c.number)}-480.webp 480w, ${worldArt(c.number)}-800.webp 800w" width="800"/></div><span class="wp-no">${c.number}</span></div>
-<h3 class="wp-chapter-title"><button aria-controls="world-detail" aria-describedby="wp-teaser-${c.number}" aria-expanded="false" class="wp-open" data-world-id="${esc(c.id)}" type="button"><span class="convo-vh">Chapter ${c.number}: </span><span class="wp-open-label">${esc(c.title)}</span><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h12.5M12.5 6.5 18 12l-5.5 5.5"/></svg></button></h3>
-${worldTeasers[c.id] ? `<p class="wp-teaser" id="wp-teaser-${c.number}">${esc(worldTeasers[c.id])}</p>` : ''}
-</li>`).join('');
+  $('#world-chapters').innerHTML = D.world.chapters.map(c => window.FarawayUI.chapterDoorway({id: c.id, number: c.number, title: c.title, teaser: experiences.chapterTeasers[c.id]})).join('');
   $('#world-story').innerHTML = worldStoryCard();
   registerMoments($$('#route-world [data-moment]'));
   new ResizeObserver(drawTrail).observe($('.wp-trail'));
@@ -799,13 +689,20 @@ function drawTrail() {
   path.setAttribute('d', d.trim());
 }
 let worldReturn = null, worldScroll = 0;
+/* The review state in plain words. The data keeps its own terms; a state this list does not know is
+   shown as it is written, so nothing is ever hidden. */
+const worldReviewWords = {
+  'authored design exemplar; not gameplay-approved': 'This chapter is a written draft, not approved for play.',
+  'This site includes a reading preview. Full kit use, mechanic mapping, print and field review remain open.': 'You can read it here. The full kit, its game rules, the print and a trial with families are still under review.',
+};
+const worldReview = text => worldReviewWords[text] || (/[.!?]$/.test(text) ? text : `${text}.`);
 function showWorld(id, from) {
   const c = D.world.chapters.find(x => x.id === id);
   if (!c) return;
   worldReturn = from || null;
   $$('#world-chapters [data-world-id]').forEach(b => b.setAttribute('aria-expanded', String(b.dataset.worldId === id)));
   const d = $('#world-detail');
-  d.innerHTML = `<div class="eyebrow">Chapter ${c.number} · adult rehearsal</div><h3>${esc(c.title)}</h3><p>${esc(c.story)}</p><p><i>${esc(c.opening)}</i></p>${c.activities.map(a => `<details class="transcript"><summary>${esc(a.name)} · ${a.minutes} min</summary><p><b>Materials:</b> ${esc(a.materials.join(', '))}</p><p><b>Setup:</b> ${esc(a.setup)}</p><ol>${a.steps.map(s => `<li>${esc(s)}</li>`).join('')}</ol><p><b>Adaptation:</b> ${esc(a.adaptation)}</p><p><b>Safety:</b> ${esc(a.safety)}</p><p class="small">${esc(a.age)} · ${esc(a.status)}</p></details>`).join('')}<p class="note">${esc(D.world.status)}. ${esc(D.world.rights)} The planned printable kit (maps, story pages, symbols and host guides) is held until art, rights, print and supervised-play review are complete.</p><button class="btn" data-close="world-detail">Close chapter</button>`;
+  d.innerHTML = `<div class="eyebrow">Chapter ${c.number} · draft for grown-ups</div><h3>${esc(c.title)}</h3><p>${esc(c.story)}</p><p><i>${esc(c.opening)}</i></p>${c.activities.map(a => `<details class="transcript"><summary>${esc(a.name)} · ${a.minutes} min</summary><p><b>Materials:</b> ${esc(a.materials.join(', '))}</p><p><b>Setup:</b> ${esc(a.setup)}</p><ol>${a.steps.map(s => `<li>${esc(s)}</li>`).join('')}</ol><p><b>Adaptation:</b> ${esc(a.adaptation)}</p><p><b>Safety:</b> ${esc(a.safety)}</p><p class="small">${esc(a.age)} · ${esc(a.status)}</p></details>`).join('')}<p class="note">${esc(worldReview(D.world.status))} ${esc(worldReview(D.world.rights))} The planned printable kit (maps, story pages, symbols and host guides) is held until art, rights, print and supervised-play review are complete.</p><button class="btn" data-close="world-detail">Close chapter</button>`;
   d.hidden = false;
   d.focus({preventScroll: true});
   d.scrollIntoView({block: 'start', behavior: reducedMotion() ? 'auto' : 'smooth'});
@@ -843,20 +740,20 @@ function renderTrain() {
   const scenes = rows.map(({ id, art: artwork, title, duration }) => `
     <div class="session-item">
       <img src="${href(art(artwork))}" alt="">
-      <div><h4>${esc(title)}</h4><span class="small">${fmt(duration)} · prepared audio</span></div>
+      <div><h3>${esc(title)}</h3><span class="small">${fmt(duration)} · prepared audio</span></div>
       <button class="btn" data-play="${id}">▶ Play</button>
     </div>`);
   if (song) scenes.push(`
     <div class="session-item">
       <img src="${href(img('leaf-grove'))}" alt="">
-      <div><h4>${esc(song.title)}</h4><span class="small">${fmt(song.duration)} · song</span></div>
+      <div><h3>${esc(song.title)}</h3><span class="small">${fmt(song.duration)} · song</span></div>
       <button class="btn" data-intro-play="song">▶ Play song</button>
     </div>`);
   const activities = ['Window discoveries · seated spotting', 'An animal carriage · draw or colour', 'Match and count · paper activity'];
   $('#train-list').innerHTML = scenes.join('') + activities.map(title => `
     <div class="session-item">
       <img src="${href(img('star'))}" alt="">
-      <div><h4>${esc(title)}</h4><span class="small">3–10 min · grown-up nearby · paper or imagination</span></div>
+      <div><h3>${esc(title)}</h3><span class="small">3–10 min · grown-up nearby · paper or imagination</span></div>
       <a class="btn" data-media-file="trainBooklet" target="_blank" rel="noopener">Open booklet</a>
     </div>`).join('');
   $('#train-summary').textContent = preparedFiles.trainPack
@@ -870,7 +767,7 @@ function renderTrain() {
    Cards (Details → #my/<id>, the shared Experience Detail), an intention panel, and one Settings sheet
    (createFarawaySheet, the detail's layer shell) that also holds the intention editor as a second view. */
 let myScroll = 0, myRendered = [], myUndo = null;
-const myHeart = '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 20.2s-7.8-4.6-7.8-10.1A4.4 4.4 0 0 1 12 7.4a4.4 4.4 0 0 1 7.8 2.7c0 5.5-7.8 10.1-7.8 10.1Z"/></svg>';
+const myHeart = `<svg aria-hidden="true" viewBox="0 0 24 24">${window.FarawayUI.icon.heart}</svg>`;
 const myIds = () => data.saved.filter(id => E[id] && todayCopy[id]);
 function renderMy() {
   myUndo = null;
@@ -882,7 +779,7 @@ function renderMy() {
 function renderMyCollection() {
   const ids = myIds();
   myRendered = [...data.saved];
-  $('#my-list').innerHTML = ids.map(id => experienceCard(E[id], 'my')).join('');
+  $('#my-list').innerHTML = ids.map(id => experienceCard(id, 'my')).join('');
   $('#my-list').hidden = !ids.length;
   $('#my-empty').hidden = Boolean(ids.length);
   $('.my-collection').classList.toggle('is-empty', !ids.length);
@@ -931,8 +828,8 @@ function renderMyIntention() {
     ? `<p class="my-intention-label ts-label">Our family intention</p><h2 class="ts-h3" id="my-intention-title">${esc(data.intention)}.</h2><p class="my-intention-rhythm">${esc(data.rhythm)}.</p>`
     : '<h2 class="ts-h3" id="my-intention-title">Something to explore together.</h2><p>A little idea for your family to come back to. Whenever it feels right.</p>'}</div>
 <div class="my-intention-actions">${chosen
-    ? '<button aria-haspopup="dialog" class="app-pill" data-my-intention="" type="button">Change intention</button><button class="my-text-button" data-my-clear="" type="button">Remove</button>'
-    : '<button aria-haspopup="dialog" class="app-pill" data-my-intention="" type="button">Choose an intention</button>'}</div>`;
+    ? '<button aria-haspopup="dialog" class="fw-chip" data-my-intention="" type="button">Change intention</button><button class="my-text-button fw-text-action" data-my-clear="" type="button">Remove</button>'
+    : '<button aria-haspopup="dialog" class="fw-chip" data-my-intention="" type="button">Choose an intention</button>'}</div>`;
 }
 $('#my-intention').addEventListener('click', event => {
   if (event.target.closest('[data-my-intention]')) openMySheet('intention', event.target.closest('button'));
@@ -971,10 +868,10 @@ function settingsView({status = '', focus = null} = {}) {
     body: `<div class="ms">
 <section aria-labelledby="__ID__-family" class="ms-group"><h3 class="ms-heading" id="__ID__-family">Family preferences</h3>
 <p class="ms-label" id="__ID__-age">Child’s age</p>
-<div aria-labelledby="__ID__-age" class="app-pills" role="group"><button aria-pressed="${!data.age}" class="app-pill" data-ms-age="" type="button">Any age</button>${[3, 4, 5].map(a => `<button aria-pressed="${data.age === a}" class="app-pill" data-ms-age="${a}" type="button">${a}</button>`).join('')}</div>
+<div aria-labelledby="__ID__-age" class="app-pills" role="group"><button aria-pressed="${!data.age}" class="fw-chip" data-ms-age="" type="button">Any age</button>${[3, 4, 5].map(a => `<button aria-pressed="${data.age === a}" class="fw-chip" data-ms-age="${a}" type="button">${a}</button>`).join('')}</div>
 <p class="ms-note ts-small" id="__ID__-age-note">${myAgeNote()}</p></section>
 <section aria-labelledby="__ID__-intention" class="ms-group"><h3 class="ms-heading" id="__ID__-intention">Family intention</h3>
-<div class="ms-row"><p>${chosen ? `${esc(data.intention)} · ${esc(data.rhythm)}` : 'None chosen yet.'}</p><button class="app-pill" data-ms-intention="" type="button">${chosen ? 'Change intention' : 'Choose an intention'}</button></div></section>
+<div class="ms-row"><p>${chosen ? `${esc(data.intention)} · ${esc(data.rhythm)}` : 'None chosen yet.'}</p><button class="fw-chip" data-ms-intention="" type="button">${chosen ? 'Change intention' : 'Choose an intention'}</button></div></section>
 <section aria-labelledby="__ID__-privacy" class="ms-group"><h3 class="ms-heading" id="__ID__-privacy">Privacy and local storage</h3>
 ${storeOK
     ? '<p>Faraway keeps your favourites, your child’s age and your family intention in this browser’s local storage, on this device only. Nothing is sent to a server, and there is no account or child profile.</p>'
@@ -982,11 +879,11 @@ ${storeOK
 <p>No photos, recordings or notes are kept. Clearing your browser data removes your preferences, and another browser or device won’t have them. Your choice of map or list in the Atlas is remembered for this visit only.</p></section>
 <section aria-labelledby="__ID__-file" class="ms-group"><h3 class="ms-heading" id="__ID__-file">Your preferences file</h3>
 <p>Export saves a copy as a small JSON file (faraway-preview-preferences.json). It isn’t an automatic backup or cloud copy: export again after changes. Import reads a file exported from Faraway and replaces your current favourites, age and intention.</p>
-<div class="ms-actions"><button class="app-pill" data-ms-export="" type="button">Export preferences</button><input accept="application/json" class="ms-file-input" id="__ID__-import" type="file"/><label class="app-pill ms-file" for="__ID__-import">Import preferences</label></div></section>
+<div class="ms-actions"><button class="fw-chip" data-ms-export="" type="button">Export preferences</button><input accept="application/json" class="ms-file-input" id="__ID__-import" type="file"/><label class="fw-chip ms-file" for="__ID__-import">Import preferences</label></div></section>
 <section aria-labelledby="__ID__-reset" class="ms-group"><h3 class="ms-heading" id="__ID__-reset">Reset preview data</h3>
 <p>Removes your favourites, age and intention from this browser.</p>
-<div class="ms-actions" data-ms-reset-start=""><button class="app-pill" data-ms-reset="" type="button">Reset preview data</button></div>
-<div class="ms-confirm" data-ms-confirm="" hidden="" role="group" aria-labelledby="__ID__-confirm"><p id="__ID__-confirm"><strong>Reset everything on this browser?</strong> Your favourites, age and intention will be removed. This can’t be undone; export first to keep a copy.</p><div class="ms-actions"><button class="ms-danger" data-ms-reset-yes="" type="button">Reset preview data</button><button class="app-pill" data-ms-reset-no="" type="button">Cancel</button></div></div></section>
+<div class="ms-actions" data-ms-reset-start=""><button class="fw-chip" data-ms-reset="" type="button">Reset preview data</button></div>
+<div class="ms-confirm" data-ms-confirm="" hidden="" role="group" aria-labelledby="__ID__-confirm"><p id="__ID__-confirm"><strong>Reset everything on this browser?</strong> Your favourites, age and intention will be removed. This can’t be undone; export first to keep a copy.</p><div class="ms-actions"><button class="fw-chip fw-chip--ink" data-ms-reset-yes="" type="button">Reset preview data</button><button class="fw-chip" data-ms-reset-no="" type="button">Cancel</button></div></div></section>
 <p aria-live="polite" class="ms-status" role="status">${esc(status)}</p>
 </div>`,
     bind: (panel, id) => {
@@ -1049,7 +946,7 @@ ${storeOK
 }
 function intentionView() {
   const fromSettings = mySheetFrom === 'settings';
-  const radio = (name, value, checked) => `<label class="mi-option"><input${checked ? ' checked=""' : ''} name="${name}" type="radio" value="${esc(value)}"/><span>${esc(value)}</span></label>`;
+  const radio = (name, value, checked) => `<label class="mi-option fw-chip"><input${checked ? ' checked=""' : ''} name="${name}" type="radio" value="${esc(value)}"/><span>${esc(value)}</span></label>`;
   return {
     title: 'Our family intention',
     close: 'Close without saving',
@@ -1059,7 +956,7 @@ function intentionView() {
 <p class="mi-error" hidden="" id="__ID__-error">Choose an intention to keep.</p></fieldset>
 <fieldset class="mi-set"><legend class="ms-heading">Our rhythm</legend><div class="mi-options">${rhythms.map(v => radio('rhythm', v, data.rhythm === v)).join('')}</div></fieldset>
 </form>`,
-    foot: `<button class="btn primary mi-keep" form="__ID__-form" type="submit">Keep this intention</button><button class="app-pill" data-mi-cancel="" type="button">Cancel</button>`,
+    foot: `<button class="btn primary mi-keep" form="__ID__-form" type="submit">Keep this intention</button><button class="fw-chip" data-mi-cancel="" type="button">Cancel</button>`,
     bind: (panel, id) => {
       const form = panel.querySelector('form'), error = panel.querySelector(`#${id}-error`);
       form.addEventListener('change', () => { error.hidden = true; });
@@ -1126,7 +1023,7 @@ function reducedMotion() {
 /* Refinement 04.1: the menu is a full-viewport contents page under the bar. While it is open the
    page behind keeps its place but takes no input (inert, no scroll), Tab stays in the bar and the
    menu, and Escape or the close action brings focus back to the menu button. */
-let menuInert = [];
+const menuLock = window.FarawayLayer.pageLock({keep: element => element.id === 'site-header', flag: 'menu-locked'});
 const menuIsOpen = () => $('#navlinks').classList.contains('open');
 
 function openMenu() {
@@ -1135,9 +1032,7 @@ function openMenu() {
   menu.scrollTop = 0;
   menu.classList.add('open');
   $('#site-header').classList.add('menu-open');
-  document.documentElement.classList.add('menu-locked');
-  menuInert = [...document.body.children].filter(element => element.id !== 'site-header' && !element.inert);
-  for (const element of menuInert) element.inert = true;
+  menuLock.lock();
   $('#menu').setAttribute('aria-expanded', 'true');
   $('#menu').setAttribute('aria-label', 'Close menu');
   requestAnimationFrame(() => { $('#menu-title').focus({preventScroll: true}); sizeMenuEdge(); });
@@ -1183,9 +1078,7 @@ function closeMenu(returnFocus = false, {handover = false} = {}) {
   menu.classList.remove('open');
   if (handover) menu.classList.add('leaving');
   else $('#site-header').classList.remove('menu-open');
-  for (const element of menuInert) element.inert = false;
-  menuInert = [];
-  document.documentElement.classList.remove('menu-locked');
+  menuLock.unlock();
   $('#menu').setAttribute('aria-expanded', 'false');
   $('#menu').setAttribute('aria-label', 'Open menu');
   if (returnFocus) $('#menu').focus();
@@ -1203,19 +1096,7 @@ function finishMenuHandover() {
 
 // Tab and Shift+Tab stay inside the bar and the open menu.
 $('#site-header').addEventListener('keydown', event => {
-  if (event.key !== 'Tab' || !menuIsOpen()) return;
-  const stops = [...$('#site-header').querySelectorAll('a[href], button:not([disabled])')]
-    .filter(element => element.getClientRects().length && getComputedStyle(element).visibility !== 'hidden');
-  if (!stops.length) return;
-  const first = stops[0];
-  const last = stops[stops.length - 1];
-  if (event.shiftKey && document.activeElement === first) {
-    event.preventDefault();
-    last.focus();
-  } else if (!event.shiftKey && document.activeElement === last) {
-    event.preventDefault();
-    first.focus();
-  }
+  if (menuIsOpen()) window.FarawayLayer.trapTab(event, $('#site-header'));
 });
 
 // Ask Faraway (the bar) and Create (the menu): the one conversation, resumed if it is minimised.
@@ -1316,6 +1197,9 @@ if (meet) {
     playing: 'Pause Meet Faraway',
     paused: 'Resume Meet Faraway',
     ended: 'Replay Meet Faraway',
+    // Nothing has played: not "resume". The player below says why; pressing again tries again.
+    failed: 'Meet Faraway: the audio is unavailable. Try again.',
+    blocked: 'Play Meet Faraway',
   };
   let state = 'idle';
   let head = -1;
@@ -1326,6 +1210,7 @@ if (meet) {
   const meetState = () => {
     if (playing !== 'tour') return 'idle';
     if (A.ended) return 'ended';
+    if ((A.error || audioError) && !A.currentTime && !pendingSeek) return 'idle'; // it never started: the pill rests
     return !A.paused && !A.error && !audioError ? 'playing' : 'paused';
   };
   const position = () => scrubbing ? scrubTime : pendingSeek?.id === 'tour' ? pendingSeek.time : A.currentTime;
@@ -1373,7 +1258,7 @@ if (meet) {
       state = next;
       meet.dataset.state = state;
     }
-    if (intro?.path && tour) meet.setAttribute('aria-label', labels[state === 'idle' && tour.resumeAt !== null ? 'resume' : state]);
+    if (intro?.path && tour) meet.setAttribute('aria-label', labels[state !== 'idle' ? state : playing === 'tour' && audioError ? (A.error ? 'failed' : 'blocked') : tour.resumeAt !== null ? 'resume' : 'idle']);
     paint();
     if (state === 'playing' && !frame) frame = requestAnimationFrame(loop);
   };
@@ -1519,64 +1404,22 @@ new ResizeObserver(([entry]) => {
 // shared layer's state. Two buttons may share a track (the moon story); both show its state.
 // Refinement 13.1: players register here, so Today's cards (rebuilt on every filter) join the
 // landing page's; a player that has left the page is dropped.
-const momentEntries = [];
-const momentLength = seconds => seconds < 90 ? `${Math.round(seconds)} sec` : `${Math.round(seconds / 60)} min`;
-const momentSpoken = seconds => seconds < 90 ? `${Math.round(seconds)} seconds` : `${Math.round(seconds / 60)} minutes`;
-function registerMoments(buttons) {
-  for (let i = momentEntries.length - 1; i >= 0; i--) if (!momentEntries[i].button.isConnected) momentEntries.splice(i, 1);
-  for (const button of buttons) {
-    const id = button.dataset.moment;
-    const track = tracks[id];
-    const item = button.closest('.moment, [data-moment-item]') || button;
-    const name = E[id]?.title || track?.title || '';
-    const duration = track?.duration || 0;
-    const time = button.querySelector('.moment-time');
-    // A #ready footer shows the length at rest and the elapsed time while in use; the session
-    // button in "Just tell Faraway." shows time only while in use (its length is in its own list).
-    const showsLength = button.classList.contains('moment-foot') || button.hasAttribute('data-length');
-    if (!track?.path) {
-      button.disabled = true;
-      time.textContent = 'Unavailable';
-    }
-    const meta = button.querySelector('.moment-meta')?.textContent || '';
-    const note = button.dataset.note || '';
-    momentEntries.push({id, button, item, name, duration, time, idle: button.dataset.label, rest: showsLength ? momentLength(duration) : '',
-      about: [meta, note].filter(Boolean).join('. ').replace(/\.?$/, '.'),
-      label: button.querySelector('.moment-label'), progress: item.querySelector('.moment-progress'), state: ''});
-    // Focus stays on the button: it is the player, so play, pause and resume all happen here.
-    button.addEventListener('click', () => {
-      lastPlayer = button;
-      toggleAudio(id);
-    });
-  }
-  syncMoments();
-}
-syncMoments = () => {
-  for (const entry of momentEntries) {
-    const {id, button, item, name} = entry;
-    if (button.disabled) continue;
-    const selected = playing === id;
-    const state = !selected ? 'idle'
-      : finished() ? 'ended'
-      : !A.paused && !A.error && !audioError ? 'playing' : 'paused';
-    const duration = selected ? trackLength() : entry.duration;
-    const position = !selected ? 0 : scrubbing ? scrubTime : clipTime();
-    const share = state === 'ended' ? 1 : duration ? Math.min(1, position / duration) : 0;
-    entry.progress?.style.setProperty('--p', share.toFixed(4));
-    entry.time.textContent = state === 'idle' || state === 'ended' ? entry.rest : fmt(position);
-    if (state === entry.state) continue;
-    entry.state = state;
-    item.dataset.state = state;
-    const words = {
-      idle: [entry.idle, `${entry.idle}: ${name}, ${momentSpoken(entry.duration)}. Plays here. ${entry.about === '.' ? '' : entry.about}`.trim()],
-      playing: ['Pause', `Pause ${name}`],
-      paused: ['Resume', `Resume ${name}`],
-      ended: [entry.idle, `${entry.idle} again: ${name}`],
-    }[state];
-    entry.label.textContent = words[0];
-    button.setAttribute('aria-label', words[1]);
-  }
-};
+// The controls themselves: ds/moments.js. Here they get the recordings and the one player.
+const moments = window.createFarawayMoments({
+  describe: id => ({available: Boolean(tracks[id]?.path), name: E[id]?.title || tracks[id]?.title || '', duration: tracks[id]?.duration || 0}),
+  read: id => playing !== id ? {state: 'idle'} : {
+    state: finished() ? 'ended' : !A.paused && !A.error && !audioError ? 'playing' : 'paused',
+    position: scrubbing ? scrubTime : clipTime(),
+    duration: trackLength(),
+  },
+  toggle: (id, button) => {
+    lastPlayer = button;
+    toggleAudio(id);
+  },
+});
+const registerMoments = moments.register;
+syncMoments = moments.sync;
+window.FarawayUI.mount();
 registerMoments($$('#route-home [data-moment]'));
 
 if (window.createExperienceDetail) detail = window.createExperienceDetail({

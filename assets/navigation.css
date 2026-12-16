@@ -9,9 +9,6 @@
    title with the same small arrow; hover and focus lift the doorway and draw the title's stroke.
    Hover and current states share one mark everywhere: a sun-yellow crayon stroke under the words. */
 
-:root {
-  --organic-line: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 10' preserveAspectRatio='none'%3E%3Cpath d='M2.5 6.4c14-2.6 30-3.6 47-2.9 16 .7 27 2.6 42 2.2 9-.3 16-1.4 26-3' fill='none' stroke='%23f7c43b' stroke-width='4.2' stroke-linecap='round'/%3E%3C/svg%3E");
-}
 
 /* ---------- The crayon stroke (hover and current) ---------- */
 
@@ -53,7 +50,7 @@
   margin-left: 10px;
   padding: 0 20px 0 15px;
   border: 0;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: var(--blue);
   color: #fff;
   font: var(--wght-ui) 15px/1 var(--font-text);
@@ -63,10 +60,10 @@
 }
 .nav-ask-icon { display: grid; place-items: center; }
 .nav-ask-icon svg { width: 18px; height: 18px; fill: var(--sun); transition: transform .3s var(--ease-out); }
-.nav-ask:hover { background: #12339a; }
+.nav-ask:hover { background: var(--action-hover); }
 .nav-ask:hover .nav-ask-icon svg { transform: scale(1.08) rotate(-8deg); }
 .nav-ask:active { transform: scale(.98); }
-.nav-ask:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
+.nav-ask:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 3px; }
 
 /* Open: the bar keeps the logo, Ask Faraway and the close action; the two links wait. */
 .header.site-header.menu-open {
@@ -163,7 +160,7 @@ html.menu-locked { overflow: hidden; }
   aspect-ratio: 1 / 1.02;
   max-height: max(200px, calc(100svh - var(--header-h) - 420px));
   overflow: hidden;
-  border-radius: 999px 999px 0 0;
+  border-radius: var(--radius-doorway);
   background: var(--sand);
   isolation: isolate;
 }
@@ -287,9 +284,9 @@ html.menu-locked { overflow: hidden; }
   border-radius: 999px 999px 14px 14px;
   pointer-events: none;
 }
-.way:has(.way-go:focus-visible)::before { outline: 3px solid var(--blue); outline-offset: 8px; }
+.way:has(.way-go:focus-visible)::before { outline: 3px solid var(--focus-ring); outline-offset: 8px; }
 @supports not selector(:has(*)) {
-  .way-go:focus-visible { outline: 3px solid var(--blue); outline-offset: 4px; border-radius: 6px; }
+  .way-go:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 4px; border-radius: 6px; }
 }
 
 @media (hover: hover) {
@@ -364,7 +361,7 @@ html.app-mode .header.site-header.menu-open { background: var(--paper); }
   .way-window { grid-area: win; aspect-ratio: 1 / 1.12; max-height: none; }
   .way-title { grid-area: title; margin-top: 6px; font-size: var(--step-h3); line-height: var(--lh-h3); }
   .way-copy { grid-area: copy; }
-  .way::before { grid-row: 1 / -1; border-radius: 18px; }
+  .way::before { grid-row: 1 / -1; border-radius: var(--radius-note); }
 }
 
 /* ---------- Phones: one column of rows; the page scrolls inside the menu ---------- */

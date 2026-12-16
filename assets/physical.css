@@ -67,7 +67,7 @@
   grid-area: 1 / 1;
   position: relative;
   opacity: 0;
-  transition: opacity .7s var(--ease-out, cubic-bezier(.16, 1, .3, 1));
+  transition: opacity .7s var(--ease-out);
 }
 .beyond-slide.is-current { opacity: 1; }
 
@@ -109,18 +109,18 @@
 .beyond-card .moment-copy { margin-top: 8px; }
 .beyond-inside { margin-top: 12px; color: var(--muted); }
 .beyond-inside b { color: var(--ink); font-weight: var(--wght-ui); }
-.beyond-card .moment-foot { margin-top: 16px; padding-top: 14px; border-top: 1px solid rgba(16, 40, 61, .12); }
+.beyond-card .moment-foot { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--border-hairline); }
 
 /* ---------- Controls: the page's arrow disc in outline, and three dots ---------- */
 .beyond-controls { display: flex; align-items: center; justify-content: center; gap: 6px; margin-top: 18px; }
 .beyond-controls[hidden] { display: none; }
 .beyond-carousel:focus-visible { outline: none; }
-.beyond-carousel:focus-visible .beyond-slide.is-current .beyond-photo { outline: 3px solid var(--blue); outline-offset: 4px; }
+.beyond-carousel:focus-visible .beyond-slide.is-current .beyond-photo { outline: 3px solid var(--focus-ring); outline-offset: 4px; }
 .beyond-arrow { --disc: 44px; display: grid; place-items: center; width: 48px; height: 48px; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--ink); cursor: pointer; }
 .beyond-arrow .moment-disc { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 1.5px rgba(16, 40, 61, .32); }
 .beyond-prev .moment-disc svg { transform: scaleX(-1); }
 .beyond-arrow:active .moment-disc { transform: scale(.92); }
-.beyond-arrow:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+.beyond-arrow:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 2px; }
 @media (hover: hover) {
   .beyond-arrow:hover .moment-disc { background: var(--blue); color: #fff; box-shadow: none; }
 }
@@ -136,10 +136,10 @@
   margin: -4px 0 0 -4px;
   border-radius: 50%;
   background: rgba(16, 40, 61, .28);
-  transition: background-color .2s ease, transform .3s var(--ease-out, ease);
+  transition: background-color .2s ease, transform .3s var(--ease-out);
 }
 .beyond-dots button[aria-current="true"]::before { background: var(--blue); transform: scale(1.35); }
-.beyond-dots button:focus-visible { outline: 3px solid var(--blue); outline-offset: -6px; border-radius: 12px; }
+.beyond-dots button:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: -6px; border-radius: 12px; }
 @media (hover: hover) {
   .beyond-dots button:hover::before { background: var(--ink); }
 }

@@ -5,10 +5,10 @@
 
    Reused, not redefined: the header bar and its crayon stroke (refinement.css, navigation.css), the
    eyebrow doorway and sun marker (type-system.css), the orb artwork and its ambient motion and the
-   yellow call to action .talk-cta (conversation.css), the Experience Card .moment.convo-card with
+   yellow call to action .fw-cta (ds/components.css), the Experience Card .moment.convo-card with
    its action footer, disc, progress line and playing state (ready.css, conversation.css), the type
    line of .beyond-type / .atlas-type (physical.css, atlas-map.css). New: .app-intro, .app-ask,
-   .app-pill, .app-filter, .app-grid, .app-card (+ .app-type, .app-foot, .app-details), .app-empty.
+   .app-filter, .app-grid, .app-card (+ .app-type, .app-foot, .app-details), .app-empty.
    Documented in _review/app/components.md. */
 
 /* ---------- Application header ----------
@@ -33,19 +33,10 @@
 .nav-end { display: flex; align-items: center; gap: 8px; }
 @media (max-width: 720px) { .nav-end { gap: 6px; } }
 .nav-toggle {
-  display: inline-flex;
-  align-items: center;
   gap: 9px;
-  min-height: 44px;
   margin-left: 8px;
   padding: 0 18px 0 14px;
-  border: 1.5px solid rgba(16, 40, 61, .22);
-  border-radius: 999px;
-  color: var(--ink);
-  font: var(--wght-ui) 15px/1 var(--font-text);
-  text-decoration: none;
-  white-space: nowrap;
-  transition: border-color .2s ease, transform .15s ease;
+  line-height: 1;
 }
 .nav-toggle-label { display: grid; justify-items: center; }
 .nav-toggle-label > span { grid-area: 1 / 1; }
@@ -53,15 +44,12 @@
 html.app-mode .nav-toggle-open { visibility: hidden; }
 html.app-mode .nav-toggle-about { visibility: visible; }
 .nav-enter-door { width: 14px; height: 16px; flex: none; transition: transform .3s var(--ease-out); }
-.nav-toggle:hover { border-color: var(--ink); }
 .nav-toggle:hover .nav-enter-door { transform: translateY(-1px) scale(1.1); }
-.nav-toggle:active { transform: scale(.98); }
-.nav-toggle:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
 .site-header.menu-open .nav-toggle { display: none; }
 @media (min-width: 1101px) and (max-width: 1279px) { .nav-toggle { display: none; } }
 @media (max-width: 720px) { .nav-toggle { display: none; } }
 
-html.app-mode .header.site-header { background: rgba(255, 252, 245, .96); border-bottom-color: var(--hairline); }
+html.app-mode .header.site-header { background: rgba(255, 252, 245, .96); border-bottom-color: var(--border-hairline); }
 html.app-mode .nav-app a { color: var(--muted); }
 html.app-mode .nav-app a:hover,
 html.app-mode .nav-app a[aria-current] { color: var(--ink); }
@@ -75,28 +63,15 @@ html.app-mode .nav-app a[aria-current] { color: var(--ink); }
   html.app-mode .nav-end { grid-column: 3; justify-self: end; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .nav-toggle, .nav-enter-door { transition: none; }
+  .nav-enter-door { transition: none; }
 }
 
 /* ---------- Compact page introduction ---------- */
-.app-route {
-  /* The landing eyebrow's doorway: blue arch, sun behind it, on paper. */
-  --eyebrow-door: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 28'%3E%3Cpath d='M1.2 27.4C.7 20.6.5 15.6 1.6 11.2 3.1 4.9 7.3.8 12.5.7c5.6-.1 9.5 4.2 10.6 10.3.8 4.6.5 10.2.2 16.1-7.3.3-14.7.4-22.1.3Z' fill='%23173fb6'/%3E%3Cpath d='M7.7 27.5c-.4-4.8-.5-8.7.2-11.7.7-3.2 2.5-5.2 4.8-5.2 2.5 0 4.1 2.1 4.7 5.2.5 3 .4 6.9.2 11.6-3.3.1-6.6.2-9.9.1Z' fill='%23f7c43b'/%3E%3C/svg%3E");
-}
 .app-intro { padding-top: clamp(28px, 3.6vw, 52px); }
 .app-route .eyebrow {
   margin-bottom: 12px;
   color: var(--ink);
   letter-spacing: .035em;
-}
-.app-route .eyebrow::before {
-  content: '';
-  display: inline-block;
-  width: .86em;
-  height: 1em;
-  margin-right: .6em;
-  vertical-align: -.13em;
-  background: var(--eyebrow-door) 50% 100% / contain no-repeat;
 }
 /* A product screen, not a hero: the page title takes the section-heading step. */
 .app-intro h1 {
@@ -119,7 +94,7 @@ html.app-mode .nav-app a[aria-current] { color: var(--ink); }
   align-items: center;
   column-gap: clamp(16px, 2vw, 28px);
   padding: clamp(14px, 1.4vw, 18px) clamp(18px, 2.4vw, 32px) clamp(14px, 1.4vw, 18px) clamp(14px, 1.6vw, 22px);
-  border-radius: 28px;
+  border-radius: var(--radius-panel);
   background: var(--blue);
   color: #fff;
   box-shadow: 0 18px 30px -26px rgba(6, 22, 80, .55);
@@ -137,7 +112,7 @@ html.app-mode .nav-app a[aria-current] { color: var(--ink); }
 }
 .app-ask-text h2 { margin: 0; color: #fff; }
 .app-ask-text p { margin: 4px 0 0; color: rgba(255, 255, 255, .9); text-wrap: pretty; }
-.talk-cta.app-ask-cta { margin-top: 0; white-space: nowrap; }
+.app-ask-cta { white-space: nowrap; }
 
 /* ---------- Discovery: heading, filters, categories ---------- */
 .app-discover { padding: clamp(44px, 4.6vw, 68px) 0 clamp(72px, 7vw, 112px); }
@@ -149,45 +124,18 @@ html.app-mode .nav-app a[aria-current] { color: var(--ink); }
 }
 .app-discover-head h2 { max-width: none; margin: 0; }
 
-/* The selection pill: paper outline at rest, cobalt when chosen (the page's .pill, refined). */
+/* The pills are .fw-chip (ds/components.css). */
 .app-pills { display: flex; flex-wrap: wrap; gap: 8px; }
 .app-categories { margin-top: clamp(16px, 1.6vw, 22px); }
-.app-pill,
-.app-filter-toggle {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  min-height: 44px;
-  padding: 0 18px;
-  border: 1.5px solid rgba(16, 40, 61, .22);
-  border-radius: 999px;
-  background: transparent;
-  color: var(--ink);
-  font: var(--wght-ui) 15px/1.2 var(--font-text);
-  white-space: nowrap;
-  cursor: pointer;
-  transition: background-color .2s ease, border-color .2s ease, color .2s ease, transform .15s ease;
-}
-.app-pill:hover,
-.app-filter-toggle:hover { border-color: var(--ink); }
-.app-pill:active,
-.app-filter-toggle:active { transform: scale(.98); }
-.app-pill[aria-pressed=true] { background: var(--blue); border-color: var(--blue); color: #fff; }
-.app-pill[aria-pressed=true]:hover { background: #12339a; border-color: #12339a; }
-.app-pill:focus-visible,
-.app-filter-toggle:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
 
 /* Filters: one compact control beside the heading; the age lives inside it. */
 .app-filter { position: relative; flex: none; }
-.app-filter-toggle { padding: 0 16px 0 13px; }
-.app-filter-toggle svg { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
 .app-filter-toggle svg circle { fill: var(--paper); }
-.app-filter-toggle[aria-expanded=true] { border-color: var(--ink); background: rgba(16, 40, 61, .06); }
+.app-filter-toggle[aria-expanded=true] { border-color: var(--ink); background: var(--surface-hover); }
 .app-filter-badge {
   margin-right: -6px;
   padding: 3px 9px;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: var(--sun);
   color: var(--ink);
   font-size: var(--step-small);
@@ -196,18 +144,18 @@ html.app-mode .nav-app a[aria-current] { color: var(--ink); }
 .app-filter-badge[hidden] { display: none; }
 .app-filter-panel {
   position: absolute;
-  z-index: 20;
+  z-index: var(--z-popover);
   top: calc(100% + 10px);
   right: 0;
   width: min(312px, calc(100vw - 36px));
   padding: 18px 18px 16px;
-  border-radius: 20px;
+  border-radius: var(--radius-card-s);
   background: var(--white);
   box-shadow: 0 2px 4px rgba(16, 40, 61, .08), 0 24px 40px -20px rgba(16, 40, 61, .45);
 }
 .app-filter-panel[hidden] { display: none; }
 .app-filter-title { margin: 0 0 12px; color: var(--ink); }
-.app-filter-panel .app-pill { min-width: 48px; padding: 0 16px; }
+.app-filter-panel .fw-chip { min-width: 48px; padding: 0 16px; }
 .app-filter-note { margin: 12px 0 0; color: var(--muted); }
 @media (prefers-reduced-motion: no-preference) {
   .app-filter-panel:not([hidden]) { animation: app-pop .2s var(--ease-out); }
@@ -233,7 +181,7 @@ html.app-mode .nav-app a[aria-current] { color: var(--ink); }
   display: flex;
   height: 100%;
   background: var(--white);
-  box-shadow: 0 1px 2px rgba(16, 40, 61, .06), 0 20px 34px -26px rgba(16, 40, 61, .42);
+  box-shadow: var(--shadow-card);
   transition: box-shadow .25s ease;
 }
 /* The doorway of #ready and the Atlas card: the oversized radii make a wide arch of any window. */
@@ -253,7 +201,7 @@ html.app-mode .nav-app a[aria-current] { color: var(--ink); }
   align-items: center;
   gap: 12px;
   padding: 14px 8px 0;
-  border-top: 1px solid var(--hairline);
+  border-top: 1px solid var(--border-hairline);
 }
 .app-foot .moment-foot {
   flex: 1;
@@ -263,23 +211,7 @@ html.app-mode .nav-app a[aria-current] { color: var(--ink); }
 }
 .app-foot-meta { color: var(--muted); }
 .app-foot-meta .moment-time { padding: 0; border: 0; color: inherit; }
-.app-details {
-  position: relative;
-  z-index: 1;
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  padding: 0 4px;
-  color: var(--blue);
-  font-weight: var(--wght-ui);
-  text-decoration: underline;
-  text-decoration-color: transparent;
-  text-decoration-thickness: 2px;
-  text-underline-offset: 5px;
-  transition: text-decoration-color .2s ease;
-}
-.app-details:hover { text-decoration-color: var(--sun); }
-.app-details:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; border-radius: 8px; }
+.app-details { position: relative; z-index: 1; padding: 0 4px; }
 
 /* Active playback: the sun ring around the card that is speaking, the cobalt-to-ink disc with its
    pause, the yellow progress line and the breathing picture (ready.css). Paused keeps the ring. */
@@ -294,7 +226,7 @@ html.app-mode .nav-app a[aria-current] { color: var(--ink); }
   justify-items: center;
   gap: 10px;
   padding: clamp(32px, 4vw, 48px) 24px;
-  border-radius: 24px;
+  border-radius: var(--radius-card);
   background: rgba(16, 40, 61, .045);
   text-align: center;
 }
@@ -310,14 +242,13 @@ html.app-mode .nav-app a[aria-current] { color: var(--ink); }
     grid-template-columns: auto minmax(0, 1fr);
     row-gap: 14px;
     padding: 14px 14px 16px;
-    border-radius: 24px;
+    border-radius: var(--radius-card);
   }
   .app-ask-orb { width: 72px; }
-  .talk-cta.app-ask-cta { grid-column: 1 / -1; justify-content: center; }
+  .app-ask-cta { grid-column: 1 / -1; justify-content: center; }
   .app-discover-head { align-items: center; }
   .app-grid { grid-template-columns: 1fr; }
   .app-card .moment-window { aspect-ratio: 16 / 8.4; }
-  .app-pill { padding: 0 15px; }
 }
 /* Phones: once an age is set, its badge says it all; the word steps aside so the heading keeps
    two lines. The button is still named "Filters, age 4 selected". */
@@ -327,7 +258,7 @@ html.app-mode .nav-app a[aria-current] { color: var(--ink); }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .app-pill, .app-filter-toggle, .app-details, .moment.app-card { transition: none; }
+  .moment.app-card { transition: none; }
 }
 
 /* ---------- Experience Detail (Refinement 13.1.1) ----------
@@ -340,7 +271,7 @@ html.xd-locked { overflow: hidden; }
 .xd {
   position: fixed;
   inset: 0;
-  z-index: 50; /* above the header (40) and the audio layer (30), under the conversation (60) */
+  z-index: var(--z-detail); /* above the header (40) and the audio layer (30), under the conversation (60) */
   display: grid;
   place-items: center;
   padding: 32px;
@@ -354,7 +285,7 @@ html.xd-locked { overflow: hidden; }
   display: grid;
   grid-template-rows: minmax(0, 1fr) auto;
   overflow: hidden;
-  border-radius: 28px;
+  border-radius: var(--radius-panel);
   background: var(--white);
   color: var(--ink);
   box-shadow: 0 2px 6px rgba(16, 40, 61, .12), 0 40px 70px -36px rgba(6, 22, 80, .65);
@@ -367,23 +298,12 @@ html.xd-locked { overflow: hidden; }
   z-index: 2;
   top: 24px;
   right: 24px;
-  width: 44px;
-  height: 44px;
-  display: grid;
-  place-items: center;
-  padding: 0;
-  border: 0;
-  border-radius: 50%;
   background: var(--white);
-  color: var(--ink);
-  cursor: pointer;
   box-shadow: 0 6px 16px -6px rgba(16, 40, 61, .45);
-  transition: transform .15s ease, background-color .2s ease;
 }
-.xd-close svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; }
+.xd-close svg { stroke-width: 2.2; }
 .xd-close:hover { background: #fff; transform: scale(1.06); }
 .xd-close:active { transform: scale(.96); }
-.xd-close:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
 
 /* The doorway, wider than the card's, so the words below it stay on the first screen. */
 .xd-art.moment-window { aspect-ratio: 16 / 5.6; background: var(--sand); }
@@ -401,7 +321,7 @@ html.xd-locked { overflow: hidden; }
 
 /* Section headings step below the title: the card's title size. */
 .xd-body :is(h2, h3).ts-h4 { margin: 0; font-size: 1.25rem; line-height: var(--lh-h4); }
-.xd-before { margin-top: 24px; padding: 18px 20px 20px; border-radius: 18px; background: var(--sand); }
+.xd-before { margin-top: 24px; padding: 18px 20px 20px; border-radius: var(--radius-note); background: var(--sand); }
 .xd-before p { margin: 6px 0 0; }
 .xd-related { margin-top: 28px; }
 .xd-related > p { margin: 6px 0 0; }
@@ -414,13 +334,13 @@ html.xd-locked { overflow: hidden; }
   min-height: 60px;
   padding: 8px 16px 8px 8px;
   border: 1.5px solid rgba(16, 40, 61, .14);
-  border-radius: 18px;
+  border-radius: var(--radius-note);
   color: var(--ink);
   text-decoration: none;
   transition: border-color .2s ease, background-color .2s ease;
 }
 .xd-item:hover { border-color: var(--ink); }
-.xd-item:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
+.xd-item:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 3px; }
 .xd-item-icon { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 50%; background: var(--blue); color: #fff; }
 .xd-item-icon svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linejoin: round; }
 .xd-item-icon .i-go { stroke-width: 2.2; }
@@ -429,9 +349,9 @@ html.xd-locked { overflow: hidden; }
 .xd-item-sub { color: var(--muted); }
 
 /* Progressive disclosure: folded by default, one hairline between them. */
-.xd-more { margin-top: 28px; border-top: 1px solid var(--hairline); }
-.xd-related .xd-disclosure { margin-top: 14px; border-top: 1px solid var(--hairline); }
-.xd-disclosure { border-bottom: 1px solid var(--hairline); }
+.xd-more { margin-top: 28px; border-top: 1px solid var(--border-hairline); }
+.xd-related .xd-disclosure { margin-top: 14px; border-top: 1px solid var(--border-hairline); }
+.xd-disclosure { border-bottom: 1px solid var(--border-hairline); }
 .xd-disclosure summary {
   display: flex;
   align-items: center;
@@ -445,7 +365,7 @@ html.xd-locked { overflow: hidden; }
 }
 .xd-disclosure summary::-webkit-details-marker { display: none; }
 .xd-disclosure summary:hover span { text-decoration: underline; text-decoration-color: var(--sun); text-decoration-thickness: 2px; text-underline-offset: 5px; }
-.xd-disclosure summary:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; border-radius: 8px; }
+.xd-disclosure summary:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 2px; border-radius: 8px; }
 .xd-chevron { width: 22px; height: 22px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: transform .25s var(--ease-out); }
 .xd-disclosure[open] .xd-chevron { transform: rotate(180deg); }
 .xd-disclosure-body { padding: 0 0 22px; }
@@ -462,7 +382,7 @@ html.xd-locked { overflow: hidden; }
   min-height: 36px;
   padding: 0 10px;
   border: 1.5px solid rgba(16, 40, 61, .2);
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: transparent;
   color: var(--blue);
   font-weight: var(--wght-ui);
@@ -474,7 +394,7 @@ html.xd-locked { overflow: hidden; }
 .xd-seek { position: relative; }
 .xd-seek::after { content: ''; position: absolute; inset: -4px; }
 .xd-seek:hover { border-color: var(--blue); }
-.xd-seek:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+.xd-seek:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 2px; }
 .xd-part[aria-current] .xd-seek { background: var(--sun); border-color: var(--sun); color: var(--ink); }
 .xd-speaker { color: var(--muted); }
 .xd-pause { margin-top: 4px !important; color: var(--muted); }
@@ -485,7 +405,7 @@ html.xd-locked { overflow: hidden; }
   align-items: center;
   gap: 12px;
   padding: 14px clamp(20px, 2.8vw, 32px) calc(14px + env(safe-area-inset-bottom, 0px));
-  border-top: 1px solid var(--hairline);
+  border-top: 1px solid var(--border-hairline);
   background: var(--white);
 }
 .xd-foot .xd-play.moment-foot {
@@ -498,18 +418,14 @@ html.xd-locked { overflow: hidden; }
   padding: 0;
   grid-template-columns: var(--disc) minmax(0, 1fr);
 }
-.xd-play.moment-foot::after { inset: -4px; border-radius: 999px; }
+.xd-play.moment-foot::after { inset: -4px; border-radius: var(--radius-pill); }
 .xd-play .moment-label { font-size: 17px; }
 .xd-play-meta { color: var(--muted); }
 .xd-play-meta .moment-time { padding: 0; border: 0; color: inherit; }
 .xd-play .moment-disc .i-go { width: 20px; height: 20px; }
 /* The card's states on the panel: pause on an ink disc, the progress line, the breathing picture. */
-.xd-panel[data-state=playing] .moment-disc .i-play,
-.xd-panel[data-state]:not([data-state=playing]) .moment-disc .i-pause { opacity: 0; transform: scale(.6); }
-.xd-panel[data-state=playing] .moment-disc { background: var(--ink); }
-.xd-panel[data-state]:not([data-state=idle]) .moment-progress { opacity: 1; }
 @media (hover: hover) {
-  .xd-play:hover .moment-disc { transform: scale(1.06); background: #12339a; }
+  .xd-play:hover .moment-disc { transform: scale(1.06); background: var(--action-hover); }
   .xd-panel[data-state=playing] .xd-play:hover .moment-disc { background: var(--ink); }
   .xd-play:hover .moment-label { text-decoration-color: currentColor; }
 }
@@ -519,29 +435,7 @@ html.xd-locked { overflow: hidden; }
 .xd-unavailable { flex: 1; margin: 0; color: var(--muted); }
 
 .xd-tools { display: flex; align-items: center; gap: 8px; }
-.xd-tool {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  min-width: 44px;
-  min-height: 44px;
-  padding: 0 16px 0 13px;
-  border: 1.5px solid rgba(16, 40, 61, .22);
-  border-radius: 999px;
-  background: transparent;
-  color: var(--ink);
-  font: var(--wght-ui) 15px/1.2 var(--font-text);
-  white-space: nowrap;
-  text-decoration: none;
-  cursor: pointer;
-  transition: border-color .2s ease, background-color .2s ease, transform .15s ease;
-}
-.xd-tool[hidden] { display: none; }
-.xd-tool svg { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.xd-tool:hover { border-color: var(--ink); }
-.xd-tool:active { transform: scale(.98); }
-.xd-tool:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
+.xd-tool { min-width: var(--control-h); }
 .xd-save[aria-pressed=true] { border-color: var(--ink); }
 .xd-save[aria-pressed=true] .xd-heart { fill: var(--coral); stroke: var(--coral); }
 
@@ -608,7 +502,7 @@ html.xd-locked { overflow: hidden; }
   column-gap: 18px;
   margin-top: clamp(16px, 3vh, 30px);
   padding: 12px 22px 12px 12px;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: var(--white);
   box-shadow: 0 1px 2px rgba(16, 40, 61, .06), 0 16px 28px -22px rgba(16, 40, 61, .5);
   text-align: left;
@@ -620,13 +514,13 @@ html.xd-locked { overflow: hidden; }
   min-width: 132px;
   padding: 0 6px 0 0;
   border: 0;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: none;
   color: var(--blue);
   font: var(--wght-ui) 17px/1.2 var(--font-text);
   cursor: pointer;
 }
-.xs-play:focus-visible { outline: 3px solid var(--blue); outline-offset: 4px; }
+.xs-play:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 4px; }
 .xs-play[aria-disabled=true] { cursor: progress; }
 .xs-disc {
   width: 64px;
@@ -655,12 +549,11 @@ html.xd-locked { overflow: hidden; }
 .xs-track { min-width: 0; }
 .xs-seek { display: block; width: 100%; height: 32px; margin: 0; accent-color: var(--blue); cursor: pointer; }
 .xs-seek:disabled { cursor: default; opacity: .5; }
-.xs-seek:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; border-radius: 8px; }
+.xs-seek:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 2px; border-radius: 8px; }
 .xs-time { display: flex; justify-content: space-between; margin: -2px 2px 0; color: var(--muted); font-variant-numeric: tabular-nums; }
 .xs-status { min-height: 1.5em; margin: 12px 0 0; color: var(--muted); }
 .xs-status:empty { min-height: 0; margin: 0; }
 .xs-tools { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 16px; }
-.xs-tools .xd-tool svg[aria-hidden] { width: 20px; height: 20px; }
 .xs-stop svg { fill: currentColor; stroke: none; }
 .xs-more { width: 100%; margin-top: clamp(22px, 4vh, 36px); text-align: left; }
 .xs-more .xd-disclosure-body { max-width: none; }
@@ -669,7 +562,7 @@ html.xd-locked { overflow: hidden; }
 @media (max-width: 560px) {
   .xs-bar, .xs-main { width: calc(100% - 36px); }
   .xs-art.moment-window { width: 100%; aspect-ratio: 16 / 10; }
-  .xs-player { grid-template-columns: minmax(0, 1fr); row-gap: 6px; padding: 12px 16px 10px 12px; border-radius: 28px; }
+  .xs-player { grid-template-columns: minmax(0, 1fr); row-gap: 6px; padding: 12px 16px 10px 12px; border-radius: var(--radius-panel); }
   .xs-disc { width: 56px; height: 56px; }
 }
 /* The detail's phone tools are icon-only; on the stage they keep their words (Minimise, Stop). */
@@ -688,12 +581,12 @@ html.xd-locked { overflow: hidden; }
 /* One reading column, centred, the width of the overlay. */
 .xd-page.wrap { width: min(100% - 96px, 860px); padding: clamp(24px, 3vw, 40px) 0 clamp(72px, 7vw, 112px); }
 @media (max-width: 720px) { .xd-page.wrap { width: calc(100% - 36px); } }
-.xd-page .back { display: inline-flex; min-height: 44px; align-items: center; }
+.xd-page .back { margin: 0 0 24px; }
 .xd-panel--page {
   max-height: none;
   margin-top: 12px;
   overflow: visible;
-  box-shadow: 0 1px 2px rgba(16, 40, 61, .06), 0 20px 34px -26px rgba(16, 40, 61, .42);
+  box-shadow: var(--shadow-card);
 }
 .xd-panel--page .xd-scroll { overflow: visible; }
 .xd-panel--page .xd-foot { position: sticky; z-index: 2; bottom: var(--player-h, 0px); border-radius: 0 0 28px 28px; }
@@ -714,10 +607,10 @@ body:not(.has-player) .xd-panel--page .xd-foot { bottom: 0; }
   /* Icon-only tools; each keeps its name ("Save", "Download audio", "Start again"). */
   .xd-tool { width: 44px; padding: 0; }
   .xd-tool-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-  .xd-panel--page { border-radius: 24px; }
+  .xd-panel--page { border-radius: var(--radius-card); }
   .xd-panel--page .xd-foot { border-radius: 0 0 24px 24px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .xd-close, .xd-item, .xd-seek, .xd-tool, .xd-chevron { transition: none; }
+  .xd-item, .xd-seek, .xd-chevron { transition: none; }
 }

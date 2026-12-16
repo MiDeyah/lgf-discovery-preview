@@ -49,17 +49,17 @@
       status: 'Audio unavailable in this copy.'}                   shown instead of the action */
 (() => {
   'use strict';
-  const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+  const ui = window.FarawayUI; // ds/ui.js
+  const {reduced, pageLock, trapTab, cancelOwned} = window.FarawayLayer; // ds/layer.js
+  const {esc} = ui;
   const fmt = s => `${Math.floor((s || 0) / 60)}:${String(Math.floor((s || 0) % 60)).padStart(2, '0')}`;
-  const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
   const EASE = 'cubic-bezier(.16, 1, .3, 1)';
-  const FOCUSABLE = 'a[href], button:not([disabled]), summary, input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
   const icon = {
     close: '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg>',
-    play: '<svg class="i-play" viewBox="0 0 24 24"><path d="M8.5 6.2v11.6a.8.8 0 0 0 1.2.7l9.3-5.8a.8.8 0 0 0 0-1.4L9.7 5.5a.8.8 0 0 0-1.2.7Z"/></svg><svg class="i-pause" viewBox="0 0 24 24"><rect height="13" rx="1.2" width="3.6" x="7" y="5.5"/><rect height="13" rx="1.2" width="3.6" x="13.4" y="5.5"/></svg>',
+    play: ui.discIcons(),
     save: '<svg class="i-go" viewBox="0 0 24 24"><path d="M12 4.5v10.5M7.5 10.5 12 15l4.5-4.5M6 19.5h12" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2"/></svg>',
-    go: '<svg class="i-go" viewBox="0 0 24 24"><path d="M5 12h12.5M12.5 6.5 18 12l-5.5 5.5" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2"/></svg>',
-    heart: '<svg aria-hidden="true" class="xd-heart" viewBox="0 0 24 24"><path d="M12 20.2s-7.8-4.6-7.8-10.1A4.4 4.4 0 0 1 12 7.4a4.4 4.4 0 0 1 7.8 2.7c0 5.5-7.8 10.1-7.8 10.1Z"/></svg>',
+    go: ui.discIcons({go: true}),
+    heart: `<svg aria-hidden="true" class="xd-heart" viewBox="0 0 24 24">${ui.icon.heart}</svg>`,
     download: '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 4v11M7.5 10.8 12 15.3l4.5-4.5M5 19.5h14"/></svg>',
     restart: '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5.5 12a6.5 6.5 0 1 0 2-4.7M5 4.5v3.6h3.6"/></svg>',
     file: '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M7.5 3.5h6.8l4.2 4.2v12.1a.7.7 0 0 1-.7.7H7.5a.7.7 0 0 1-.7-.7V4.2a.7.7 0 0 1 .7-.7Zm6.3.9v3.7h3.7"/></svg>',
@@ -67,11 +67,6 @@
     down: '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6.5 9.5 12 15l5.5-5.5"/></svg>',
     stop: '<svg aria-hidden="true" viewBox="0 0 24 24"><rect height="11" rx="2" width="11" x="6.5" y="6.5"/></svg>',
     replay: '<svg class="i-replay" viewBox="0 0 24 24"><path d="M5.5 12a6.5 6.5 0 1 0 2-4.7M5 4.5v3.6h3.6" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2"/></svg>',
-  };
-  // The layer's own scripted motion only. CSS animations and transitions inside it (a breathing
-  // picture, a hover) are not ours to cancel: a cancelled CSS animation stays gone (14.2 finding).
-  const cancelScripted = root => {
-    for (const a of root.getAnimations({subtree: true})) if (!(a instanceof CSSAnimation) && !(a instanceof CSSTransition)) a.cancel();
   };
   let uid = 0;
 
@@ -81,7 +76,7 @@
     const parts = [];
     parts.push(`<div class="xd-art moment-window${model.art?.icon && !model.art.src ? ' xd-art--icon' : ''}" aria-hidden="true">${model.art?.src ? `<img alt="" class="moment-art" decoding="async" src="${esc(model.art.src)}"${model.art.position ? ` style="object-position:${esc(model.art.position)}"` : ''}/>` : model.art?.icon ? `<svg class="xd-art-icon" viewBox="0 0 24 24">${model.art.icon}</svg>` : ''}<span class="moment-progress"></span></div>`);
     parts.push('<div class="xd-body">');
-    if (model.type) parts.push(`<p class="app-type ts-label"><svg aria-hidden="true" viewBox="0 0 24 24">${model.type.icon || ''}</svg>${esc(model.type.label)}</p>`);
+    if (model.type) parts.push(ui.typeLine(model.type));
     parts.push(`<${h(0)} class="xd-title ts-h3" id="${id}-title">${esc(model.title)}</${h(0)}>`);
     if (model.description) parts.push(`<p class="xd-lede ts-lede">${esc(model.description)}</p>`);
     if (model.place) parts.push(`<p class="xd-place"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2.8a7 7 0 0 0-7 7c0 4.9 5.2 10 6.3 11a1 1 0 0 0 1.4 0c1.1-1 6.3-6.1 6.3-11a7 7 0 0 0-7-7Zm0 4.4a2.6 2.6 0 1 1 0 5.2 2.6 2.6 0 0 1 0-5.2Z"/></svg><span>${esc(model.place)}</span></p>`);
@@ -136,7 +131,7 @@
     const a = model.actions || {};
     const parts = [];
     parts.push('<div class="xs">');
-    parts.push(`<div class="xs-bar">${model.type ? `<p class="app-type ts-label"><svg aria-hidden="true" viewBox="0 0 24 24">${model.type.icon || ''}</svg>${esc(model.type.label)}</p>` : '<span></span>'}<button aria-label="Minimise player, keep playing" class="xd-tool xs-minimise" data-xs="minimise" type="button">${icon.down}<span class="xd-tool-label">Minimise</span></button></div>`);
+    parts.push(`<div class="xs-bar">${model.type ? ui.typeLine(model.type) : '<span></span>'}<button aria-label="Minimise player, keep playing" class="fw-chip fw-chip--icon xd-tool xs-minimise" data-xs="minimise" type="button">${icon.down}<span class="xd-tool-label">Minimise</span></button></div>`);
     parts.push('<div class="xs-main">');
     parts.push(`<div aria-hidden="true" class="xs-art moment-window">${model.art?.src ? `<img alt="" class="moment-art" decoding="async" src="${esc(model.art.src)}"/>` : ''}</div>`);
     parts.push(`<h2 class="xs-title ts-h3" id="${id}-title">${esc(model.title)}</h2>`);
@@ -144,10 +139,10 @@
     parts.push(`<div class="xs-player"><button class="xs-play" data-xs="toggle" type="button"><span aria-hidden="true" class="xs-disc">${icon.play}${icon.replay}</span><span aria-hidden="true" class="xs-play-label">${esc(p.label || 'Play')}</span></button><div class="xs-track"><input aria-label="Position in ${esc(model.title)}" class="xs-seek" data-xs="seek" max="1000" min="0" step="1" type="range" value="0"/><p aria-hidden="true" class="xs-time ts-small"><span data-xs-elapsed="">0:00</span><span data-xs-total="">${esc(p.time || '')}</span></p></div></div>`);
     parts.push('<p aria-live="polite" class="xs-status xd-status" role="status"></p>');
     const tools = [];
-    if (a.restart) tools.push(`<button class="xd-tool xd-restart" data-xd-restart="" hidden type="button">${icon.restart}<span class="xd-tool-label">Start again</span></button>`);
-    if (a.save) tools.push(`<button aria-pressed="${a.save.saved ? 'true' : 'false'}" class="xd-tool xd-save" data-xd-save="" type="button">${icon.heart}<span class="xd-tool-label">${a.save.saved ? 'Saved' : 'Save'}</span></button>`);
-    tools.push(`<button class="xd-tool xs-back" data-xs="minimise" hidden type="button">${icon.go.replace('class="i-go"', 'aria-hidden="true"')}<span class="xd-tool-label">Back to browsing</span></button>`);
-    tools.push(`<button aria-label="Stop playback" class="xd-tool xs-stop" data-xs="stop" type="button">${icon.stop}<span class="xd-tool-label">Stop</span></button>`);
+    if (a.restart) tools.push(`<button class="fw-chip fw-chip--icon xd-tool xd-restart" data-xd-restart="" hidden type="button">${icon.restart}<span class="xd-tool-label">Start again</span></button>`);
+    if (a.save) tools.push(`<button aria-pressed="${a.save.saved ? 'true' : 'false'}" class="fw-chip fw-chip--icon xd-tool xd-save" data-xd-save="" type="button">${icon.heart}<span class="xd-tool-label">${a.save.saved ? 'Saved' : 'Save'}</span></button>`);
+    tools.push(`<button class="fw-chip fw-chip--icon xd-tool xs-back" data-xs="minimise" hidden type="button">${icon.go.replace('class="i-go"', 'aria-hidden="true"')}<span class="xd-tool-label">Back to browsing</span></button>`);
+    tools.push(`<button aria-label="Stop playback" class="fw-chip fw-chip--icon xd-tool xs-stop" data-xs="stop" type="button">${icon.stop}<span class="xd-tool-label">Stop</span></button>`);
     parts.push(`<div class="xs-tools">${tools.join('')}</div>`);
     const more = [];
     if (model.before) more.push(disclosure(`${id}-before`, model.before.heading, model.before.text.map(t => `<p>${esc(t)}</p>`).join('')));
@@ -173,9 +168,9 @@
     else if (p?.kind === 'play') primary = `<button class="moment-foot xd-play" data-label="${esc(p.label)}" data-moment="${esc(p.trackId)}" data-note="${esc(p.note || '')}" type="button"><span aria-hidden="true" class="moment-disc">${icon.play}</span><span class="moment-foot-text"><span class="moment-label">${esc(p.label)}</span><span class="xd-play-meta ts-small"><span class="moment-time">${esc(p.time || '')}</span>${p.meta ? `<span aria-hidden="true"> · </span>${esc(p.meta)}` : ''}</span></span></button>`;
     else if (p?.kind === 'link') primary = `<a class="moment-foot xd-play" href="${esc(p.href)}"${p.download ? ` download="${esc(p.download === true ? '' : p.download)}"` : ''}${p.action ? ` data-xd-action="${esc(p.action)}"` : ''}><span aria-hidden="true" class="moment-disc">${p.download ? icon.save : icon.go}</span><span class="moment-foot-text"><span class="moment-label">${esc(p.label)}</span>${p.meta ? `<span class="xd-play-meta ts-small">${esc(p.meta)}</span>` : ''}</span></a>`;
     const tools = [];
-    if (a.restart && p?.kind === 'play' && !model.status) tools.push(`<button class="xd-tool xd-restart" data-xd-restart="" hidden type="button">${icon.restart}<span class="xd-tool-label">Start again</span></button>`);
-    if (a.save) tools.push(`<button aria-pressed="${a.save.saved ? 'true' : 'false'}" class="xd-tool xd-save" data-xd-save="" type="button">${icon.heart}<span class="xd-tool-label">${a.save.saved ? 'Saved' : 'Save'}</span></button>`);
-    if (a.download && !model.status) tools.push(`<a class="xd-tool xd-download" download="${esc(a.download.filename || '')}" href="${esc(a.download.href)}">${icon.download}<span class="xd-tool-label">Download audio</span></a>`);
+    if (a.restart && p?.kind === 'play' && !model.status) tools.push(`<button class="fw-chip fw-chip--icon xd-tool xd-restart" data-xd-restart="" hidden type="button">${icon.restart}<span class="xd-tool-label">Start again</span></button>`);
+    if (a.save) tools.push(`<button aria-pressed="${a.save.saved ? 'true' : 'false'}" class="fw-chip fw-chip--icon xd-tool xd-save" data-xd-save="" type="button">${icon.heart}<span class="xd-tool-label">${a.save.saved ? 'Saved' : 'Save'}</span></button>`);
+    if (a.download && !model.status) tools.push(`<a class="fw-chip fw-chip--icon xd-tool xd-download" download="${esc(a.download.filename || '')}" href="${esc(a.download.href)}">${icon.download}<span class="xd-tool-label">Download audio</span></a>`);
     return `${primary}${tools.length ? `<div class="xd-tools">${tools.join('')}</div>` : ''}<p aria-live="polite" class="convo-vh xd-status" role="status"></p>`;
   }
 
@@ -184,26 +179,13 @@
      page scrolling, Tab stays in the panel, and the panel grows from where it was opened. The
      Experience Detail and the My Faraway sheet (createFarawaySheet) both use it. */
   function layerShell(layer, panel) {
-    let silenced = [];
-    let scrollTop = 0;
-    function lock() {
-      scrollTop = window.scrollY;
-      document.documentElement.classList.add('xd-locked');
-      silenced = [...document.body.children].filter(element => element !== layer && !element.inert);
-      for (const element of silenced) element.inert = true;
-    }
-    function unlock() {
-      for (const element of silenced) element.inert = false;
-      silenced = [];
-      document.documentElement.classList.remove('xd-locked');
-      if (Math.abs(window.scrollY - scrollTop) > 1) window.scrollTo({top: scrollTop, behavior: 'instant'});
-    }
+    const {lock, unlock} = pageLock({keep: element => element === layer, flag: 'xd-locked'});
     const shown = element => element?.isConnected && element.getClientRects().length && (() => {
       const r = element.getBoundingClientRect();
       return r.bottom > 0 && r.top < innerHeight;
     })();
     function motion(opening, origin) {
-      cancelScripted(layer);
+      cancelOwned(layer);
       const backdrop = layer.querySelector('.xd-backdrop');
       if (reduced()) {
         const fade = opening ? [{opacity: 0}, {opacity: 1}] : [{opacity: 1}, {opacity: 0}];
@@ -221,21 +203,7 @@
       return panel.animate(frames, {duration: opening ? 380 : 240, easing: opening ? EASE : 'cubic-bezier(.4, 0, .9, .5)', direction: opening ? 'normal' : 'reverse', fill: 'forwards'}).finished.catch(() => {});
     }
     // Tab and Shift+Tab stay inside the panel.
-    function trap(event) {
-      // A closed disclosure's content still has boxes in Chrome; only its summary can take focus (14.3).
-      const folded = element => { const d = element.closest('details'); return d && !d.open && !element.closest('summary'); };
-      const stops = [...panel.querySelectorAll(FOCUSABLE)].filter(element => element.getClientRects().length && !element.closest('[hidden]') && !folded(element));
-      if (!stops.length) return;
-      const first = stops[0];
-      const last = stops[stops.length - 1];
-      if (event.shiftKey && (document.activeElement === first || document.activeElement === panel)) {
-        event.preventDefault();
-        last.focus();
-      } else if (!event.shiftKey && document.activeElement === last) {
-        event.preventDefault();
-        first.focus();
-      }
-    }
+    const trap = event => trapTab(event, panel, {outside: active => active === panel});
     return {lock, unlock, motion, trap};
   }
 
@@ -247,7 +215,7 @@
     let inline = null; // {container, model} of the page rendering
     let mode = 'detail'; // 14.3: 'stage' is the quiet playback view on the same layer
 
-    layer.innerHTML = `<div class="xd-backdrop" data-xd-close=""></div><div aria-modal="true" class="xd-panel" data-moment-item="" data-state="idle" role="dialog" tabindex="-1"><button aria-label="Close details" class="xd-close" data-xd-close="" type="button">${icon.close}</button><div class="xd-scroll"></div><div class="xd-foot"></div></div>`;
+    layer.innerHTML = `<div class="xd-backdrop" data-xd-close=""></div><div aria-modal="true" class="xd-panel" data-moment-item="" data-state="idle" role="dialog" tabindex="-1"><button aria-label="Close details" class="xd-close fw-icon-button" data-xd-close="" type="button">${icon.close}</button><div class="xd-scroll"></div><div class="xd-foot"></div></div>`;
     const panel = layer.querySelector('.xd-panel');
     const scroller = layer.querySelector('.xd-scroll');
     const foot = layer.querySelector('.xd-foot');
@@ -393,7 +361,7 @@
       sync(); // the first render ran while closed: show the real playback state now (a paused track gets no events)
       if (mode === 'stage') panel.querySelector('[data-xs=toggle]')?.focus({preventScroll: true});
       else panel.focus({preventScroll: true});
-      return motion(true).then(() => cancelScripted(layer));
+      return motion(true).then(() => cancelOwned(layer));
     }
 
     // 14.3: the open layer changes mode in place (the detail's Play becomes the stage).
@@ -421,7 +389,7 @@
         if (state !== 'closing') return;
         state = 'closed';
         layer.hidden = true;
-        cancelScripted(layer);
+        cancelOwned(layer);
         scroller.innerHTML = '';
         foot.innerHTML = '';
         model = null;
@@ -485,7 +453,7 @@
     let opener = null;
     let origin = null;
     let uid = 0;
-    layer.innerHTML = `<div class="xd-backdrop" data-xd-close=""></div><div aria-modal="true" class="xd-panel xd-sheet" role="dialog" tabindex="-1"><button aria-label="Close" class="xd-close" data-xd-close="" type="button">${icon.close}</button><div class="xd-sheet-head"></div><div class="xd-scroll xd-sheet-body"></div><div class="xd-foot xd-sheet-foot" hidden></div></div>`;
+    layer.innerHTML = `<div class="xd-backdrop" data-xd-close=""></div><div aria-modal="true" class="xd-panel xd-sheet" role="dialog" tabindex="-1"><button aria-label="Close" class="xd-close fw-icon-button" data-xd-close="" type="button">${icon.close}</button><div class="xd-sheet-head"></div><div class="xd-scroll xd-sheet-body"></div><div class="xd-foot xd-sheet-foot" hidden></div></div>`;
     const panel = layer.querySelector('.xd-panel');
     const head = layer.querySelector('.xd-sheet-head');
     const body = layer.querySelector('.xd-sheet-body');
@@ -517,7 +485,7 @@
       layer.hidden = false;
       ui.lock();
       focusView(view, id);
-      return ui.motion(true, origin).then(() => cancelScripted(layer));
+      return ui.motion(true, origin).then(() => cancelOwned(layer));
     }
     function show(view) {
       const id = fill(view);
@@ -534,7 +502,7 @@
         if (state !== 'closing') return;
         state = 'closed';
         layer.hidden = true;
-        cancelScripted(layer);
+        cancelOwned(layer);
         head.innerHTML = '';
         body.innerHTML = '';
         foot.innerHTML = '';

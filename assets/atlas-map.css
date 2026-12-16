@@ -39,7 +39,7 @@
   inset: 40px 22px -10px;
   -webkit-mask: none;
   mask: none;
-  border-radius: 18px;
+  border-radius: var(--radius-note);
   background: rgba(68, 48, 18, .34);
   filter: blur(18px);
 }
@@ -78,7 +78,7 @@
   position: absolute;
   inset: 0;
   display: block;
-  transition: transform .5s var(--ease-out, cubic-bezier(.16, 1, .3, 1));
+  transition: transform .5s var(--ease-out);
 }
 .atlas-token img {
   position: absolute;
@@ -87,7 +87,7 @@
   height: 100%;
   border-radius: 52% 48% 47% 53% / 49% 54% 46% 51%;
   background: #fceed1;
-  box-shadow: 0 0 0 3px #fffcf5, 0 2px 3px 2px rgba(16, 40, 61, .2), 0 10px 14px -4px rgba(16, 40, 61, .42);
+  box-shadow: 0 0 0 3px var(--paper-bright), 0 2px 3px 2px rgba(16, 40, 61, .2), 0 10px 14px -4px rgba(16, 40, 61, .42);
 }
 .atlas-spot:nth-child(even) img { border-radius: 47% 53% 52% 48% / 53% 47% 52% 48%; }
 
@@ -100,7 +100,7 @@
   fill: var(--sun);
   transform: scale(.5) rotate(-40deg);
   opacity: 0;
-  transition: transform .6s var(--ease-out, cubic-bezier(.16, 1, .3, 1)), opacity .25s ease;
+  transition: transform .6s var(--ease-out), opacity .25s ease;
 }
 .atlas-spot[aria-checked=true] .atlas-token { transform: scale(1.16); }
 .atlas-spot[aria-checked=true] .atlas-sun { transform: none; opacity: 1; }
@@ -112,11 +112,11 @@
   left: 50%;
   padding: 4px 10px 5px;
   border-radius: 7px 9px 8px 10px;
-  background: #fffcf5;
+  background: var(--paper-bright);
   box-shadow: 0 1px 2px rgba(16, 40, 61, .22);
   white-space: nowrap;
   transform: translateX(-50%);
-  transition: background-color .3s ease, transform .5s var(--ease-out, cubic-bezier(.16, 1, .3, 1));
+  transition: background-color .3s ease, transform .5s var(--ease-out);
 }
 .atlas-spot[aria-checked=true] .atlas-name { background: var(--sun); transform: translate(-50%, 9px); }
 
@@ -126,7 +126,7 @@
   content: '';
   position: absolute;
   inset: -3px;
-  border: 2px solid #fffcf5;
+  border: 2px solid var(--paper-bright);
   border-radius: 50%;
   opacity: 0;
   pointer-events: none;
@@ -145,8 +145,8 @@
 }
 .atlas-spot:active .atlas-token { transform: scale(.96); }
 .atlas-spot:focus-visible { outline: none; }
-.atlas-spot:focus-visible::before { outline: 3px solid var(--blue); outline-offset: 8px; box-shadow: 0 0 0 8px #fffcf5; }
-.atlas-spot[aria-checked=true]:focus-visible::before { outline-offset: 17px; box-shadow: 0 0 0 17px #fffcf5; }
+.atlas-spot:focus-visible::before { outline: 3px solid var(--focus-ring); outline-offset: 8px; box-shadow: 0 0 0 8px var(--paper-bright); }
+.atlas-spot[aria-checked=true]:focus-visible::before { outline-offset: 17px; box-shadow: 0 0 0 17px var(--paper-bright); }
 
 /* ---------- The Experience Card ----------
    All cards share one grid cell, so the place they take never changes. The paper stays: the new card
@@ -183,7 +183,7 @@
 .atlas-place { margin-top: 1px; color: var(--muted); }
 .atlas-card .moment-copy { margin-top: 8px; line-height: 1.5; }
 .atlas-facts { list-style: none; margin: 10px 0 12px; padding: 0; display: flex; flex-wrap: wrap; gap: 2px 13px; color: var(--ink); font-weight: var(--wght-ui); }
-.atlas-card .moment-foot { padding: 12px 8px 0; border-top: 1px solid rgba(16, 40, 61, .12); }
+.atlas-card .moment-foot { padding: 12px 8px 0; border-top: 1px solid var(--border-hairline); }
 
 .atlas-index { display: none; }
 .atlas-cta { justify-content: center; margin-top: clamp(104px, 8.4vw, 124px); }
@@ -241,7 +241,7 @@
     mask: var(--marker-stroke) 0 0 / 100% 100% no-repeat;
   }
   .atlas-sun { inset: -22%; width: 144%; height: 144%; }
-  .atlas-index-name:focus-visible { outline: 3px solid var(--blue); outline-offset: -3px; border-radius: 10px; }
+  .atlas-index-name:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: -3px; border-radius: 10px; }
   .atlas-cards { width: auto; margin: 8px 0 0; }
   .moment.atlas-card { display: flex; }
   .atlas-card .moment-window { aspect-ratio: 1 / .5; height: auto; min-height: 0; }

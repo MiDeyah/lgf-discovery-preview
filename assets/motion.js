@@ -182,7 +182,7 @@
     ['title', 'h2'],
     ['door', '.moment-list > li'],
     ['visual', 'img, picture, figure, video, .assistant-demo, .talk-orb'],
-    ['action', '.actions, .btn, a.btn, button, .talk-cta'],
+    ['action', '.actions, .btn, a.btn, button, .fw-cta'],
     ['item', 'article, details, h3, p, .media-grid, .talk-onward'],
   ];
   // Containers are opened up so their blocks reveal one by one.
