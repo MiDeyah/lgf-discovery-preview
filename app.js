@@ -1494,13 +1494,16 @@ if (heroSection) {
   }).observe(heroSection);
 }
 
-// "Just tell Faraway.": the orb's slow motion runs only while the environment is on screen.
-const talkWorld = $('#how-it-works.talk-world');
-if (talkWorld) {
-  new IntersectionObserver(([entry]) => {
-    talkWorld.classList.toggle('is-offscreen', !entry.isIntersecting);
-  }).observe(talkWorld);
-}
+// "Just tell Faraway." and the Ask Faraway panels on Today and the Atlas: the orb's slow motion runs
+// only while its surface is on screen (conversation.css). 14.2: the panels too, and no orb moves
+// while the tab is in the background.
+const orbSurfaces = new IntersectionObserver(entries => {
+  for (const entry of entries) entry.target.classList.toggle('is-offscreen', !entry.isIntersecting);
+});
+$$('#how-it-works.talk-world, .app-ask').forEach(surface => orbSurfaces.observe(surface));
+const backgrounded = () => document.documentElement.classList.toggle('is-backgrounded', document.visibilityState === 'hidden');
+document.addEventListener('visibilitychange', backgrounded);
+backgrounded();
 
 new ResizeObserver(([entry]) => {
   const height = entry.borderBoxSize?.[0]?.blockSize ?? entry.target.offsetHeight;

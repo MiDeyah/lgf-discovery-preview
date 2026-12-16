@@ -4,9 +4,11 @@
    renders), and the page decides what "play" and "go there" mean. It keeps one conversation, which
    is open, minimised or closed. It records nothing, uses no microphone and simulates no listening.
 
-   The orb has four states, defined here and in assets/conversation.css: ready, listening, thinking
-   and speaking. Only "ready" matches what this preview really does, so it is the only one used.
-   Replies are scripted and instant, so there is no thinking to show, and there is no voice.
+   The orb has five states, defined here and in assets/conversation.css: ready, listening, thinking,
+   speaking and paused (Refinement 14.2, docs/conversational-orb.md). Only "ready" matches what this
+   preview really does, so it is the only one used. Replies are scripted and instant, so there is no
+   thinking to show, and there is no voice. setOrbState and setOrbLevel are the boundary a real
+   voice turn would use later; nothing in this preview calls them with anything but "ready".
 
    Refinement 03.3: when a reply carries a `session` (see assistant-demo.js), the room changes
    shape without leaving it. The orb shrinks and rises with the reply, and the session's
@@ -29,7 +31,10 @@
     listening: 'Hearing a grown-up. Needs a real microphone; not used in this preview.',
     thinking: 'Working on a reply. Needs real processing; not used in this preview.',
     speaking: 'Saying a reply aloud. Needs real speech; not used in this preview.',
+    paused: 'A voice turn held mid-way. Needs a real voice turn to hold; not used in this preview.',
   });
+  // States in which --orb-level (the real input or output level) means something.
+  const LEVEL_STATES = new Set(['listening', 'speaking']);
   const EASE_OUT = 'cubic-bezier(.16, 1, .3, 1)';
   // EASE_OUT played backwards in time (the control points mirrored), for closing the room.
   const EASE_BACK = 'cubic-bezier(.7, 0, .84, 0)';
@@ -45,7 +50,7 @@
 
   window.createFarawayConversation = ({
     assistant,            // { respond(text), act(action), examples, interrupt(), forget()? }
-    orb,                  // an <svg> to show as the orb (cloned), optional
+    orb,                  // the page's .orb-art to show as the orb (cloned), optional
     homeFallback = () => document.querySelector('#nav-ask'), // where the room closes into when its origin is gone
     onPlay = () => {},    // hand an experience id to the page's shared player
     onNavigate = href => { location.hash = href; },
@@ -163,9 +168,21 @@
     root.dataset.layout = 'talk';
     if (orb) orbBox.append(orb.cloneNode(true));
 
+    // The one door to the orb's state, so nothing can claim a state the preview does not have.
+    // Every change clears the level: a level belongs to the turn that supplied it.
     const setOrbState = name => {
-      // The one door to the orb's state, so nothing can claim a state the preview does not have.
-      orbBox.dataset.orbState = name in ORB_STATES ? name : 'ready';
+      const next = Object.hasOwn(ORB_STATES, name) ? name : 'ready';
+      orbBox.style.removeProperty('--orb-level');
+      orbBox.dataset.orbState = next;
+      return next;
+    };
+    // A real microphone or speech level, 0 to 1. Anything else (NaN, Infinity, a string) is 0;
+    // outside listening and speaking it is ignored. Never invented: no timer or random source.
+    const setOrbLevel = value => {
+      if (!LEVEL_STATES.has(orbBox.dataset.orbState)) return 0;
+      const level = Number.isFinite(value) ? Math.min(1, Math.max(0, value)) : 0;
+      orbBox.style.setProperty('--orb-level', level.toFixed(3));
+      return level;
     };
     setOrbState('ready');
 
@@ -598,8 +615,12 @@
     const visible = rect => rect && rect.width > 0 && rect.bottom > 0 && rect.top < innerHeight && rect.right > 0 && rect.left < innerWidth;
     const content = () => root.querySelectorAll('.convo-bar, .convo-switch, .convo-now, .convo-options, .convo-session, .convo-before, .convo-history, .convo-foot, .convo-canvas');
 
+    // Only the room's own scripted motion. The orb's ambient CSS animations are not ours to cancel:
+    // a cancelled CSS animation stays gone until its style changes, which froze the orb (14.2).
     function stopMotion() {
-      for (const animation of root.getAnimations({ subtree: true })) animation.cancel();
+      for (const animation of root.getAnimations({ subtree: true })) {
+        if (!(animation instanceof CSSAnimation) && !(animation instanceof CSSTransition)) animation.cancel();
+      }
     }
 
     function grow(from) {
@@ -718,6 +739,7 @@
       current = null;
       earlier = [];
       shown = null;
+      setOrbState('ready');
       if (wasOpen) unlock();
       onChange(state, { opener });
       const back = wasOpen ? homeRect() : null;
@@ -731,7 +753,11 @@
       end,
       get state() { return state; },
       get orbState() { return orbBox.dataset.orbState; },
+      get orbLevel() { return Number(orbBox.style.getPropertyValue('--orb-level')) || 0; },
       orbStates: ORB_STATES,
+      // For a future real voice turn and the developer fixture only (docs/conversational-orb.md).
+      setOrbState,
+      setOrbLevel,
       element: root,
     });
   };

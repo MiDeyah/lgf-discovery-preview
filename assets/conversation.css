@@ -78,8 +78,13 @@
   /* The orbit drifts round; the flower breathes. Both slow, both quiet. */
   .orb-orbit { animation: orb-turn 120s linear infinite; }
   .orb-petals { animation: orb-breathe 9s ease-in-out infinite; }
-  /* Nothing moves where nobody sees it. */
-  .talk-world.is-offscreen .orb-art img { animation-play-state: paused; }
+  /* Nothing moves where nobody sees it (14.2): a surface scrolled away (.is-offscreen, app.js),
+     the page's orbs behind the open conversation or the menu, and every orb in a background tab.
+     Paused, not removed: each picks up from the same frame, without a jump. */
+  .is-offscreen .orb-art img,
+  html.convo-locked :is(.talk-orb, .app-ask-orb) .orb-art img,
+  html.menu-locked .orb-art img,
+  html.is-backgrounded .orb-art img { animation-play-state: paused; }
 }
 @keyframes orb-turn { to { transform: rotate(360deg); } }
 @keyframes orb-breathe {
@@ -436,16 +441,30 @@ html.convo-locked { overflow: hidden; }
   .convo-card .moment-art { transition: none; }
 }
 
-/* ---------- Orb states ----------
-   One orb, four states. "ready" (the default, ambient motion only) is the only one this preview
-   uses; the others need a real microphone, processing or voice and stay unused until they exist.
-   --orb-level (0 to 1) is meant to be driven by real input or output level, never invented. */
-.convo-orb[data-orb-state=listening] .orb-petals { filter: drop-shadow(0 6px 12px rgba(6, 22, 80, .42)) brightness(1.06); }
-.convo-orb[data-orb-state=speaking] .orb-petals { filter: drop-shadow(0 6px 12px rgba(6, 22, 80, .42)) brightness(1.1); }
+/* ---------- Orb states (Refinement 14.2, docs/conversational-orb.md) ----------
+   One orb, five states, set only through setOrbState (conversation.js). "ready" (ambient motion
+   only) is the only one this preview uses; listening, thinking and speaking need a real microphone,
+   processing or voice, and paused a real voice turn to hold. They stay unused until those exist.
+   --orb-level (0 to 1, set only through setOrbLevel) is a real input or output level, never invented.
+   The states never remove the ambient animations (that would jump): they pause them, which holds
+   the current frame, and move the layers with the separate `scale` property, which composes with
+   the breathing transform. The FLIP open/close moves .convo-orb itself, so nothing competes.
+     ready      breathing and drifting, as on every surface
+     listening  the flower holds its shape, a touch brighter, and opens with the level
+     thinking   the flower gathers in a little; its breath and the orbit go on
+     speaking   the flower holds, brighter, and swells and settles with the level
+     paused     everything holds the frame it is in: no pulse until it resumes from there */
+[data-orb-state=listening] .orb-petals { filter: drop-shadow(0 6px 12px rgba(6, 22, 80, .42)) brightness(1.06); }
+[data-orb-state=speaking] .orb-petals { filter: drop-shadow(0 6px 12px rgba(6, 22, 80, .42)) brightness(1.1); }
 @media (prefers-reduced-motion: no-preference) {
-  .convo-orb[data-orb-state=listening] .orb-petals { animation: none; transform: scale(calc(1 + var(--orb-level, 0) * .06)); }
-  .convo-orb[data-orb-state=thinking] .orb-orbit { animation-duration: 12s; }
-  .convo-orb[data-orb-state=speaking] .orb-petals { animation: none; transform: scale(calc(1 + var(--orb-level, 0) * .08)); }
+  /* Shape changes between states: calm and interruptible (a transition reverses from where it is). */
+  [data-orb-state] .orb-petals { transition: filter .4s ease, scale .6s cubic-bezier(.16, 1, .3, 1); }
+  [data-orb-state=listening] .orb-petals,
+  [data-orb-state=speaking] .orb-petals { animation-play-state: paused; transition: filter .4s ease, scale .18s ease-out; }
+  [data-orb-state=listening] .orb-petals { scale: calc(1.015 + var(--orb-level, 0) * .05); }
+  [data-orb-state=speaking] .orb-petals { scale: calc(1 + var(--orb-level, 0) * .08); }
+  [data-orb-state=thinking] .orb-petals { scale: .965; }
+  [data-orb-state=paused] .orb-art img { animation-play-state: paused; }
 }
 
 /* ---------- Minimised: a row in the shared audio layer ---------- */
@@ -478,8 +497,9 @@ html.convo-locked { overflow: hidden; }
   border-radius: 50%;
   background: var(--blue);
 }
-.layer-convo-orb svg { width: 30px; height: 30px; fill: var(--sun); }
-.layer-convo-orb .layer-convo-cut { fill: #fbd86e; }
+/* 14.2: the docked row shows the orb's own flower, small and still (the room shrinks into it), not a
+   separate drawing. Still on purpose: a waiting conversation is not listening or working. */
+.layer-convo-orb img { display: block; width: 42px; height: 42px; filter: drop-shadow(0 2px 3px rgba(6, 22, 80, .35)); }
 .layer-convo-meta { grid-area: meta; display: grid; gap: 2px; min-width: 0; }
 .layer-convo-meta strong { font-weight: var(--wght-ui); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .layer-convo-meta span { color: var(--muted); }
@@ -496,7 +516,7 @@ html.convo-locked { overflow: hidden; }
   .layer-convo-inner { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "resume close"; min-height: 0; padding: 12px 0 10px; }
   .layer-convo-meta { display: none; }
   .layer-convo-orb { grid-area: resume; justify-self: start; z-index: 1; width: 38px; height: 38px; margin-left: 5px; pointer-events: none; }
-  .layer-convo-orb svg { width: 24px; height: 24px; }
+  .layer-convo-orb img { width: 34px; height: 34px; }
   .layer-convo-resume { width: 100%; justify-content: flex-start; gap: 0; padding-left: 54px; }
   .layer-convo-resume > svg { display: none; }
   .layer-convo-resume .layer-convo-more { position: static; width: auto; height: auto; margin: 0 0 0 .3em; overflow: visible; clip-path: none; }
